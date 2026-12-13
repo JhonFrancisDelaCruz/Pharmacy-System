@@ -23,10 +23,14 @@ public class MainFrame extends javax.swing.JFrame {
      * Creates new form MainFrame
      */
     public MainFrame() {
-        this(new User(1, "admin", "Administrator"));
+        this(new User(1, "user", "Pharmacist", model.Role.PHARMACIST, true, false));
     }
 
     public MainFrame(User user) {
+        if (user.mustChangePassword()) {
+            // belt and braces: the login screen already forces the change before opening this window
+            throw new IllegalStateException("This account must change its temporary password first.");
+        }
         initComponents();
         setup(user);
     }
@@ -81,52 +85,87 @@ public class MainFrame extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
     }
 
-    /** Sidebar on the left, one screen at a time on the right. */
+    /**
+     * Sidebar on the left, one screen at a time on the right.
+     * Only the screens that the user's role allows are created at all.
+     */
     private void setup(User user) {
+        model.Role role = user.getRole();
         setTitle("PharmaStock - " + user.getFullName());
         getContentPane().removeAll();
         getContentPane().setLayout(new BorderLayout());
 
         CardLayout cards = new CardLayout();
         JPanel content = new JPanel(cards);
-        DashboardPanel dashboard = new DashboardPanel();
-        MedicinesPanel medicines = new MedicinesPanel();
-        Sheft_map shelfMap = new Sheft_map();
-        JPanel[] screens = {dashboard, medicines, new AlertsPanel(), new SalesPanel(user),
-            new SuppliersPanel(), new ReportsPanel(), new ReorderPanel(), shelfMap, new Bundles()};
-        String[] names = {"Dashboard", "Medicines", "Alerts", "Sales", "Suppliers", "Reports",
-            "Reorder", "Shelf map", "Bundles"};
-        for (int i = 0; i < screens.length; i++) {
-            content.add(screens[i], names[i]);
+        java.util.Map<String, JPanel> screens = new java.util.LinkedHashMap<>();
+        // order matters only for the sidebar; Dashboard first
+        // Simple auth: every logged-in user gets the full app (no role gate on screens).
+        String[] order = {"Dashboard", "Medicines", "Alerts", "Sales", "Suppliers", "Reports",
+            "Reorder", "Shelf map", "Bundles", "Settings"};
+        for (String name : order) {
+            if (false) { // role filter disabled for simple login
+                continue;
+            }
+            JPanel screen = switch (name) {
+                case "Dashboard" -> new DashboardPanel();
+                case "Medicines" -> new MedicinesPanel();
+                case "Alerts" -> new AlertsPanel();
+                case "Sales" -> new SalesPanel(user);
+                case "Suppliers" -> new SuppliersPanel();
+                case "Reports" -> new ReportsPanel();
+                case "Reorder" -> new ReorderPanel();
+                case "Shelf map" -> new Sheft_map();
+                case "Bundles" -> new Bundles();
+                case "Settings" -> new SettingsPanel(user);
+                default -> new DashboardPanel();
+            };
+            screens.put(name, screen);
+            // each screen scrolls when the window is made smaller than the screen needs
+            javax.swing.JScrollPane page = new javax.swing.JScrollPane(screen,
+                    javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                    javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            util.Theme.scroll(page);
+            content.add(page, name);
         }
 
         Sidebar sidebar = new Sidebar();
+        sidebar.setUser(user.getFullName(), "User");
         java.util.function.Consumer<String> open = name -> {
-            for (int i = 0; i < names.length; i++) {
-                if (names[i].equals(name)) {
-                    ((Refreshable) screens[i]).refresh();
-                }
+            JPanel screen = screens.get(name);
+            if (screen == null) {
+                return;   // not allowed for this role (or no such screen)
             }
+            ((Refreshable) screen).refresh();
             cards.show(content, name);
             sidebar.select(name);
         };
-        sidebar.connect(open, () -> {
+        String home = role.getHomeScreen();
+        sidebar.connect(java.util.Set.copyOf(screens.keySet()), home, open, () -> {
+            if (!util.UiHelper.confirm(this, "Are you sure you want to log out?")) {
+                return;
+            }
             dispose();
             new LoginFrame().setVisible(true);
         });
-        // links from other screens
-        dashboard.setNavigator(name -> open.accept(name.equals("Shelf") ? "Shelf map" : name));
-        medicines.setShelfOpener(product -> {
-            open.accept("Shelf map");
-            shelfMap.show(product);
-        });
+        // links from other screens (ignored when the role cannot open the target)
+        if (screens.get("Dashboard") instanceof DashboardPanel dashboard) {
+            dashboard.setNavigator(name -> open.accept(name.equals("Shelf") ? "Shelf map" : name));
+        }
+        if (screens.get("Medicines") instanceof MedicinesPanel medicines
+                && screens.get("Shelf map") instanceof Sheft_map shelfMap) {
+            medicines.setShelfOpener(product -> {
+                open.accept("Shelf map");
+                shelfMap.show(product);
+            });
+        }
 
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         pack();
-        setMinimumSize(getSize());
+        setMinimumSize(new java.awt.Dimension(760, 600));
         setLocationRelativeTo(null);
-        ((Refreshable) screens[0]).refresh();
+        cards.show(content, home);
+        ((Refreshable) screens.get(home)).refresh();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

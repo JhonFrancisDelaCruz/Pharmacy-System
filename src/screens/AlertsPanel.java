@@ -92,7 +92,7 @@ public class AlertsPanel extends javax.swing.JPanel implements Refreshable {
         jButton4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jButton4.setText("Low Stock");
 
-        jLabel1.setText("Near expiry means 90 days or less. Expired batches cannot be sold.");
+        jLabel1.setText("Near expiry means " + util.AppSettings.get().getNearExpiryDays() + " days or less. Expired batches cannot be sold.");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -163,7 +163,7 @@ private void setup() {
         body.add(Theme.table(jTable1, jScrollPane1));
 
         jLabel1.setForeground(Theme.MUTED);
-        jLabel1.setText("<html>Near expiry means 90 days or less. Slow-moving means no sale in 90 days and "
+        jLabel1.setText("<html>Near expiry means " + util.AppSettings.get().getNearExpiryDays() + " days or less. Slow-moving means no sale in 90 days and "
                 + "expiry within 6 months. Expired batches cannot be sold.</html>");
         javax.swing.JPanel actions = UiHelper.row(UiHelper.button("Mark as discounted", this::discount),
                 UiHelper.button("Request supplier swap", this::swap),

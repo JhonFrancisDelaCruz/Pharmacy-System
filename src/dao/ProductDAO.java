@@ -18,18 +18,26 @@ public class ProductDAO {
 
     /** All active products whose name or category contains the keyword. */
     public List<Product> search(String keyword) throws SQLException {
+        // every typed word must match the name, category or shelf (so "pain a2" works)
+        String[] words = keyword == null || keyword.isBlank() ? new String[0] : keyword.trim().split("\\s+");
+        StringBuilder where = new StringBuilder("WHERE p.active = 1");
+        for (int i = 0; i < words.length; i++) {
+            where.append(" AND (p.name LIKE ? OR p.category LIKE ? OR CONCAT(COALESCE(p.rack, ''), COALESCE(p.shelf_level, '')) LIKE ?)");
+        }
         String sql = "SELECT p.product_id, p.name, p.category, p.price, p.reorder_level, "
                 + "p.rack, p.shelf_level, COALESCE(SUM(CASE WHEN b.expiry_date IS NULL OR b.expiry_date >= ? THEN b.quantity ELSE 0 END), 0) "
-                + "FROM products p LEFT JOIN batches b ON b.product_id = p.product_id "
-                + "WHERE p.active = 1 AND (p.name LIKE ? OR p.category LIKE ? OR CONCAT('Rack ', p.rack, ', L', p.shelf_level) LIKE ?) "
-                + "GROUP BY p.product_id, p.name, p.category, p.price, p.reorder_level, p.rack, p.shelf_level ORDER BY p.product_id";
+                + "FROM products p LEFT JOIN batches b ON b.product_id = p.product_id " + where
+                + " GROUP BY p.product_id, p.name, p.category, p.price, p.reorder_level, p.rack, p.shelf_level ORDER BY p.product_id";
         List<Product> list = new ArrayList<>();
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, Date.valueOf(LocalDate.now()));
-            ps.setString(2, "%" + keyword.trim() + "%");
-            ps.setString(3, "%" + keyword.trim() + "%");
-            ps.setString(4, "%" + keyword.trim() + "%");
+            int n = 2;
+            for (String word : words) {
+                for (int k = 0; k < 3; k++) {
+                    ps.setString(n++, "%" + word + "%");
+                }
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Product p = Product.create(rs.getInt(1), rs.getString(2), rs.getString(3),

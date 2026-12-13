@@ -147,17 +147,13 @@ public class SuppliersPanel extends javax.swing.JPanel implements Refreshable {
 
 private void setup() {
         model = UiHelper.setupTable(jTable1, "ID", "Supplier", "Contact person", "Phone", "Address");
-        Theme.field(jTextField1, "Search supplier or contact person");
+        Theme.searchTable(jTextField1, "Search suppliers: name, contact, phone or address", jTable1);
         Theme.primary(jButton1);
         Theme.secondary(jButton2);
         Theme.danger(jButton3);
 
         javax.swing.JPanel searchBar = Theme.clear(new java.awt.BorderLayout(8, 0));
         searchBar.add(jTextField1);
-        searchBar.add(UiHelper.row(UiHelper.button("Search", this::refresh), UiHelper.button("Clear", () -> {
-            jTextField1.setText("");
-            refresh();
-        })), java.awt.BorderLayout.EAST);
 
         javax.swing.JPanel body = Theme.clear(new java.awt.BorderLayout(0, 14));
         body.add(searchBar, java.awt.BorderLayout.NORTH);
@@ -165,7 +161,6 @@ private void setup() {
         Theme.page(this, jLabel1, "Companies that deliver your stock",
                 UiHelper.row(jButton2, jButton3, jButton1), body, null);
 
-        jTextField1.addActionListener(e -> refresh());
         jButton2.addActionListener(e -> {
             Supplier supplier = selected();
             if (supplier != null) {
@@ -178,7 +173,7 @@ private void setup() {
     @Override
     public void refresh() {
         try {
-            suppliers = new SupplierDAO().search(jTextField1.getText());
+            suppliers = new SupplierDAO().search("");
             model.setRowCount(0);
             for (Supplier s : suppliers) {
                 model.addRow(new Object[]{s.getCode(), s.getName(), s.getContactPerson(), s.getPhone(), s.getAddress()});

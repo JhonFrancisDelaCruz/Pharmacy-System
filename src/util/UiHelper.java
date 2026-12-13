@@ -10,9 +10,14 @@ import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
+import screens.SignUp;
 
 /** Small helpers shared by the screens. */
 public class UiHelper {
+
+    public static void showRecoveryCode(SignUp aThis, String code) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 
     private UiHelper() {
     }
@@ -54,27 +59,9 @@ public class UiHelper {
         return button;
     }
 
-    /** Pop-up that shows a recovery code with a Copy button. */
-    public static void showRecoveryCode(Component parent, String code) {
-        javax.swing.JTextField field = new javax.swing.JTextField(code);
-        field.setEditable(false);
-        field.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        field.setFont(Theme.font(java.awt.Font.BOLD, 22));
-        Theme.field(field, null);
-
-        JPanel body = new JPanel(new java.awt.BorderLayout(0, 10));
-        body.add(new javax.swing.JLabel("<html><b>Save your recovery code.</b><br>"
-                + "You need it if you forget your password.<br>"
-                + "It will not be shown again.</html>"), java.awt.BorderLayout.NORTH);
-        body.add(field);
-        JButton copy = Theme.secondary(new JButton("Copy code"));
-        copy.addActionListener(e -> {
-            java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
-                    .setContents(new java.awt.datatransfer.StringSelection(code), null);
-            copy.setText("Copied");
-        });
-        body.add(copy, java.awt.BorderLayout.SOUTH);
-        JOptionPane.showMessageDialog(parent, body, "Recovery code", JOptionPane.PLAIN_MESSAGE);
+    /** HTML text that wraps at a fixed width, so the label gets the right height in any layout. */
+    public static String wrap(String html, int width) {
+        return "<html><body style='width:" + width + "px'>" + html + "</body></html>";
     }
 
     public static void info(Component parent, String message) {

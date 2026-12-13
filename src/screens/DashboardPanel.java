@@ -316,6 +316,8 @@ private void setup() {
         javax.swing.JLabel link = new javax.swing.JLabel(caption);
         link.setFont(Theme.font(java.awt.Font.BOLD, 12));
         link.setForeground(Theme.GREEN);
+        link.setAlignmentX(0f);
+        card.add(javax.swing.Box.createVerticalStrut(4));
         card.add(link);
         card.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         card.addMouseListener(new java.awt.event.MouseAdapter() {

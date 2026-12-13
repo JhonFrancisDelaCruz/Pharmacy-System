@@ -148,17 +148,13 @@ public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
 
 private void setup() {
         model = UiHelper.setupTable(jTable1, "ID", "Name", "Category", "Stock", "Price", "Reorder At", "Location");
-        Theme.field(jTextField1, "Search by name, category or location");
+        Theme.searchTable(jTextField1, "Search medicines: type any words, e.g. pain A2", jTable1);
         Theme.primary(jButton1).setText("Add Medicine");
         Theme.secondary(jButton2);
         Theme.danger(jButton3);
 
         javax.swing.JPanel searchBar = Theme.clear(new java.awt.BorderLayout(8, 0));
         searchBar.add(jTextField1);
-        searchBar.add(UiHelper.row(UiHelper.button("Search", this::refresh), UiHelper.button("Clear", () -> {
-            jTextField1.setText("");
-            refresh();
-        })), java.awt.BorderLayout.EAST);
 
         javax.swing.JPanel body = Theme.clear(new java.awt.BorderLayout(0, 14));
         body.add(searchBar, java.awt.BorderLayout.NORTH);
@@ -167,7 +163,6 @@ private void setup() {
         Theme.page(this, jLabel1, "Add, update and remove medicines",
                 UiHelper.row(UiHelper.button("Show on shelf map", this::showOnMap), jButton2, jButton3, jButton1), body, null);
 
-        jTextField1.addActionListener(e -> refresh());
         jButton2.addActionListener(e -> edit());
         jButton3.addActionListener(e -> delete());
     }
@@ -175,7 +170,7 @@ private void setup() {
     @Override
     public void refresh() {
         try {
-            products = new ProductDAO().search(jTextField1.getText());
+            products = new ProductDAO().search("");
             model.setRowCount(0);
             for (Product p : products) {
                 model.addRow(new Object[]{p.getCode(), p.getName(), p.getCategory(), p.getStock(),

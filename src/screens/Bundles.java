@@ -360,9 +360,9 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         for (Bundle b : bundles) {
             JToggleButton card = new JToggleButton("<html><b>" + b.getName() + "</b><br>"
                     + b.getItems().size() + " items · ₱" + b.getTotal().setScale(2) + "</html>");
-            card.setFont(Theme.font(java.awt.Font.PLAIN, 13));
-            card.setPreferredSize(new java.awt.Dimension(150, 52));
-            card.setFocusPainted(false);
+            Theme.chip(card);
+            card.setFont(Theme.font(java.awt.Font.PLAIN, 12));
+            card.setPreferredSize(new java.awt.Dimension(150, 48));
             card.setSelected(b.getId() == current.getId());
             card.addActionListener(e -> {
                 current = b;

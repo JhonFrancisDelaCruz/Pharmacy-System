@@ -62,9 +62,9 @@ public abstract class Product {
         this.shelfLevel = shelfLevel;
     }
 
-    /** Shelf location as text, for example "Rack B, L2". */
+    /** Shelf name, for example "B2" (rack B, shelf 2). */
     public String getLocation() {
-        return rack == null || shelfLevel == 0 ? "-" : "Rack " + rack + ", L" + shelfLevel;
+        return rack == null || shelfLevel == 0 ? "-" : rack + shelfLevel;
     }
 
     public int getStock() { return stock; }

@@ -75,11 +75,11 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
                 {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "Pick", "Medicine", "In stock", "Sells per week", "Missed asks", "Suggested qty", "Supplier", "Reason"
+                "Medicine", "In stock", "Sells per week", "Missed asks", "Suggested qty", "Supplier", "Reason"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false, false, false
+                false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -187,43 +187,61 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     private final List<ReorderDAO.Suggestion> shown = new ArrayList<>(); // rows in the table
     private String supplierFilter = null; // null = all suppliers
     private final JPanel supplierRow = UiHelper.row();
+    private final Set<Integer> selectedIds = new java.util.LinkedHashSet<>(); // product ids selected for order
 
     private void setup() {
-        model = new DefaultTableModel(new String[]{"Pick", "Medicine", "In stock", "Sells per week",
-            "Missed asks", "Suggested qty", "Supplier", "Reason"}, 0) {
-            @Override
-            public Class<?> getColumnClass(int column) {
-                return column == 0 ? Boolean.class : Object.class;
-            }
-
+        model = new DefaultTableModel(new String[]{"Medicine", "In stock", "Sold / week",
+            "Missed", "Suggested", "Supplier", "Reason"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column == 0 && shown.get(row).canOrder();
+                return false;
             }
         };
         jTable1.setModel(model);
         jTable1.setAutoCreateRowSorter(false);
         jTable1.setRowSorter(null);
-        int[] widths = {50, 180, 80, 120, 110, 125, 150, 150};
+        jTable1.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        int[] widths = {200, 80, 110, 90, 110, 150, 160};
         for (int i = 0; i < widths.length; i++) {
             jTable1.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
-        model.addTableModelListener(e -> showTotals());
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                // keep selected product ids so filter changes can restore selection
+                selectedIds.clear();
+                for (int viewRow : jTable1.getSelectedRows()) {
+                    int row = viewRow;
+                    if (row >= 0 && row < shown.size() && shown.get(row).canOrder()) {
+                        selectedIds.add(shown.get(row).productId);
+                    }
+                }
+                showTotals();
+            }
+        });
 
         jLabel1.setFont(Theme.font(java.awt.Font.BOLD, 13));
         jLabel2.setFont(Theme.font(java.awt.Font.BOLD, 22));
         jLabel4.setForeground(Theme.MUTED);
         Theme.secondary(jButton2).setText("Print list");
         Theme.primary(jButton5).setText("Create purchase order");
+        JButton save = Theme.secondary(new JButton("Save as file"));
+        save.addActionListener(e -> saveAsFile());
+        JButton selectAll = Theme.link(new JButton("Select all"));
+        selectAll.addActionListener(e -> pickAll(true));
+        JButton clearAll = Theme.link(new JButton("Clear"));
+        clearAll.addActionListener(e -> pickAll(false));
         jButton2.addActionListener(e -> print());
         jButton5.addActionListener(e -> createOrders());
 
         JPanel body = Theme.clear(new java.awt.BorderLayout(0, 12));
-        body.add(supplierRow, java.awt.BorderLayout.NORTH);
+        JPanel filterBar = Theme.clear(new java.awt.BorderLayout());
+        filterBar.add(supplierRow, java.awt.BorderLayout.WEST);
+        filterBar.add(UiHelper.row(selectAll, clearAll), java.awt.BorderLayout.EAST);
+        body.add(filterBar, java.awt.BorderLayout.NORTH);
         body.add(Theme.table(jTable1, jScrollPane1));
 
-        JPanel left = UiHelper.row(jLabel1, jLabel2, new javax.swing.JLabel("   "), jLabel4);
-        JPanel right = UiHelper.row(jButton2, jButton5);
+        JPanel left = UiHelper.row(jLabel1, jLabel2, new javax.swing.JLabel("  "), jLabel4);
+        JPanel right = UiHelper.row(jButton2, save, jButton5);
         JPanel bar = Theme.card(new java.awt.BorderLayout());
         bar.add(left, java.awt.BorderLayout.WEST);
         bar.add(right, java.awt.BorderLayout.EAST);
@@ -283,19 +301,26 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         for (ReorderDAO.Suggestion s : all) {
             if (supplierFilter == null || supplierFilter.equals(s.supplierName)) {
                 shown.add(s);
-                model.addRow(new Object[]{s.canOrder(), s.name, s.stock,
+                model.addRow(new Object[]{s.name, s.stock,
                     String.format("%.1f", s.perWeek), s.missedAsks, s.quantity, s.supplierName, s.reason});
+            }
+        }
+        // restore row selection from selectedIds (and highlight immediately)
+        jTable1.clearSelection();
+        for (int i = 0; i < shown.size(); i++) {
+            if (shown.get(i).canOrder() && selectedIds.contains(shown.get(i).productId)) {
+                jTable1.addRowSelectionInterval(i, i);
             }
         }
         showTotals();
     }
 
-    /** Rows that are ticked. */
+    /** Rows currently selected in the table (orderable only). */
     private List<ReorderDAO.Suggestion> picked() {
         List<ReorderDAO.Suggestion> list = new ArrayList<>();
-        for (int i = 0; i < shown.size(); i++) {
-            if (Boolean.TRUE.equals(model.getValueAt(i, 0)) && shown.get(i).canOrder()) {
-                list.add(shown.get(i));
+        for (int viewRow : jTable1.getSelectedRows()) {
+            if (viewRow >= 0 && viewRow < shown.size() && shown.get(viewRow).canOrder()) {
+                list.add(shown.get(viewRow));
             }
         }
         return list;
@@ -309,6 +334,60 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         }
         jLabel2.setText("₱" + cost.setScale(2));
         jLabel4.setText(chosen.size() + (chosen.size() == 1 ? " item selected" : " items selected"));
+    }
+
+    private void pickAll(boolean on) {
+        jTable1.clearSelection();
+        selectedIds.clear();
+        if (on) {
+            for (int i = 0; i < shown.size(); i++) {
+                if (shown.get(i).canOrder()) {
+                    jTable1.addRowSelectionInterval(i, i);
+                    selectedIds.add(shown.get(i).productId);
+                }
+            }
+        }
+        // force selection highlight refresh
+        jTable1.repaint();
+        showTotals();
+    }
+
+    /** Saves the ticked items (or the whole list when none is ticked) as Word, text or CSV. */
+    private void saveAsFile() {
+        List<ReorderDAO.Suggestion> items = picked();
+        if (items.isEmpty()) {
+            items = new ArrayList<>(shown);
+        }
+        if (items.isEmpty()) {
+            UiHelper.warn(this, "There is nothing in the list to save.");
+            return;
+        }
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setAcceptAllFileFilterUsed(false);
+        javax.swing.filechooser.FileNameExtensionFilter word =
+                new javax.swing.filechooser.FileNameExtensionFilter("Word document (*.docx)", "docx");
+        chooser.addChoosableFileFilter(word);
+        chooser.addChoosableFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Text file (*.txt)", "txt"));
+        chooser.addChoosableFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Excel / CSV (*.csv)", "csv"));
+        chooser.setFileFilter(word);
+        chooser.setSelectedFile(new java.io.File("Reorder list " + java.time.LocalDate.now()));
+        if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.io.File file = chooser.getSelectedFile();
+        String ext = ((javax.swing.filechooser.FileNameExtensionFilter) chooser.getFileFilter()).getExtensions()[0];
+        if (!file.getName().toLowerCase().matches(".*\\.(docx|txt|csv)$")) {
+            file = new java.io.File(file.getParentFile(), file.getName() + "." + ext);
+        }
+        if (file.exists() && !UiHelper.confirm(this, file.getName() + " already exists. Replace it?")) {
+            return;
+        }
+        try {
+            util.ReorderExport.save(file.toPath(), items);
+            UiHelper.info(this, "Saved " + items.size() + (items.size() == 1 ? " item" : " items") + " to\n" + file.getAbsolutePath());
+        } catch (java.io.IOException e) {
+            UiHelper.warn(this, "Could not save the file: " + e.getMessage());
+        }
     }
 
     private void createOrders() {

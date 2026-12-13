@@ -45,6 +45,26 @@ public class StockDAO {
         }
     }
 
+    /** Batches that were marked "Discounted N%" on the Alerts screen: batch id to N. */
+    public Map<Integer, Integer> discountPercents() throws SQLException {
+        String sql = "SELECT a.batch_id, a.action FROM stock_actions a WHERE a.action LIKE 'Discounted %' "
+                + "AND a.action_id = (SELECT MAX(action_id) FROM stock_actions "
+                + "WHERE batch_id = a.batch_id AND action LIKE 'Discounted %')";
+        Map<Integer, Integer> map = new HashMap<>();
+        try (Connection con = DBconnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                try {
+                    map.put(rs.getInt(1), Integer.parseInt(rs.getString(2).replaceAll("\\D", "")));
+                } catch (NumberFormatException e) {
+                    // not a number, so no automatic discount
+                }
+            }
+        }
+        return map;
+    }
+
     /** The latest action for each batch, by batch id. */
     public Map<Integer, String> latestActions() throws SQLException {
         String sql = "SELECT a.batch_id, a.action FROM stock_actions a WHERE a.action_id = "

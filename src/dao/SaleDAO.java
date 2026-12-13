@@ -28,7 +28,7 @@ public class SaleDAO {
             try {
                 int saleId = insertSale(con, userId, sale.getTotal(), cash);
                 for (SaleItem item : sale.getItems()) {
-                    deduct(con, saleId, item);
+                    deduct(con, saleId, item, sale.unitPaid(item));
                 }
                 con.commit();
             } catch (SQLException e) {
@@ -52,7 +52,7 @@ public class SaleDAO {
         }
     }
 
-    private void deduct(Connection con, int saleId, SaleItem item) throws SQLException {
+    private void deduct(Connection con, int saleId, SaleItem item, BigDecimal paidEach) throws SQLException {
         String select = "SELECT batch_id, quantity, expiry_date FROM batches "
                 + "WHERE product_id = ? AND quantity > 0 ORDER BY expiry_date IS NULL, expiry_date FOR UPDATE";
         int needed = item.getQuantity();
@@ -66,7 +66,7 @@ public class SaleDAO {
                         continue; // expired batches are never sold
                     }
                     int take = Math.min(needed, rs.getInt(2));
-                    sellFromBatch(con, saleId, rs.getInt(1), take, item.getProduct().getPrice());
+                    sellFromBatch(con, saleId, rs.getInt(1), take, paidEach);
                     needed -= take;
                 }
             }

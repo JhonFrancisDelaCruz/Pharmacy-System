@@ -5,9 +5,16 @@ USE pharmastock;
 CREATE TABLE users (
     user_id       INT AUTO_INCREMENT PRIMARY KEY,
     username      VARCHAR(50)  NOT NULL UNIQUE,
-    password_hash CHAR(64)     NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
     full_name     VARCHAR(100) NOT NULL,
-    recovery_hash CHAR(64)     NULL
+    role          ENUM('PHARMACIST','CASHIER') NOT NULL DEFAULT 'CASHIER',
+    active        TINYINT      NOT NULL DEFAULT 1,
+    must_change_password TINYINT NOT NULL DEFAULT 0,
+    recovery_hash VARCHAR(255) NULL,
+    failed_logins     INT      NOT NULL DEFAULT 0,
+    locked_until      DATETIME NULL,
+    pin_failures      INT      NOT NULL DEFAULT 0,
+    pin_locked_until  DATETIME NULL
 );
 
 CREATE TABLE suppliers (
@@ -130,9 +137,18 @@ CREATE TABLE stock_actions (
     FOREIGN KEY (batch_id) REFERENCES batches(batch_id)
 );
 
--- Default login: admin / admin123
-INSERT INTO users (username, password_hash, full_name)
-VALUES ('admin', SHA2('admin123', 256), 'Administrator');
+-- Shelves of the shelf map. Each shelf is named rack letter + number (A1, A2, B3 ...).
+-- Use the "Add shelf" button on the Shelf map screen to add more.
+CREATE TABLE IF NOT EXISTS shelves (
+    rack   CHAR(1) NOT NULL,
+    number TINYINT NOT NULL,
+    PRIMARY KEY (rack, number)
+);
+INSERT IGNORE INTO shelves (rack, number) VALUES
+    ('A',1),('A',2),('A',3),('A',4),('B',1),('B',2),('B',3),('B',4),
+    ('C',1),('C',2),('C',3),('C',4),('D',1),('D',2),('D',3),('D',4);
+
+-- No default account. Use Sign Up on the Login screen to create accounts.
 
 -- Sample data for testing only. Replace with real data.
 INSERT INTO suppliers (name, contact_person, phone, address) VALUES

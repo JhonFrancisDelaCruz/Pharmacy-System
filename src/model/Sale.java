@@ -24,12 +24,38 @@ public class Sale {
         return null;
     }
 
-    public BigDecimal getTotal() {
+    private BigDecimal customerPercent = BigDecimal.ZERO; // senior citizen, PWD or custom percent
+
+    public BigDecimal getCustomerPercent() { return customerPercent; }
+    public void setCustomerPercent(BigDecimal percent) { this.customerPercent = percent; }
+
+    /** Price of everything before any discount. */
+    public BigDecimal getSubtotal() {
         BigDecimal total = BigDecimal.ZERO;
         for (SaleItem item : items) {
             total = total.add(item.getSubtotal());
         }
         return total;
+    }
+
+    /** Money taken off the whole sale. */
+    public BigDecimal getDiscount() {
+        BigDecimal total = BigDecimal.ZERO;
+        for (SaleItem item : items) {
+            total = total.add(item.getDiscount(customerPercent));
+        }
+        return total;
+    }
+
+    /** What the customer pays, after the discount. */
+    public BigDecimal getTotal() {
+        return getSubtotal().subtract(getDiscount());
+    }
+
+    /** The price actually paid for one unit of an item (discount included). */
+    public BigDecimal unitPaid(SaleItem item) {
+        return item.getSubtotal().subtract(item.getDiscount(customerPercent))
+                .divide(BigDecimal.valueOf(item.getQuantity()), 2, java.math.RoundingMode.HALF_UP);
     }
 
     public BigDecimal getChange(BigDecimal cash) {

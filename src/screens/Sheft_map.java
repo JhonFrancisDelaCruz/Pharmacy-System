@@ -5,6 +5,7 @@
 package screens;
 
 import dao.ProductDAO;
+import dao.ShelfDAO;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics;
@@ -18,6 +19,7 @@ import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import model.Product;
 import util.Theme;
 import util.UiHelper;
@@ -710,92 +712,120 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }// </editor-fold>//GEN-END:initComponents
 
 
-    private static final String[] RACKS = {"A", "B", "C", "D"};
-    private static final int LEVELS = 4;
-
-    /** One box of the shelf grid: a rack and a level. */
+    /** One interactive card in the shelf grid. */
     private static class Cell extends JPanel {
+        final ShelfDAO.Shelf shelf;
         boolean highlight;
         boolean chosen;
-        final JLabel text = new JLabel("", JLabel.CENTER);
+        boolean occupied;
+        int itemCount;
+        final JLabel codeLabel = new JLabel("", JLabel.CENTER);
+        final JLabel statusLabel = new JLabel("", JLabel.CENTER);
+        final JLabel countLabel = new JLabel("", JLabel.CENTER);
 
-        Cell() {
-            super(new BorderLayout());
+        Cell(ShelfDAO.Shelf shelf) {
+            super(new BorderLayout(0, 2));
+            this.shelf = shelf;
             setOpaque(false);
-            text.setFont(Theme.font(java.awt.Font.PLAIN, 12));
-            add(text);
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 8, 8, 8));
+            codeLabel.setFont(Theme.font(java.awt.Font.BOLD, 16));
+            statusLabel.setFont(Theme.font(java.awt.Font.BOLD, 10));
+            countLabel.setFont(Theme.font(java.awt.Font.PLAIN, 11));
+            JPanel mid = Theme.clear(new java.awt.GridLayout(0, 1, 0, 2));
+            mid.add(codeLabel);
+            mid.add(statusLabel);
+            mid.add(countLabel);
+            add(mid, BorderLayout.CENTER);
+            setPreferredSize(new java.awt.Dimension(108, 92));
             setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            updateLabels();
+        }
+
+        void setOccupancy(int count) {
+            this.itemCount = count;
+            this.occupied = count > 0;
+            updateLabels();
+            repaint();
+        }
+
+        private void updateLabels() {
+            codeLabel.setText(shelf.getCode());
+            codeLabel.setForeground(Theme.TEXT);
+            if (occupied) {
+                statusLabel.setText("OCCUPIED");
+                statusLabel.setForeground(Theme.GREEN);
+                countLabel.setText(itemCount + (itemCount == 1 ? " medicine" : " medicines"));
+                countLabel.setForeground(Theme.MUTED);
+            } else {
+                statusLabel.setText("EMPTY");
+                statusLabel.setForeground(Theme.MUTED);
+                countLabel.setText("No items");
+                countLabel.setForeground(Theme.MUTED);
+            }
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(highlight ? new Color(205, 236, 220) : Theme.SURFACE);
-            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
-            g2.setColor(highlight ? Theme.GREEN : chosen ? Theme.TEXT : Theme.LINE);
-            g2.setStroke(new java.awt.BasicStroke(highlight || chosen ? 2f : 1f));
-            g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 12, 12);
+            Color fill;
+            Color edge;
+            if (highlight) {
+                fill = new Color(Theme.GREEN.getRed(), Theme.GREEN.getGreen(), Theme.GREEN.getBlue(), 40);
+                edge = Theme.GREEN;
+            } else if (chosen) {
+                fill = Theme.SURFACE;
+                edge = Theme.GREEN;
+            } else if (occupied) {
+                fill = Theme.SURFACE;
+                edge = new Color(Theme.GREEN.getRed(), Theme.GREEN.getGreen(), Theme.GREEN.getBlue(), 160);
+            } else {
+                fill = Theme.PAGE;
+                edge = Theme.LINE;
+            }
+            g2.setColor(fill);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+            g2.setColor(edge);
+            g2.setStroke(new java.awt.BasicStroke(chosen || highlight ? 2.2f : occupied ? 1.6f : 1f));
+            g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 14, 14);
+            // status badge pill at top-right
+            String badge = occupied ? "●" : "○";
+            g2.setFont(Theme.font(java.awt.Font.BOLD, 10));
+            g2.setColor(occupied ? Theme.GREEN : Theme.MUTED);
+            g2.drawString(badge, getWidth() - 16, 14);
             g2.dispose();
         }
     }
 
-    private final Cell[][] cells = new Cell[RACKS.length][LEVELS];
+    private final java.util.Map<String, Cell> cells = new java.util.LinkedHashMap<>();
+    private List<ShelfDAO.Shelf> shelves = new ArrayList<>();
+    private final JPanel gridHolder = Theme.clear(new BorderLayout());
+    private String chosenShelf = null;
     private final javax.swing.JTextField finder = new javax.swing.JTextField();
     private final JComboBox<Product> matches = new JComboBox<>();
-    private final JComboBox<String> rackBox = new JComboBox<>(RACKS);
-    private final JComboBox<Integer> levelBox = new JComboBox<>(new Integer[]{1, 2, 3, 4});
+    private final JComboBox<ShelfDAO.Shelf> shelfBox = new JComboBox<>();
     private final JLabel foundName = new JLabel("Nothing selected");
     private final JLabel foundCategory = new JLabel(" ");
     private final JLabel foundWhere = new JLabel(" ");
     private final JLabel foundStock = new JLabel(" ");
     private final javax.swing.DefaultListModel<String> shelfList = new javax.swing.DefaultListModel<>();
-    private final JLabel shelfTitle = new JLabel("Click a box to see what is on it");
+    private final JLabel shelfTitle = new JLabel("Click a shelf to see what is on it");
     private List<Product> products = new ArrayList<>();
 
     private void setup() {
-        Theme.field(finder, "Search medicine");
+        Theme.search(finder, "Search medicine", this::fillMatches);
         Theme.combo(matches);
-        Theme.combo(rackBox);
-        Theme.combo(levelBox);
+        Theme.combo(shelfBox);
         Theme.primary(jButton1).setText("Save location");
         jButton1.addActionListener(e -> saveLocation());
-        finder.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { fillMatches(); }
-
-            @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { fillMatches(); }
-
-            @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { fillMatches(); }
-        });
         matches.addActionListener(e -> showFound());
 
-        // grid: header row and header column, then racks x levels
-        JPanel grid = Theme.clear(new java.awt.GridLayout(RACKS.length + 1, LEVELS + 1, 8, 8));
-        grid.add(new JLabel(""));
-        for (int l = 1; l <= LEVELS; l++) {
-            grid.add(heading("Level " + l));
-        }
-        for (int r = 0; r < RACKS.length; r++) {
-            grid.add(heading("Rack " + RACKS[r]));
-            for (int l = 0; l < LEVELS; l++) {
-                Cell cell = new Cell();
-                final int rack = r;
-                final int level = l;
-                cell.addMouseListener(new java.awt.event.MouseAdapter() {
-                    @Override
-                    public void mouseClicked(java.awt.event.MouseEvent e) {
-                        chooseCell(rack, level);
-                    }
-                });
-                cells[r][l] = cell;
-                grid.add(cell);
-            }
-        }
+        JScrollPane gridScroll = new JScrollPane(gridHolder);
+        Theme.scroll(gridScroll);
+        gridScroll.getViewport().setBackground(Theme.SURFACE);
         JPanel gridCard = Theme.card(new BorderLayout());
-        gridCard.add(grid);
+        gridCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        gridCard.add(gridScroll);
 
         // right side
         JPanel find = Theme.card(new GridBagLayout());
@@ -821,30 +851,42 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
         JPanel place = Theme.card(new GridBagLayout());
         c.insets = new java.awt.Insets(3, 0, 3, 0);
-        place.add(heading("Set location"), c);
-        place.add(UiHelper.row(new JLabel("Rack"), rackBox, new JLabel("Level"), levelBox), c);
+        place.add(heading("Put it on shelf"), c);
+        place.add(shelfBox, c);
         place.add(jButton1, c);
 
         shelfTitle.setFont(Theme.font(java.awt.Font.BOLD, 12));
         shelfTitle.setForeground(Theme.MUTED);
         javax.swing.JList<String> list = new javax.swing.JList<>(shelfList);
-        list.setFont(Theme.font(java.awt.Font.PLAIN, 13));
         JPanel onShelf = Theme.card(new BorderLayout(0, 6));
         onShelf.add(shelfTitle, BorderLayout.NORTH);
-        onShelf.add(new javax.swing.JScrollPane(list));
+        JScrollPane listScroll = new JScrollPane(list);
+        Theme.list(list, listScroll);
+        onShelf.add(listScroll);
 
-        JPanel top = Theme.clear(new java.awt.GridLayout(0, 1, 0, 12));
-        top.add(find);
-        top.add(place);
-        JPanel right = Theme.clear(new BorderLayout(0, 12));
+        JPanel top = Theme.clear(new GridBagLayout());
+        GridBagConstraints stack = new GridBagConstraints();
+        stack.gridx = 0;
+        stack.weightx = 1;
+        stack.fill = GridBagConstraints.HORIZONTAL;
+        stack.insets = new java.awt.Insets(0, 0, 10, 0);
+        top.add(find, stack);
+        top.add(place, stack);
+        JPanel right = Theme.clear(new BorderLayout(0, 0));
         right.add(top, BorderLayout.NORTH);
         right.add(onShelf);
-        right.setPreferredSize(new java.awt.Dimension(300, 0));
+        right.setPreferredSize(new java.awt.Dimension(280, 0));
 
-        JPanel body = Theme.clear(new BorderLayout(16, 0));
+        JPanel body = Theme.clear(new BorderLayout(14, 0));
         body.add(gridCard);
         body.add(right, BorderLayout.EAST);
-        Theme.page(this, jLabel1, "Find where a medicine is kept, and set where it goes", null, body, null);
+
+        javax.swing.JButton add = Theme.primary(new javax.swing.JButton("Add shelf"));
+        add.addActionListener(e -> addShelf());
+        javax.swing.JButton remove = Theme.secondary(new javax.swing.JButton("Remove shelf"));
+        remove.addActionListener(e -> removeShelf());
+        Theme.page(this, jLabel1, "Every shelf has a name like A1, A2 or B3. Find a medicine or set where it goes",
+                UiHelper.row(remove, add), body, null);
     }
 
     private JLabel heading(String text) {
@@ -854,37 +896,81 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         return label;
     }
 
+    /** Builds one box for each shelf, a row for each rack letter. */
+    private void buildGrid() {
+        cells.clear();
+        JPanel grid = Theme.clear(new GridBagLayout());
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new java.awt.Insets(4, 4, 4, 4);
+        g.anchor = GridBagConstraints.NORTHWEST;
+        int row = -1;
+        int col = 0;
+        String lastRack = "";
+        for (ShelfDAO.Shelf shelf : shelves) {
+            if (!shelf.getRack().equals(lastRack)) {
+                lastRack = shelf.getRack();
+                row++;
+                col = 0;
+            }
+            Cell cell = new Cell(shelf);
+            cell.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    chooseCell(shelf.getCode());
+                }
+            });
+            g.gridx = col++;
+            g.gridy = row;
+            grid.add(cell, g);
+            cells.put(shelf.getCode(), cell);
+        }
+        // pushes the boxes to the top left
+        g.gridx = 99;
+        g.gridy = 99;
+        g.weightx = 1;
+        g.weighty = 1;
+        grid.add(new JLabel(), g);
+        gridHolder.removeAll();
+        gridHolder.add(grid);
+        gridHolder.revalidate();
+        gridHolder.repaint();
+    }
+
     @Override
     public void refresh() {
         try {
+            shelves = new ShelfDAO().findAll();
             products = new ProductDAO().search("");
         } catch (SQLException e) {
             UiHelper.error(this, e);
             return;
         }
-        for (int r = 0; r < RACKS.length; r++) {
-            for (int l = 0; l < LEVELS; l++) {
-                List<Product> here = productsAt(r, l);
-                Cell cell = cells[r][l];
-                cell.text.setText(here.isEmpty() ? "<html><center><font color='#98a2ad'>empty</font></center></html>"
-                        : "<html><center><b>" + here.size() + (here.size() == 1 ? " item" : " items")
-                        + "</b><br>" + shorten(here.get(0).getName()) + (here.size() > 1 ? " +" + (here.size() - 1) : "")
-                        + "</center></html>");
-                cell.chosen = false;
-            }
+        buildGrid();
+        Object keep = shelfBox.getSelectedItem();
+        shelfBox.removeAllItems();
+        for (ShelfDAO.Shelf shelf : shelves) {
+            shelfBox.addItem(shelf);
+        }
+        for (Cell cell : cells.values()) {
+            List<Product> here = productsAt(cell.shelf);
+            cell.setOccupancy(here.size());
+            cell.chosen = cell.shelf.getCode().equals(chosenShelf);
+            cell.updateLabels();
+        }
+        if (chosenShelf != null && cells.containsKey(chosenShelf)) {
+            chooseCell(chosenShelf);
+        } else {
+            chosenShelf = null;
+            shelfList.clear();
+            shelfTitle.setText("Click a shelf to see what is on it");
         }
         fillMatches();
-        showFound();
     }
 
-    private static String shorten(String name) {
-        return name.length() > 16 ? name.substring(0, 15) + "…" : name;
-    }
-
-    private List<Product> productsAt(int rack, int level) {
+    private List<Product> productsAt(ShelfDAO.Shelf shelf) {
         List<Product> list = new ArrayList<>();
         for (Product p : products) {
-            if (RACKS[rack].equals(p.getRack()) && p.getShelfLevel() == level + 1) {
+            if (shelf.getRack().equals(p.getRack()) && p.getShelfLevel() == shelf.getNumber()) {
                 list.add(p);
             }
         }
@@ -893,17 +979,16 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
     private void fillMatches() {
         Product keep = (Product) matches.getSelectedItem();
-        String word = finder.getText().trim().toLowerCase();
+        String typed = finder.getText();
         java.awt.event.ActionListener[] listeners = matches.getActionListeners();
         for (java.awt.event.ActionListener l : listeners) {
             matches.removeActionListener(l);
         }
         matches.removeAllItems();
         for (Product p : products) {
-            if (word.isEmpty() || p.getName().toLowerCase().contains(word)
-                    || p.getCategory().toLowerCase().contains(word)) {
+            if (Theme.matchesAll(p.getName() + " " + p.getCategory() + " " + p.getLocation(), typed)) {
                 matches.addItem(p);
-                if (keep != null && keep.getId() == p.getId() && word.isEmpty()) {
+                if (keep != null && keep.getId() == p.getId() && typed.trim().isEmpty()) {
                     matches.setSelectedItem(p);
                 }
             }
@@ -927,10 +1012,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     private void showFound() {
-        for (Cell[] row : cells) {
-            for (Cell cell : row) {
-                cell.highlight = false;
-            }
+        for (Cell cell : cells.values()) {
+            cell.highlight = false;
         }
         Product p = (Product) matches.getSelectedItem();
         if (p == null) {
@@ -941,45 +1024,96 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         } else {
             foundName.setText(p.getName());
             foundCategory.setText(p.getCategory());
-            foundWhere.setText(p.getRack() == null ? "Location not set yet" : p.getLocation());
+            foundWhere.setText(p.getRack() == null ? "Shelf not set yet" : "Shelf " + p.getLocation());
             foundStock.setText("Stock: " + p.getStock() + " · Price: ₱" + p.getPrice());
-            if (p.getRack() != null && p.getShelfLevel() > 0) {
-                cells[java.util.Arrays.asList(RACKS).indexOf(p.getRack())][p.getShelfLevel() - 1].highlight = true;
-                rackBox.setSelectedItem(p.getRack());
-                levelBox.setSelectedItem(p.getShelfLevel());
+            Cell cell = p.getRack() == null ? null : cells.get(p.getLocation());
+            if (cell != null) {
+                cell.highlight = true;
+                for (int i = 0; i < shelfBox.getItemCount(); i++) {
+                    if (shelfBox.getItemAt(i).getCode().equals(p.getLocation())) {
+                        shelfBox.setSelectedIndex(i);
+                    }
+                }
             }
         }
         repaint();
     }
 
-    private void chooseCell(int rack, int level) {
-        for (Cell[] row : cells) {
-            for (Cell cell : row) {
-                cell.chosen = false;
+    private void chooseCell(String code) {
+        for (Cell cell : cells.values()) {
+            cell.chosen = false;
+        }
+        Cell cell = cells.get(code);
+        if (cell == null) {
+            return;
+        }
+        chosenShelf = code;
+        cell.chosen = true;
+        List<Product> here = productsAt(cell.shelf);
+        if (here.isEmpty()) {
+            shelfTitle.setText("Shelf " + code + " · empty");
+            shelfList.clear();
+            shelfList.addElement("Nothing stored on this shelf yet");
+        } else {
+            shelfTitle.setText("Shelf " + code + " · " + here.size()
+                    + (here.size() == 1 ? " medicine" : " medicines"));
+            shelfList.clear();
+            dao.BatchDAO batches = new dao.BatchDAO();
+            int nearDays = util.AppSettings.get().getNearExpiryDays();
+            for (Product p : here) {
+                String expiryNote = expiryStatus(batches, p, nearDays);
+                shelfList.addElement(p.getName() + "  ·  stock " + p.getStock() + "  ·  " + expiryNote);
             }
         }
-        cells[rack][level].chosen = true;
-        shelfTitle.setText("On Rack " + RACKS[rack] + ", Level " + (level + 1));
-        shelfList.clear();
-        for (Product p : productsAt(rack, level)) {
-            shelfList.addElement(p.getName() + "  (" + p.getStock() + ")");
-        }
-        if (shelfList.isEmpty()) {
-            shelfList.addElement("Nothing here yet");
-        }
         repaint();
+    }
+
+    /** Nearest sellable batch expiry label for a product on the shelf list. */
+    private static String expiryStatus(dao.BatchDAO batches, Product p, int nearDays) {
+        try {
+            java.time.LocalDate nearest = null;
+            boolean anyExpired = false;
+            for (model.Batch b : batches.findByProduct(p.getId())) {
+                if (b.getQuantity() <= 0) {
+                    continue;
+                }
+                if (b.isExpired()) {
+                    anyExpired = true;
+                    continue;
+                }
+                if (b.getExpiryDate() == null) {
+                    continue;
+                }
+                if (nearest == null || b.getExpiryDate().isBefore(nearest)) {
+                    nearest = b.getExpiryDate();
+                }
+            }
+            if (nearest != null) {
+                long days = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), nearest);
+                if (days <= nearDays) {
+                    return "near expiry (" + nearest + ")";
+                }
+                return "expires " + nearest;
+            }
+            if (anyExpired && p.getStock() <= 0) {
+                return "expired stock only";
+            }
+            return p.requiresExpiry() ? "no sellable batch" : "no expiry";
+        } catch (SQLException e) {
+            return "stock " + p.getStock();
+        }
     }
 
     private void saveLocation() {
         Product p = (Product) matches.getSelectedItem();
-        if (p == null) {
+        ShelfDAO.Shelf shelf = (ShelfDAO.Shelf) shelfBox.getSelectedItem();
+        if (p == null || shelf == null) {
             UiHelper.warn(this, "Find and choose a medicine first.");
             return;
         }
         try {
-            new ProductDAO().setLocation(p.getId(), (String) rackBox.getSelectedItem(), (Integer) levelBox.getSelectedItem());
-            UiHelper.info(this, p.getName() + " is now on Rack " + rackBox.getSelectedItem()
-                    + ", Level " + levelBox.getSelectedItem() + ".");
+            new ProductDAO().setLocation(p.getId(), shelf.getRack(), shelf.getNumber());
+            UiHelper.info(this, p.getName() + " is now on shelf " + shelf.getCode() + ".");
             int id = p.getId();
             refresh();
             for (int i = 0; i < matches.getItemCount(); i++) {
@@ -988,6 +1122,87 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
                 }
             }
             showFound();
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+
+    /** Asks for a rack letter and a number, then adds that shelf, for example C5. */
+    private void addShelf() {
+        String rackDefault = chosenShelf == null ? "A" : chosenShelf.substring(0, 1);
+        javax.swing.JTextField rack = new javax.swing.JTextField(rackDefault, 3);
+        Theme.field(rack, null);
+        javax.swing.JSpinner number = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(nextNumber(rackDefault), 1, 99, 1));
+        Theme.spinner(number);
+        rack.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void update() {
+                String letter = rack.getText().trim().toUpperCase();
+                if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
+                    number.setValue(nextNumber(letter));
+                }
+            }
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { update(); }
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { update(); }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { update(); }
+        });
+        JPanel form = new JPanel(new java.awt.GridLayout(0, 2, 10, 8));
+        form.add(new JLabel("Rack letter (A-Z)"));
+        form.add(rack);
+        form.add(new JLabel("Shelf number"));
+        form.add(number);
+        int answer = javax.swing.JOptionPane.showConfirmDialog(this, form, "Add shelf",
+                javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE);
+        if (answer != javax.swing.JOptionPane.OK_OPTION) {
+            return;
+        }
+        String letter = rack.getText().trim().toUpperCase();
+        if (letter.length() != 1 || !Character.isLetter(letter.charAt(0)) || letter.charAt(0) > 'Z') {
+            UiHelper.warn(this, "Rack must be one letter from A to Z.");
+            return;
+        }
+        int n = (Integer) number.getValue();
+        try {
+            if (new ShelfDAO().add(letter, n)) {
+                chosenShelf = letter + n;
+                refresh();
+                UiHelper.info(this, "Shelf " + letter + n + " added.");
+            } else {
+                UiHelper.warn(this, "Shelf " + letter + n + " already exists.");
+            }
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+
+    /** The next free number on a rack, so A4 is followed by A5. */
+    private int nextNumber(String rackLetter) {
+        int max = 0;
+        for (ShelfDAO.Shelf shelf : shelves) {
+            if (shelf.getRack().equalsIgnoreCase(rackLetter)) {
+                max = Math.max(max, shelf.getNumber());
+            }
+        }
+        return Math.min(max + 1, 99);
+    }
+
+    private void removeShelf() {
+        if (chosenShelf == null) {
+            UiHelper.warn(this, "Click the shelf you want to remove first.");
+            return;
+        }
+        if (!UiHelper.confirm(this, "Remove shelf " + chosenShelf + "?")) {
+            return;
+        }
+        try {
+            if (new ShelfDAO().remove(chosenShelf.substring(0, 1), Integer.parseInt(chosenShelf.substring(1)))) {
+                chosenShelf = null;
+                refresh();
+            } else {
+                UiHelper.warn(this, "Shelf " + chosenShelf + " still has medicines on it. Move them to another shelf first.");
+            }
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }

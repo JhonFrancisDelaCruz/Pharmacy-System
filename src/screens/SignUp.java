@@ -56,13 +56,15 @@ public class SignUp extends javax.swing.JPanel {
 
     private void createAccount() {
         try {
-            String code = new UserDAO().register(
+            new UserDAO().signUp(
                     Validator.required(fullName.getText(), "Full name"),
                     Validator.username(username.getText()),
                     Validator.newPassword(new String(password.getPassword()), new String(confirm.getPassword())));
-            UiHelper.showRecoveryCode(this, code);
+            UiHelper.info(this, "Account created. You can log in now.");
             javax.swing.SwingUtilities.getWindowAncestor(this).dispose();
         } catch (IllegalArgumentException e) {
+            UiHelper.warn(this, e.getMessage());
+        } catch (dao.AccountException e) {
             UiHelper.warn(this, e.getMessage());
         } catch (SQLIntegrityConstraintViolationException e) {
             UiHelper.warn(this, "That username is already taken.");

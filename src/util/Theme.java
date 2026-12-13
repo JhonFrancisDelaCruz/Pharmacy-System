@@ -129,14 +129,23 @@ public class Theme {
                 }
             }
         } else if (root instanceof JPanel p && p.isOpaque()) {
-            Color bg = p.getBackground();
-            if (bg != null) {
-                // page-like grays / dark pages
-                int sum = bg.getRed() + bg.getGreen() + bg.getBlue();
-                if (sum > 650 || sum < 120) {
-                    p.setBackground(PAGE);
-                } else if (sum > 500 || (sum > 80 && sum < 200)) {
-                    p.setBackground(SURFACE);
+            // Sidebar and other panels marked as theme.sidebar keep the sidebar palette
+            if (Boolean.TRUE.equals(p.getClientProperty("theme.sidebar"))) {
+                p.setBackground(SIDEBAR);
+            } else {
+                Color bg = p.getBackground();
+                if (bg != null) {
+                    // page-like grays / dark pages — avoid overwriting intentional dark greens
+                    int sum = bg.getRed() + bg.getGreen() + bg.getBlue();
+                    boolean looksLikeSidebar = bg.getGreen() > bg.getRed() + 15
+                            && bg.getGreen() > bg.getBlue() + 10 && sum < 180;
+                    if (looksLikeSidebar) {
+                        p.setBackground(SIDEBAR);
+                    } else if (sum > 650 || sum < 120) {
+                        p.setBackground(PAGE);
+                    } else if (sum > 500 || (sum > 80 && sum < 200)) {
+                        p.setBackground(SURFACE);
+                    }
                 }
             }
         } else if (root instanceof JScrollPane sp) {
@@ -334,11 +343,11 @@ public class Theme {
                 Graphics2D g2 = smooth(g);
                 if (selected || hover) {
                     g2.setColor(selected ? GREEN : new Color(255, 255, 255, 22));
-                    g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 10, 10);
+                    g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 8, 8);
                 }
                 String icon = c.getClientProperty("icon") instanceof String name ? name
                         : ((AbstractButton) c).getText();
-                Icons.paint(g2, icon, 12, (c.getHeight() - Icons.SIZE) / 2,
+                Icons.paint(g2, icon, 10, (c.getHeight() - Icons.SIZE) / 2,
                         selected ? Color.WHITE : new Color(255, 255, 255, 185));
                 g2.dispose();
                 super.paint(g, c);
@@ -346,9 +355,10 @@ public class Theme {
         });
         flat(b);
         b.setForeground(Color.WHITE);
-        b.setFont(font(Font.BOLD, 13));
+        b.setFont(font(Font.BOLD, 12));
         b.setHorizontalAlignment(SwingConstants.LEFT);
-        b.setBorder(new EmptyBorder(8, 40, 8, 10));
+        b.setBorder(new EmptyBorder(6, 34, 6, 8));
+        b.setPreferredSize(new Dimension(0, 32));
         return b;
     }
 

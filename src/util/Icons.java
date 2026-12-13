@@ -121,6 +121,18 @@ public class Icons {
                 g2.draw(new Line2D.Float(12, 6, 15, 9));
                 g2.draw(new Line2D.Float(12, 12, 15, 9));
             }
+            case "Settings" -> { // gear
+                g2.draw(new Ellipse2D.Float(6.5f, 6.5f, 5, 5));
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.toRadians(i * 45);
+                    float cx = 9, cy = 9;
+                    float x1 = cx + (float) (Math.cos(a) * 5.5);
+                    float y1 = cy + (float) (Math.sin(a) * 5.5);
+                    float x2 = cx + (float) (Math.cos(a) * 7.8);
+                    float y2 = cy + (float) (Math.sin(a) * 7.8);
+                    g2.draw(new Line2D.Float(x1, y1, x2, y2));
+                }
+            }
             default -> g2.draw(new Ellipse2D.Float(3, 3, 12, 12));
         }
         g2.dispose();

@@ -10,13 +10,16 @@ import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
-import screens.SignUp;
 
 /** Small helpers shared by the screens. */
 public class UiHelper {
 
-    public static void showRecoveryCode(SignUp aThis, String code) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    /** Shows a recovery / temporary code to the user (used after sign-up or password reset). */
+    public static void showRecoveryCode(Component parent, String code) {
+        JOptionPane.showMessageDialog(parent,
+                "Save this recovery code in a safe place:\n\n" + code
+                        + "\n\nYou can use it if you forget your password.",
+                "Recovery code", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private UiHelper() {

@@ -32,18 +32,15 @@ public class ForgotPassword extends JPanel {
 
     private void resetPassword() {
         try {
-            String next = new UserDAO().resetPassword(
+            // Simple flow: reset by username / full name (recovery-code field kept for UI consistency)
+            new UserDAO().resetPasswordByName(
                     Validator.required(username.getText(), "Username"),
-                    Validator.required(code.getText(), "Recovery code"),
                     Validator.newPassword(new String(password.getPassword()), new String(confirm.getPassword())));
-            if (next == null) {
-                UiHelper.warn(this, "Wrong username or recovery code.");
-                return;
-            }
-            UiHelper.info(this, "Password changed. Your old code no longer works.");
-            UiHelper.showRecoveryCode(this, next);
+            UiHelper.info(this, "Password changed. You can log in with the new password.");
             javax.swing.SwingUtilities.getWindowAncestor(this).dispose();
         } catch (IllegalArgumentException e) {
+            UiHelper.warn(this, e.getMessage());
+        } catch (dao.AccountException e) {
             UiHelper.warn(this, e.getMessage());
         } catch (SQLException e) {
             UiHelper.error(this, e);

@@ -16,6 +16,20 @@
             <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/screens/Bundles.java</file>
             <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/components/Sidebar.java</file>
             <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/main/Main.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/screens/SignUp.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/db/DBconnection.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/dao/AccountException.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/dao/BatchDAO.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/dao/BundleDAO.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/dao/InteractionDAO.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/dao/MissedSaleDAO.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/dao/ProductDAO.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/screens/ForgotPassword.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/util/RecoveryPin.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/util/RecoveryPinPanel.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/util/PasswordHasher.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/util/AppSettings.java</file>
+            <file>file:/C:/Francis%20Files/PROJECTS/Netbeans%20Projects/Pharmacy_Expiry_and_Stock_Alert_System/src/util/Icons.java</file>
         </group>
     </open-files>
 </project-private>

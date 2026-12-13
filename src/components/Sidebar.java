@@ -170,10 +170,26 @@ public class Sidebar extends javax.swing.JPanel {
 
     private javax.swing.JLabel section(String text) {
         javax.swing.JLabel label = new javax.swing.JLabel(text);
-        label.setFont(Theme.font(java.awt.Font.BOLD, 10));
+        label.setFont(Theme.font(java.awt.Font.BOLD, 9));
         label.setForeground(new java.awt.Color(255, 255, 255, 120));
-        label.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 12, 4, 0));
+        label.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 2, 0));
         return label;
+    }
+
+    /** Thin horizontal rule under a section header. */
+    private javax.swing.JComponent sectionLine() {
+        javax.swing.JComponent line = new javax.swing.JComponent() {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setColor(new java.awt.Color(255, 255, 255, 28));
+                g2.drawLine(8, getHeight() / 2, getWidth() - 8, getHeight() / 2);
+                g2.dispose();
+            }
+        };
+        line.setPreferredSize(new java.awt.Dimension(10, 8));
+        line.setMinimumSize(new java.awt.Dimension(10, 8));
+        return line;
     }
 
     /** Logo mark and name at the top. */
@@ -194,14 +210,14 @@ public class Sidebar extends javax.swing.JPanel {
                 g2.dispose();
             }
         };
-        mark.setPreferredSize(new java.awt.Dimension(30, 30));
-        jLabel1.setFont(Theme.font(java.awt.Font.BOLD, 17));
+        mark.setPreferredSize(new java.awt.Dimension(26, 26));
+        jLabel1.setFont(Theme.font(java.awt.Font.BOLD, 15));
         jLabel1.setForeground(java.awt.Color.WHITE);
         jLabel1.setText("PharmaStock");
         javax.swing.JPanel markHolder = Theme.clear(new java.awt.GridBagLayout());
         markHolder.add(mark);
-        javax.swing.JPanel brand = Theme.clear(new java.awt.BorderLayout(10, 0));
-        brand.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 6, 0, 0));
+        javax.swing.JPanel brand = Theme.clear(new java.awt.BorderLayout(8, 0));
+        brand.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 4, 0));
         brand.add(markHolder, java.awt.BorderLayout.WEST);
         brand.add(jLabel1, java.awt.BorderLayout.CENTER);
         return brand;
@@ -226,28 +242,31 @@ public class Sidebar extends javax.swing.JPanel {
                 g2.dispose();
             }
         };
-        avatar.setPreferredSize(new java.awt.Dimension(32, 32));
+        avatar.setPreferredSize(new java.awt.Dimension(28, 28));
         javax.swing.JLabel name = new javax.swing.JLabel(userName);
-        name.setFont(Theme.font(java.awt.Font.BOLD, 12));
+        name.setFont(Theme.font(java.awt.Font.BOLD, 11));
         name.setForeground(java.awt.Color.WHITE);
         javax.swing.JLabel role = new javax.swing.JLabel(userRole);
-        role.setFont(Theme.font(java.awt.Font.PLAIN, 11));
+        role.setFont(Theme.font(java.awt.Font.PLAIN, 10));
         role.setForeground(new java.awt.Color(255, 255, 255, 150));
         javax.swing.JPanel text = Theme.clear(new java.awt.GridLayout(0, 1));
         text.add(name);
         text.add(role);
         javax.swing.JPanel avatarHolder = Theme.clear(new java.awt.GridBagLayout());
         avatarHolder.add(avatar);
-        javax.swing.JPanel who = Theme.clear(new java.awt.BorderLayout(10, 0));
-        who.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 6, 0, 0));
+        javax.swing.JPanel who = Theme.clear(new java.awt.BorderLayout(8, 0));
+        who.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 0, 0));
         who.add(avatarHolder, java.awt.BorderLayout.WEST);
         who.add(text, java.awt.BorderLayout.CENTER);
 
         jButton7.setText("Logout");
         jButton7.putClientProperty("icon", "Logout");
-        javax.swing.JPanel box = Theme.clear(new java.awt.BorderLayout(0, 8));
-        box.add(who, java.awt.BorderLayout.NORTH);
-        box.add(Theme.nav(jButton7), java.awt.BorderLayout.SOUTH);
+        javax.swing.JPanel box = Theme.clear(new java.awt.BorderLayout(0, 6));
+        box.add(sectionLine(), java.awt.BorderLayout.NORTH);
+        javax.swing.JPanel bottom = Theme.clear(new java.awt.BorderLayout(0, 6));
+        bottom.add(who, java.awt.BorderLayout.NORTH);
+        bottom.add(Theme.nav(jButton7), java.awt.BorderLayout.SOUTH);
+        box.add(bottom, java.awt.BorderLayout.CENTER);
         return box;
     }
 
@@ -262,12 +281,19 @@ public class Sidebar extends javax.swing.JPanel {
 
     private void restyle() {
         removeAll();
-        setLayout(new java.awt.BorderLayout(0, 8));
+        setLayout(new java.awt.BorderLayout(0, 6));
         setBackground(Theme.SIDEBAR);
-        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 10, 14, 10));
-        setPreferredSize(new java.awt.Dimension(190, 600));
+        putClientProperty("theme.sidebar", Boolean.TRUE);
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 8, 12, 8));
+        setPreferredSize(new java.awt.Dimension(168, 560));
 
-        // menu groups: heading text, then the buttons that belong under it (empty groups are skipped)
+        // Ensure every nav button has a matching icon name
+        for (int i = 0; i < menuButtons.length; i++) {
+            menuButtons[i].putClientProperty("icon", menuNames[i]);
+        }
+        jButton7.putClientProperty("icon", "Logout");
+
+        // menu groups: heading + thin line, then the buttons (empty groups skipped)
         String[] groups = {"MAIN", "STOCK", "SALES", "SYSTEM"};
         String[][] members = {{"Dashboard", "Alerts"}, {"Medicines", "Shelf map", "Reorder", "Suppliers"},
             {"Sales", "Bundles", "Reports"}, {"Settings"}};
@@ -288,16 +314,18 @@ public class Sidebar extends javax.swing.JPanel {
             c.insets = new java.awt.Insets(0, 0, 0, 0);
             menu.add(section(groups[g]), c);
             c.gridy++;
+            menu.add(sectionLine(), c);
+            c.gridy++;
             for (String name : members[g]) {
                 if (!visibleNames.contains(name)) {
                     continue;
                 }
-                c.insets = new java.awt.Insets(0, 0, 2, 0);
+                c.insets = new java.awt.Insets(0, 0, 1, 0);
                 menu.add(Theme.nav(buttonFor(name)), c);
                 c.gridy++;
             }
         }
-        javax.swing.JPanel top = Theme.clear(new java.awt.BorderLayout(0, 6));
+        javax.swing.JPanel top = Theme.clear(new java.awt.BorderLayout(0, 4));
         top.add(brand(), java.awt.BorderLayout.NORTH);
         top.add(menu, java.awt.BorderLayout.CENTER);
         add(top, java.awt.BorderLayout.NORTH);

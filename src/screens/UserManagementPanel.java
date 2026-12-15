@@ -215,7 +215,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         if (user == null) {
             return;
         }
-        Role[] roles = Role.allRoles().toArray(new Role[0]);
+        Role[] roles = Role.staffRoles().toArray(new Role[0]);
         JComboBox<Role> pick = new JComboBox<>(roles);
         pick.setSelectedItem(user.getRole());
         Theme.combo(pick);

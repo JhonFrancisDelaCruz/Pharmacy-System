@@ -473,6 +473,7 @@ public class UserDAO {
                 throw new AccountException("That account was not found.");
             }
         }
+        new AuditDAO().log("CHANGE_ROLE", "Changed role for user ID " + userId + " to " + role.name());
     }
 
 

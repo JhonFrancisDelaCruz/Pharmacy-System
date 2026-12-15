@@ -407,11 +407,12 @@ public class UserDAO {
                 ps.setString(4, role.name());
                 ps.executeUpdate();
             }
+            new AuditDAO().log("CREATE_STAFF", "Created account for " + fullName + " with role " + role.name());
             return temp;
         }
     }
 
-    /** Gives a Pharmacist or Cashier a new temporary password; they must change it at next login. */
+    /** Gives a Staff member a new temporary password; they must change it at next login. */
     public String resetStaffPassword(int userId) throws SQLException, AccountException {
         util.Session.requireAdmin();
         String temp = PasswordHasher.temporaryPassword();
@@ -425,12 +426,14 @@ public class UserDAO {
                 throw new AccountException("That account was not found.");
             }
         }
+        new AuditDAO().log("RESET_PASSWORD", "Reset password for user ID " + userId);
         return temp;
     }
 
     public void setActive(int userId, boolean active) throws SQLException, AccountException {
         util.Session.requireAdmin();
         update("UPDATE users SET active = ? WHERE user_id = ?", active ? 1 : 0, userId);
+        new AuditDAO().log(active ? "ACTIVATE_USER" : "DEACTIVATE_USER", "Changed user ID " + userId);
     }
 
     public void changeRole(int userId, Role role) throws SQLException, AccountException {

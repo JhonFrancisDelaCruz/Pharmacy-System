@@ -29,6 +29,7 @@ public class UiHelper {
                 "Recovery code", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    // Creates ui helper with the supplied values and prepares its required state.
     private UiHelper() {
     }
 

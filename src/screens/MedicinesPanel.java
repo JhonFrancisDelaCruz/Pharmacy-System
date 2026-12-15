@@ -5,7 +5,7 @@
 package screens;
 
 import util.Theme;
-import components.MedicineFormDialog;
+import screens.MedicineFormDialog;
 import dao.BatchDAO;
 import dao.ProductDAO;
 import java.awt.BorderLayout;

@@ -233,10 +233,12 @@ public class MedicineFormDialog extends javax.swing.JDialog {
         /* Create and display the dialog */
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
+            // Performs run as part of this class's responsibility.
             public void run() {
                 MedicineFormDialog dialog = new MedicineFormDialog(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
+                    // Performs window closing as part of this class's responsibility.
                     public void windowClosing(java.awt.event.WindowEvent e) {
                         System.exit(0);
                     }
@@ -252,6 +254,7 @@ public class MedicineFormDialog extends javax.swing.JDialog {
     private Product editing; // null when adding
     private Batch editingBatch;
 
+// Saves or updates up using the supplied values.
 private void setup() {
         setTitle("Add medicine");
         jLabel1.setText("Add medicine");
@@ -321,6 +324,7 @@ private void setup() {
         pack();
     }
 
+    // Updates expiry option so the latest state is displayed.
     private void updateExpiryOption() {
         boolean optional = NonMedicine.CATEGORY.equals(Category.getSelectedItem());
         noExpiry.setVisible(optional);
@@ -331,6 +335,7 @@ private void setup() {
     }
 
     /** Fills the form with an existing medicine and one of its batches. */
+    // Performs edit as part of this class's responsibility.
     public void edit(Product product, Batch batch) {
         editing = product;
         editingBatch = batch;
@@ -357,6 +362,7 @@ private void setup() {
         }
     }
 
+    // Removes the requested  while preserving related data rules.
     private void clear() {
         for (javax.swing.JTextField field : new javax.swing.JTextField[]{
             MedicineName, SellingPrice, RecorderLevel, BatchNumber, Quantity}) {
@@ -367,6 +373,7 @@ private void setup() {
         MedicineName.requestFocus();
     }
 
+    // Saves or updates  using the supplied values.
     private void save() {
         try {
             String name = Validator.required(MedicineName.getText(), "Medicine name");
@@ -407,6 +414,7 @@ private void setup() {
         }
     }
 
+    // Saves or updates  using the supplied values.
     private boolean store(Product product, Batch batch) throws SQLException {
         ProductDAO products = new ProductDAO();
         BatchDAO batches = new BatchDAO();

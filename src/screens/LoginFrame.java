@@ -39,6 +39,13 @@ public class LoginFrame extends JFrame {
     private final JButton login = new JButton("Login");
     private final JLabel hint = new JLabel(" ");
     private final JLabel serverStatus = new JLabel("Checking database connection...");
+    // Load the pharmacy image from src/components/imgs.
+    private final java.awt.Image loginImage = loadLoginImage();
+
+    private static java.awt.Image loadLoginImage() {
+        java.net.URL url = LoginFrame.class.getResource("/components/imgs/medicines.jpeg");
+        return url == null ? null : new javax.swing.ImageIcon(url).getImage();
+    }
 
     public LoginFrame() {
         setTitle("PharmaStock - Login");
@@ -53,7 +60,18 @@ public class LoginFrame extends JFrame {
             @Override
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
-                g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR, getWidth(), getHeight(), Theme.GREEN));
+                if (loginImage != null && loginImage.getWidth(this) > 0 && loginImage.getHeight(this) > 0) {
+                    double scale = Math.max((double) getWidth() / loginImage.getWidth(this),
+                            (double) getHeight() / loginImage.getHeight(this));
+                    int w = (int) (loginImage.getWidth(this) * scale);
+                    int h = (int) (loginImage.getHeight(this) * scale);
+                    g2.drawImage(loginImage, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, this);
+                    g2.setColor(new Color(8, 35, 25, 150));
+                } else {
+                    g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR,
+                            getWidth(), getHeight(), Theme.GREEN));
+                    g2.setColor(Color.WHITE);
+                }
                 g2.fillRect(0, 0, getWidth(), getHeight());
                 g2.dispose();
             }

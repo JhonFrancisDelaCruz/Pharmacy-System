@@ -6,7 +6,8 @@ public final class DBconnection {
     private static final String USER=System.getProperty("db.user","root");
     private static final String PASSWORD=System.getProperty("db.password","");
     private DBconnection(){}
-    // Retrieves connection for the current operation.
+
+    // Returns the current connection value.
     public static Connection getConnection()throws SQLException{
         String host=LanDatabaseConfig.getHost();
         String url=System.getProperty("db.url","jdbc:mysql://"+host+":3306/"+DATABASE

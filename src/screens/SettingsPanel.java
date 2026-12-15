@@ -37,6 +37,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
     private JSpinner nearExpiry;
     private JCheckBox darkMode;
 
+    // Creates settings panel with the supplied values and prepares its required state.
     public SettingsPanel(User user) {
         build();
     }

@@ -25,6 +25,8 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+        // Builds the form controls managed by the NetBeans Swing Form Editor.
+
     private void initComponents() {
 
         jButton3 = new javax.swing.JButton();

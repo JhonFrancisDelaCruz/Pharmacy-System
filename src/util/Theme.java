@@ -25,6 +25,7 @@ public class Theme {
 
     private static boolean dark;
 
+    // Creates theme with the supplied values and prepares its required state.
     private Theme() {
     }
 
@@ -430,10 +431,12 @@ public class Theme {
         private final String hint;
         private final boolean clearable;
 
+        // Creates round border with the supplied values and prepares its required state.
         RoundBorder(String hint) {
             this(hint, false);
         }
 
+        // Creates round border with the supplied values and prepares its required state.
         RoundBorder(String hint, boolean clearable) {
             this.hint = hint;
             this.clearable = clearable;

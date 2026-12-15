@@ -9,6 +9,7 @@ public class SaleItem {
     private int quantity;
     private String batchUsed = "";
 
+    // Creates sale item with the supplied values and prepares its required state.
     public SaleItem(Product product, int quantity) {
         this.product = product;
         this.quantity = quantity;

@@ -15,6 +15,7 @@ public class Icons {
 
     public static final int SIZE = 18;
 
+    // Creates icons with the supplied values and prepares its required state.
     private Icons() {
     }
 

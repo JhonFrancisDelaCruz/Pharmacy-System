@@ -34,10 +34,12 @@ public class ForcePasswordChangeDialog extends JDialog {
     private final JCheckBox showPassword = new JCheckBox("Show passwords");
     private boolean changed;
 
+    // Creates force password change dialog with the supplied values and prepares its required state.
     private ForcePasswordChangeDialog(JFrame owner, User user) {
         super(owner, "Change your password", true);
         this.user = user;
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);   // no way around it with the X
+        // Prevents the dialog from being dismissed before the required password change.
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
 

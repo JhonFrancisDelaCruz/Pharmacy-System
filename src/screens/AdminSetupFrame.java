@@ -46,9 +46,11 @@ public class AdminSetupFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    // Prepares build and its required components.
     private void build() {
         JPanel hero = new JPanel(new GridBagLayout()) {
             @Override
+            // Performs paint component as part of this class's responsibility.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR, getWidth(), getHeight(), Theme.GREEN));
@@ -117,6 +119,7 @@ public class AdminSetupFrame extends JFrame {
         add(right, BorderLayout.CENTER);
     }
 
+    // Performs complete setup as part of this class's responsibility.
     private void completeSetup() {
         if (!pinPanel.getCheckbox().isSelected()) {
             return;   // button is disabled anyway; this is a second guard

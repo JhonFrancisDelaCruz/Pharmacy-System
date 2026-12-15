@@ -16,6 +16,7 @@ public class AuditDAO {
                         String details, Timestamp at) {
     }
 
+    // Creates audit dao with the supplied values and prepares its required state.
     public AuditDAO() {
         ensureTable();
     }

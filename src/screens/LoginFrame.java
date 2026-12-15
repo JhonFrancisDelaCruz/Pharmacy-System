@@ -46,6 +46,7 @@ public class LoginFrame extends JFrame {
         return url == null ? null : new javax.swing.ImageIcon(url).getImage();
     }
 
+    // Creates login frame with the supplied values and prepares its required state.
     public LoginFrame() {
         setTitle("PharmaStock - Login");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -243,6 +244,7 @@ public class LoginFrame extends JFrame {
     }
 
     private static final class SwingFocus {
+        // Schedules focus on a component after Swing finishes the current UI update.
         static void later(java.awt.Component component) {
             javax.swing.SwingUtilities.invokeLater(component::requestFocusInWindow);
         }

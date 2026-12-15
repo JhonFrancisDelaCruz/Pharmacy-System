@@ -12,6 +12,7 @@ public class Bundle {
         private final Product product;
         private int quantity;
 
+        // Creates item with the supplied values and prepares its required state.
         public Item(Product product, int quantity) {
             this.product = product;
             this.quantity = quantity;
@@ -36,6 +37,7 @@ public class Bundle {
     private String name;
     private final List<Item> items = new ArrayList<>();
 
+    // Creates bundle with the supplied values and prepares its required state.
     public Bundle(int id, String name) {
         this.id = id;
         this.name = name;

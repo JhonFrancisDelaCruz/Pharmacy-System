@@ -324,7 +324,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         try {
             bundles = new BundleDAO().findAll();
         } catch (SQLException e) {

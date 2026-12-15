@@ -1,4 +1,3 @@
-
 package screens;
 
 import dao.SupplierDAO;
@@ -29,8 +28,7 @@ public class SupplierForm extends javax.swing.JDialog {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -72,16 +70,14 @@ public class SupplierForm extends javax.swing.JDialog {
 
         /* Create and display the dialog */
         java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-
             // Handles the run operation for this screen.
-            public void run() {
+            @Override
+            $5 void run() {
                 SupplierForm dialog = new SupplierForm(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-
                     // Handles the window closing operation for this screen.
-                    public void windowClosing(java.awt.event.WindowEvent e) {
+                    @Override
+                    $5 void windowClosing(java.awt.event.WindowEvent e) {
                         System.exit(0);
                     }
                 });

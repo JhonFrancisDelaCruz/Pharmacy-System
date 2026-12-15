@@ -28,7 +28,7 @@ public final class AppSettings {
         load();
     }
 
-    // Retrieves  for the current operation.
+    // Returns the current  value.
     public static AppSettings get() {
         return INSTANCE;
     }
@@ -39,7 +39,7 @@ public final class AppSettings {
         return Boolean.parseBoolean(props.getProperty("darkMode", "false"));
     }
 
-    // Saves or updates dark mode using the supplied values.
+    // Updates dark mode with the supplied value.
     public void setDarkMode(boolean dark) {
         props.setProperty("darkMode", String.valueOf(dark));
         save();
@@ -52,49 +52,49 @@ public final class AppSettings {
         return props.getProperty("storeName", "PharmaStock Pharmacy");
     }
 
-    // Saves or updates store name using the supplied values.
+    // Updates store name with the supplied value.
     public void setStoreName(String v) {
         props.setProperty("storeName", safe(v, "PharmaStock Pharmacy"));
     }
 
-    // Retrieves store address for the current operation.
+    // Returns the current store address value.
     public String getStoreAddress() {
         return props.getProperty("storeAddress", "");
     }
 
-    // Saves or updates store address using the supplied values.
+    // Updates store address with the supplied value.
     public void setStoreAddress(String v) {
         props.setProperty("storeAddress", v == null ? "" : v.trim());
     }
 
-    // Retrieves store contact for the current operation.
+    // Returns the current store contact value.
     public String getStoreContact() {
         return props.getProperty("storeContact", "");
     }
 
-    // Saves or updates store contact using the supplied values.
+    // Updates store contact with the supplied value.
     public void setStoreContact(String v) {
         props.setProperty("storeContact", v == null ? "" : v.trim());
     }
 
     /** Default reorder / low-stock threshold used when a product has no explicit level. */
-    // Retrieves low stock threshold for the current operation.
+
     public int getLowStockThreshold() {
         return intProp("lowStockThreshold", 10);
     }
 
-    // Saves or updates low stock threshold using the supplied values.
+    // Updates low stock threshold with the supplied value.
     public void setLowStockThreshold(int n) {
         props.setProperty("lowStockThreshold", String.valueOf(Math.max(1, n)));
     }
 
     /** Days before expiry that count as "near expiry" on Alerts. */
-    // Retrieves near expiry days for the current operation.
+
     public int getNearExpiryDays() {
         return intProp("nearExpiryDays", 90);
     }
 
-    // Saves or updates near expiry days using the supplied values.
+    // Updates near expiry days with the supplied value.
     public void setNearExpiryDays(int n) {
         props.setProperty("nearExpiryDays", String.valueOf(Math.max(1, Math.min(365, n))));
     }
@@ -105,43 +105,43 @@ public final class AppSettings {
         return intProp("seniorDiscount", 20);
     }
 
-    // Saves or updates senior discount percent using the supplied values.
+    // Updates senior discount percent with the supplied value.
     public void setSeniorDiscountPercent(int n) {
         props.setProperty("seniorDiscount", String.valueOf(clampPercent(n)));
     }
 
-    // Retrieves pwd discount percent for the current operation.
+    // Returns the current pwd discount percent value.
     public int getPwdDiscountPercent() {
         return intProp("pwdDiscount", 20);
     }
 
-    // Saves or updates pwd discount percent using the supplied values.
+    // Updates pwd discount percent with the supplied value.
     public void setPwdDiscountPercent(int n) {
         props.setProperty("pwdDiscount", String.valueOf(clampPercent(n)));
     }
 
-    // Checks is vat exempt senior pwd and returns whether the condition is satisfied.
+    // Returns whether is vat exempt senior pwd is true.
     public boolean isVatExemptSeniorPwd() {
         return Boolean.parseBoolean(props.getProperty("vatExemptSeniorPwd", "true"));
     }
 
-    // Saves or updates vat exempt senior pwd using the supplied values.
+    // Updates vat exempt senior pwd with the supplied value.
     public void setVatExemptSeniorPwd(boolean on) {
         props.setProperty("vatExemptSeniorPwd", String.valueOf(on));
     }
 
     /** Comma-separated promo presets, e.g. "10,15,25". */
-    // Retrieves promo presets for the current operation.
+
     public String getPromoPresets() {
         return props.getProperty("promoPresets", "10,15,25");
     }
 
-    // Saves or updates promo presets using the supplied values.
+    // Updates promo presets with the supplied value.
     public void setPromoPresets(String csv) {
         props.setProperty("promoPresets", csv == null ? "" : csv.trim());
     }
 
-    // Performs promo preset percents as part of this class's responsibility.
+    // Handles the promo preset percents operation for this utility.
     public int[] promoPresetPercents() {
         String raw = getPromoPresets();
         if (raw.isBlank()) {
@@ -167,7 +167,7 @@ public final class AppSettings {
         return AVATAR_DIR.resolve("user_" + userId + ".png");
     }
 
-    // Retrieves avatar for the current operation.
+    // Loads the required data from its configured source.
     public ImageIcon loadAvatar(int userId, int size) {
         Path path = avatarPath(userId);
         if (!Files.isRegularFile(path)) {
@@ -182,7 +182,7 @@ public final class AppSettings {
         }
     }
 
-    // Saves or updates avatar using the supplied values.
+    // Saves the supplied values to the configured data store.
     public void saveAvatar(int userId, ImageIcon icon) throws IOException {
         Files.createDirectories(AVATAR_DIR);
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(
@@ -195,7 +195,7 @@ public final class AppSettings {
         javax.imageio.ImageIO.write(img, "png", avatarPath(userId).toFile());
     }
 
-    // Removes the requested avatar while preserving related data rules.
+    // Removes the selected record while enforcing the applicable rules.
     public void clearAvatar(int userId) {
         try {
             Files.deleteIfExists(avatarPath(userId));
@@ -210,14 +210,14 @@ public final class AppSettings {
         fire();
     }
 
-    // Performs add listener as part of this class's responsibility.
+    // Handles the add listener operation for this utility.
     public void addListener(Runnable r) {
         if (r != null) {
             listeners.add(r);
         }
     }
 
-    // Performs fire as part of this class's responsibility.
+    // Handles the fire operation for this utility.
     private void fire() {
         for (Runnable r : List.copyOf(listeners)) {
             try {
@@ -227,7 +227,7 @@ public final class AppSettings {
         }
     }
 
-    // Retrieves  for the current operation.
+    // Loads the required data from its configured source.
     private void load() {
         if (!Files.isRegularFile(FILE)) {
             return;
@@ -238,7 +238,7 @@ public final class AppSettings {
         }
     }
 
-    // Saves or updates  using the supplied values.
+    // Saves the supplied values to the configured data store.
     private void save() {
         try {
             Files.createDirectories(FILE.getParent());
@@ -249,7 +249,7 @@ public final class AppSettings {
         }
     }
 
-    // Performs int prop as part of this class's responsibility.
+    // Handles the int prop operation for this utility.
     private int intProp(String key, int def) {
         try {
             return Integer.parseInt(props.getProperty(key, String.valueOf(def)));
@@ -258,12 +258,12 @@ public final class AppSettings {
         }
     }
 
-    // Performs clamp percent as part of this class's responsibility.
+    // Handles the clamp percent operation for this utility.
     private static int clampPercent(int n) {
         return Math.max(0, Math.min(100, n));
     }
 
-    // Performs safe as part of this class's responsibility.
+    // Handles the safe operation for this utility.
     private static String safe(String v, String def) {
         return v == null || v.isBlank() ? def : v.trim();
     }

@@ -17,14 +17,16 @@ public class Bundle {
             this.quantity = quantity;
         }
 
-        // Retrieves product for the current operation.
+        // Returns the current product value.
         public Product getProduct() { return product; }
-        // Retrieves quantity for the current operation.
+
+        // Returns the current quantity value.
         public int getQuantity() { return quantity; }
-        // Saves or updates quantity using the supplied values.
+
+        // Updates quantity with the supplied value.
         public void setQuantity(int quantity) { this.quantity = quantity; }
 
-        // Retrieves subtotal for the current operation.
+        // Returns the current subtotal value.
         public BigDecimal getSubtotal() {
             return product.getPrice().multiply(BigDecimal.valueOf(quantity));
         }
@@ -39,7 +41,7 @@ public class Bundle {
         this.name = name;
     }
 
-    // Retrieves total for the current operation.
+    // Returns the current total value.
     public BigDecimal getTotal() {
         BigDecimal total = BigDecimal.ZERO;
         for (Item item : items) {
@@ -48,19 +50,24 @@ public class Bundle {
         return total;
     }
 
-    // Retrieves id for the current operation.
+    // Returns the current id value.
     public int getId() { return id; }
-    // Saves or updates id using the supplied values.
+
+    // Updates id with the supplied value.
     public void setId(int id) { this.id = id; }
-    // Retrieves name for the current operation.
+
+    // Returns the current name value.
     public String getName() { return name; }
-    // Saves or updates name using the supplied values.
+
+    // Updates name with the supplied value.
     public void setName(String name) { this.name = name; }
-    // Retrieves items for the current operation.
+
+    // Returns the current items value.
     public List<Item> getItems() { return items; }
 
     @Override
-    // Performs to string as part of this class's responsibility.
+
+    // Handles the to string operation for this class.
     public String toString() {
         return name;
     }

@@ -12,7 +12,7 @@ import util.Session;
  */
 public class AuditDAO {
 
-    // Performs entry as part of this class's responsibility.
+    // Handles the entry operation for this class.
     public record Entry(int id, int userId, String username, String action,
                         String details, Timestamp at) {
     }
@@ -22,7 +22,7 @@ public class AuditDAO {
     }
 
     /** Create audit_log if the database does not have it yet. */
-    // Performs ensure table as part of this class's responsibility.
+
     private void ensureTable() {
         String sql = """
                 CREATE TABLE IF NOT EXISTS audit_log (
@@ -45,13 +45,13 @@ public class AuditDAO {
     }
 
     /** Log an action for the current session user. */
-    // Performs log as part of this class's responsibility.
+
     public void log(String action, String details) {
         log(Session.getUserId(), Session.getUsername(), action, details);
     }
 
     /** Log an action for a specific user id/name. */
-    // Performs log as part of this class's responsibility.
+
     public void log(int userId, String username, String action, String details) {
         String sql = "INSERT INTO audit_log (user_id, username, action, details) VALUES (?,?,?,?)";
         try (Connection c = DBconnection.getConnection();
@@ -72,7 +72,7 @@ public class AuditDAO {
     }
 
     /** Deletes only selected audit records; restricted to Admin users. */
-    // Removes the requested by ids while preserving related data rules.
+
     public int deleteByIds(List<Integer> ids) throws SQLException {
         Session.requireAdmin();
         if (ids == null || ids.isEmpty()) return 0;
@@ -86,7 +86,7 @@ public class AuditDAO {
     }
 
     /** Newest-first list for the Admin audit screen. */
-    // Performs list recent as part of this class's responsibility.
+
     public List<Entry> listRecent(int limit) throws SQLException {
         Session.requireAdmin();
         String sql = """

@@ -29,6 +29,8 @@ public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+        // Builds the form controls managed by the NetBeans Swing Form Editor.
+
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();

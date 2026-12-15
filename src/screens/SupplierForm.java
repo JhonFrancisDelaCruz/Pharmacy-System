@@ -84,10 +84,12 @@ public class SupplierForm extends javax.swing.JDialog {
         /* Create and display the dialog */
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
+            // Performs run as part of this class's responsibility.
             public void run() {
                 SupplierForm dialog = new SupplierForm(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
+                    // Performs window closing as part of this class's responsibility.
                     public void windowClosing(java.awt.event.WindowEvent e) {
                         System.exit(0);
                     }
@@ -104,6 +106,7 @@ public class SupplierForm extends javax.swing.JDialog {
     private final JButton save = new JButton("Save");
     private int supplierId; // 0 when adding
 
+    // Saves or updates up using the supplied values.
     private void setup() {
         setTitle("Add supplier");
         JPanel fields = new JPanel(new GridLayout(0, 1, 0, 4));
@@ -134,6 +137,7 @@ public class SupplierForm extends javax.swing.JDialog {
     }
 
     /** Fills the form with an existing supplier. */
+    // Performs edit as part of this class's responsibility.
     public void edit(Supplier s) {
         supplierId = s.getId();
         setTitle("Edit supplier");
@@ -144,6 +148,7 @@ public class SupplierForm extends javax.swing.JDialog {
         address.setText(s.getAddress());
     }
 
+    // Saves or updates  using the supplied values.
     private void save() {
         try {
             Supplier supplier = new Supplier(supplierId,

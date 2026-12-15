@@ -43,6 +43,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private final List<User> rows = new ArrayList<>();
     private final JButton toggle = Theme.secondary(new JButton("Deactivate"));
 
+    // Creates user management panel with the supplied values and prepares its required state.
     public UserManagementPanel() {
         model = UiHelper.setupTable(table, "Name", "Role", "Status");
         JScrollPane scroll = new JScrollPane(table);

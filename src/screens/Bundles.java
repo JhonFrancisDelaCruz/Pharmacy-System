@@ -1,4 +1,3 @@
-
 package screens;
 
 import dao.BundleDAO;
@@ -29,8 +28,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
@@ -323,10 +321,9 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         return newButton;
     }
 
-    @Override
-
     // Reloads the latest data and refreshes the displayed controls.
-    public void refresh() {
+    @Override
+    $5 void refresh() {
         try {
             bundles = new BundleDAO().findAll();
         } catch (SQLException e) {

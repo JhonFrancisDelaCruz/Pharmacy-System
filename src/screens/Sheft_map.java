@@ -756,7 +756,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
         // Draws the custom component using its current state.
         @Override
-        $5 void paintComponent(Graphics g) {
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             Color fill;
@@ -910,7 +910,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
             cell.addMouseListener(new java.awt.event.MouseAdapter() {
                 // Handles the mouse clicked operation for this screen.
                 @Override
-                $5 void mouseClicked(java.awt.event.MouseEvent e) {
+                public void mouseClicked(java.awt.event.MouseEvent e) {
                     chooseCell(shelf.getCode());
                 }
             });
@@ -933,7 +933,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         try {
             shelves = new ShelfDAO().findAll();
             products = new ProductDAO().search("");
@@ -1149,13 +1149,13 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
             }
             // Handles the insert update operation for this screen.
             @Override
-            $5 void insertUpdate(javax.swing.event.DocumentEvent e) { update(); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { update(); }
             // Removes the selected record while enforcing the applicable rules.
             @Override
-            $5 void removeUpdate(javax.swing.event.DocumentEvent e) { update(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { update(); }
             // Handles the changed update operation for this screen.
             @Override
-            $5 void changedUpdate(javax.swing.event.DocumentEvent e) { update(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { update(); }
         });
         JPanel form = new JPanel(new java.awt.GridLayout(0, 2, 10, 8));
         form.add(new JLabel("Rack letter (A-Z)"));

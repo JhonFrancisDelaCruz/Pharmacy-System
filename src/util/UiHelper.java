@@ -36,7 +36,9 @@ public class UiHelper {
         c.gridx = 0;
         c.weightx = 1;
         c.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(new JLabel(title) {{ setFont(Theme.font(java.awt.Font.BOLD, 22)); }}, c);
+        JLabel heading = new JLabel(title);
+        heading.setFont(Theme.font(java.awt.Font.BOLD, 22));
+        panel.add(heading, c);
 
         for (int i = 0; i < inputs.length; i++) {
             c.insets = new Insets(14, 0, 5, 0);

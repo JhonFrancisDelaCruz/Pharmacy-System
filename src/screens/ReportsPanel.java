@@ -102,6 +102,7 @@ public class ReportsPanel extends javax.swing.JPanel implements Refreshable {
                 false, false, false
             };
 
+            // Checks is cell editable and returns whether the condition is satisfied.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -156,11 +157,11 @@ public class ReportsPanel extends javax.swing.JPanel implements Refreshable {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-
     private final JLabel totalSales = new JLabel("₱0.00");
     private final JLabel expiredLoss = new JLabel("₱0.00");
     private DefaultTableModel model;
 
+// Saves or updates up using the supplied values.
 private void setup() {
         model = UiHelper.setupTable(jTable1, "Medicine", "Units sold", "Sales");
         missedTable = new javax.swing.JTable();
@@ -213,6 +214,7 @@ private void setup() {
     private DefaultTableModel missedModel;
 
     @Override
+    // Updates  so the latest state is displayed.
     public void refresh() {
         try {
             YearMonth month = YearMonth.parse((String) jComboBox1.getSelectedItem());

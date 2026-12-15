@@ -6,6 +6,7 @@ import java.time.LocalDate;
 /** A medicine: always has an expiry date and cannot be sold once expired. */
 public class Medicine extends Product {
 
+    // Creates medicine with the supplied values and prepares its required state.
     public Medicine(int id, String name, String category, BigDecimal price, int reorderLevel) {
         super(id, name, category, price, reorderLevel);
     }

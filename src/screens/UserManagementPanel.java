@@ -121,7 +121,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         JTextField name = new JTextField();
         Theme.field(name, "Employee's full name");
         name.setPreferredSize(new Dimension(300, 38));
-        JComboBox<Role> role = new JComboBox<>(Role.allRoles().toArray(new Role[0]));
+        JComboBox<Role> role = new JComboBox<>(Role.staffRoles().toArray(new Role[0]));
         Theme.combo(role);
         role.setPreferredSize(new Dimension(300, 38));
         JTextField tempPass = new JTextField(PasswordHasher.temporaryPassword());
@@ -157,7 +157,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
         try {
             String fullName = Validator.required(name.getText(), "Full name");
-            String temp = dao.addStaff(fullName, (Role) role.getSelectedItem(), tempPass.getText());
+            String temp = dao.addStaff(fullName, (Role) role.getSelectedItem());
             showTemporaryPassword(fullName, temp);
             refresh();
         } catch (IllegalArgumentException | AccountException e) {

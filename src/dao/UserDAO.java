@@ -430,6 +430,24 @@ public class UserDAO {
         return temp;
     }
 
+    /** Permanently deletes a Staff account; Admin accounts are protected. */
+    public void deleteStaff(int userId) throws SQLException, AccountException {
+        util.Session.requireAdmin();
+        try (Connection con = DBconnection.getConnection(); PreparedStatement ps = con.prepareStatement(
+                "DELETE FROM users WHERE user_id = ? AND role <> 'ADMIN'")) {
+            ps.setInt(1, userId);
+            if (ps.executeUpdate() != 1) {
+                throw new AccountException("Staff account not found or cannot be deleted.");
+            }
+        } catch (SQLException e) {
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                throw new AccountException("This account is linked to existing records and cannot be permanently deleted. Deactivate it instead.");
+            }
+            throw e;
+        }
+        new AuditDAO().log("DELETE_STAFF", "Deleted Staff user ID " + userId);
+    }
+
     /** Updates the display name of a Staff account. */
     public void renameStaff(int userId, String fullName) throws SQLException, AccountException {
         util.Session.requireAdmin();

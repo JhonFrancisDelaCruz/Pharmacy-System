@@ -49,6 +49,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         Theme.scroll(scroll);
 
         JButton add = Theme.primary(new JButton("+ Add Staff"));
+        JButton delete = Theme.danger(new JButton("Delete Account"));
         JButton edit = Theme.secondary(new JButton("Edit Name"));
         JButton reset = Theme.secondary(new JButton("Reset Password"));
         JButton role = Theme.secondary(new JButton("Change Role"));
@@ -56,6 +57,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         edit.addActionListener(e -> editName());
         reset.addActionListener(e -> resetPassword());
         role.addActionListener(e -> changeRole());
+        delete.addActionListener(e -> deleteStaff());
         toggle.addActionListener(e -> toggleActive());
         table.getSelectionModel().addListSelectionListener(e -> updateToggleText());
 
@@ -64,6 +66,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         buttons.add(reset);
         buttons.add(role);
         buttons.add(toggle);
+        buttons.add(delete);
         buttons.add(add);
 
         JLabel note = new JLabel(UiHelper.wrap(
@@ -235,6 +238,26 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         try {
             dao.changeRole(user.getId(), other);
             refresh();
+        } catch (AccountException e) {
+            UiHelper.warn(this, e.getMessage());
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+
+    /** Deletes only the selected Staff account after explicit confirmation. */
+    private void deleteStaff() {
+        User user = selected();
+        if (user == null) return;
+        int choice = JOptionPane.showConfirmDialog(this,
+                "Permanently delete the account for " + user.getFullName()
+                + "? This action cannot be undone. If the account is linked to existing records, deletion will be blocked.",
+                "Confirm Delete Account", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) return;
+        try {
+            dao.deleteStaff(user.getId());
+            refresh();
+            UiHelper.info(this, "Staff account deleted successfully.");
         } catch (AccountException e) {
             UiHelper.warn(this, e.getMessage());
         } catch (SQLException e) {

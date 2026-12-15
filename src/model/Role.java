@@ -11,20 +11,26 @@ public enum Role {
     private final String label, home;
     private final Set<String> screens;
     Role(String label,String home,Set<String> screens){this.label=label;this.home=home;this.screens=screens;}
-    // Retrieves label for the current operation.
+
+    // Returns the current label value.
     public String getLabel(){return label;}
-    // Retrieves home screen for the current operation.
+
+    // Returns the current home screen value.
     public String getHomeScreen(){return home;}
-    // Checks can open and returns whether the condition is satisfied.
+
+    // Returns whether can open is true.
     public boolean canOpen(String screen){return screens.contains(screen);}
-    // Checks is admin and returns whether the condition is satisfied.
+
+    // Returns whether is admin is true.
     public boolean isAdmin(){return this==ADMIN;}
-    // Performs all roles as part of this class's responsibility.
+
+    // Handles the all roles operation for this class.
     public static List<Role> allRoles(){return List.of(ADMIN,STAFF);}
-    // Performs staff roles as part of this class's responsibility.
+
+    // Handles the staff roles operation for this class.
     public static List<Role> staffRoles(){return List.of(STAFF);}
     /** Old Pharmacist/Cashier accounts are treated as Staff, never as Admin. */
-    // Performs from db as part of this class's responsibility.
+
     public static Role fromDb(String value){return "ADMIN".equalsIgnoreCase(value==null?"":value.trim())?ADMIN:STAFF;}
     @Override public String toString(){return label;}
 }

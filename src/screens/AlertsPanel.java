@@ -1,4 +1,3 @@
-
 package screens;
 
 import util.Theme;
@@ -29,8 +28,7 @@ public class AlertsPanel extends javax.swing.JPanel implements Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
@@ -167,10 +165,9 @@ private void setup() {
         Theme.page(this, jLabel2, "Items that need action", null, body, footer);
     }
 
-    @Override
-
     // Reloads the latest data and refreshes the displayed controls.
-    public void refresh() {
+    @Override
+    $5 void refresh() {
         try {
             model.setRowCount(0);
             rows.clear();

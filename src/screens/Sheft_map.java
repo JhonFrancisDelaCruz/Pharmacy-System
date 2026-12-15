@@ -736,7 +736,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
             repaint();
         }
 
-        // Updates labels so the latest state is displayed.
+        // Handles the update labels operation for this screen.
         private void updateLabels() {
             codeLabel.setText(shelf.getCode());
             codeLabel.setForeground(Theme.TEXT);
@@ -754,7 +754,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         }
 
         @Override
-        // Performs paint component as part of this class's responsibility.
+
+        // Draws the custom component using its current state.
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -802,7 +803,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     private final JLabel shelfTitle = new JLabel("Click a shelf to see what is on it");
     private List<Product> products = new ArrayList<>();
 
-    // Saves or updates up using the supplied values.
+    // Updates p with the supplied value.
     private void setup() {
         Theme.search(finder, "Search medicine", this::fillMatches);
         Theme.combo(matches);
@@ -880,7 +881,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
                 UiHelper.row(remove, add), body, null);
     }
 
-    // Performs heading as part of this class's responsibility.
+    // Handles the heading operation for this screen.
     private JLabel heading(String text) {
         JLabel label = new JLabel(text, JLabel.CENTER);
         label.setFont(Theme.font(java.awt.Font.BOLD, 12));
@@ -889,7 +890,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** Builds one box for each shelf, a row for each rack letter. */
-    // Prepares build grid and its required components.
+
     private void buildGrid() {
         cells.clear();
         JPanel grid = Theme.clear(new GridBagLayout());
@@ -908,7 +909,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
             Cell cell = new Cell(shelf);
             cell.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
-                // Performs mouse clicked as part of this class's responsibility.
+
+                // Handles the mouse clicked operation for this screen.
                 public void mouseClicked(java.awt.event.MouseEvent e) {
                     chooseCell(shelf.getCode());
                 }
@@ -931,7 +933,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     @Override
-    // Updates  so the latest state is displayed.
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         try {
             shelves = new ShelfDAO().findAll();
@@ -962,7 +965,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         fillMatches();
     }
 
-    // Performs products at as part of this class's responsibility.
+    // Handles the products at operation for this screen.
     private List<Product> productsAt(ShelfDAO.Shelf shelf) {
         List<Product> list = new ArrayList<>();
         for (Product p : products) {
@@ -973,7 +976,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         return list;
     }
 
-    // Performs fill matches as part of this class's responsibility.
+    // Handles the fill matches operation for this screen.
     private void fillMatches() {
         Product keep = (Product) matches.getSelectedItem();
         String typed = finder.getText();
@@ -997,7 +1000,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** Called from the Medicines screen: open with this medicine already found. */
-    // Displays show to the user.
+
     public void show(Product product) {
         refresh();
         finder.setText("");
@@ -1009,7 +1012,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         showFound();
     }
 
-    // Displays show found to the user.
+    // Displays the requested information to the user.
     private void showFound() {
         for (Cell cell : cells.values()) {
             cell.highlight = false;
@@ -1038,7 +1041,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         repaint();
     }
 
-    // Performs choose cell as part of this class's responsibility.
+    // Handles the choose cell operation for this screen.
     private void chooseCell(String code) {
         for (Cell cell : cells.values()) {
             cell.chosen = false;
@@ -1069,7 +1072,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** Nearest sellable batch expiry label for a product on the shelf list. */
-    // Performs expiry status as part of this class's responsibility.
+
     private static String expiryStatus(dao.BatchDAO batches, Product p, int nearDays) {
         try {
             java.time.LocalDate nearest = null;
@@ -1105,7 +1108,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
-    // Saves or updates location using the supplied values.
+    // Saves the supplied values to the configured data store.
     private void saveLocation() {
         Product p = (Product) matches.getSelectedItem();
         ShelfDAO.Shelf shelf = (ShelfDAO.Shelf) shelfBox.getSelectedItem();
@@ -1130,7 +1133,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** Asks for a rack letter and a number, then adds that shelf, for example C5. */
-    // Performs add shelf as part of this class's responsibility.
+
     private void addShelf() {
         String rackDefault = chosenShelf == null ? "A" : chosenShelf.substring(0, 1);
         javax.swing.JTextField rack = new javax.swing.JTextField(rackDefault, 3);
@@ -1138,7 +1141,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         javax.swing.JSpinner number = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(nextNumber(rackDefault), 1, 99, 1));
         Theme.spinner(number);
         rack.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            // Updates  so the latest state is displayed.
+
+            // Handles the update operation for this screen.
             private void update() {
                 String letter = rack.getText().trim().toUpperCase();
                 if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
@@ -1146,13 +1150,16 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
                 }
             }
             @Override
-            // Performs insert update as part of this class's responsibility.
+
+            // Handles the insert update operation for this screen.
             public void insertUpdate(javax.swing.event.DocumentEvent e) { update(); }
             @Override
-            // Removes the requested update while preserving related data rules.
+
+            // Removes the selected record while enforcing the applicable rules.
             public void removeUpdate(javax.swing.event.DocumentEvent e) { update(); }
             @Override
-            // Performs changed update as part of this class's responsibility.
+
+            // Handles the changed update operation for this screen.
             public void changedUpdate(javax.swing.event.DocumentEvent e) { update(); }
         });
         JPanel form = new JPanel(new java.awt.GridLayout(0, 2, 10, 8));
@@ -1185,7 +1192,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** The next free number on a rack, so A4 is followed by A5. */
-    // Performs next number as part of this class's responsibility.
+
     private int nextNumber(String rackLetter) {
         int max = 0;
         for (ShelfDAO.Shelf shelf : shelves) {
@@ -1196,7 +1203,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         return Math.min(max + 1, 99);
     }
 
-    // Removes the requested shelf while preserving related data rules.
+    // Removes the selected record while enforcing the applicable rules.
     private void removeShelf() {
         if (chosenShelf == null) {
             UiHelper.warn(this, "Click the shelf you want to remove first.");

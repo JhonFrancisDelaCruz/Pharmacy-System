@@ -459,7 +459,7 @@ public class UserDAO {
      */
     public User signUp(String fullName, String username, String password)
             throws SQLException, AccountException {
-        return signUp(fullName, username, Role.PHARMACIST, password);
+        return signUp(fullName, username, Role.STAFF, password);
     }
 
     /** Sign-up with an explicit role (kept for staff tools). Prefer {@link #signUp(String, String, String)}. */
@@ -480,7 +480,7 @@ public class UserDAO {
         if (password == null || password.length() < 6) {
             throw new AccountException("Password must be at least 6 characters.");
         }
-        Role assigned = role == null ? Role.PHARMACIST : role;
+        Role assigned = role == null ? Role.STAFF : role;
         try (Connection con = DBconnection.getConnection()) {
             if (nameTaken(con, name)) {
                 throw new AccountException("An account with full name \"" + name + "\" already exists.");

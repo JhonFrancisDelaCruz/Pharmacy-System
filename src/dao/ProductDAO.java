@@ -17,6 +17,7 @@ import model.Product;
 public class ProductDAO {
 
     /** All active products whose name or category contains the keyword. */
+    // Performs search as part of this class's responsibility.
     public List<Product> search(String keyword) throws SQLException {
         // every typed word must match the name, category or shelf (so "pain a2" works)
         String[] words = keyword == null || keyword.isBlank() ? new String[0] : keyword.trim().split("\\s+");
@@ -52,6 +53,7 @@ public class ProductDAO {
     }
 
     /** The active product with exactly this name, or null. */
+    // Retrieves by name for the current operation.
     public Product findByName(String name) throws SQLException {
         for (Product p : search(name)) {
             if (p.getName().equalsIgnoreCase(name.trim())) {
@@ -62,6 +64,7 @@ public class ProductDAO {
     }
 
     /** Saves a new product together with its first batch (both or neither). */
+    // Performs insert as part of this class's responsibility.
     public void insert(Product p, Batch batch) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             con.setAutoCommit(false);
@@ -89,6 +92,7 @@ public class ProductDAO {
     }
 
     /** If a deleted product has the same name, bring it back instead of adding a duplicate. */
+    // Performs reactivate as part of this class's responsibility.
     private int reactivate(Connection con, Product p) throws SQLException {
         String find = "SELECT product_id FROM products WHERE name = ? AND active = 0";
         try (PreparedStatement ps = con.prepareStatement(find)) {
@@ -110,6 +114,7 @@ public class ProductDAO {
         }
     }
 
+    // Updates  so the latest state is displayed.
     public void update(Product p) throws SQLException {
         String sql = "UPDATE products SET name = ?, category = ?, price = ?, reorder_level = ? WHERE product_id = ?";
         try (Connection con = DBconnection.getConnection();
@@ -121,6 +126,7 @@ public class ProductDAO {
     }
 
     /** Hides the product and empties its stock. Past sales stay in the reports. */
+    // Removes the requested  while preserving related data rules.
     public void delete(int productId) throws SQLException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection()) {
@@ -140,6 +146,7 @@ public class ProductDAO {
     }
 
     /** Saves where the medicine sits on the shelf (rack A-D, level 1-4). */
+    // Saves or updates location using the supplied values.
     public void setLocation(int productId, String rack, int level) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(
@@ -151,6 +158,7 @@ public class ProductDAO {
         }
     }
 
+    // Performs fill as part of this class's responsibility.
     private void fill(PreparedStatement ps, Product p) throws SQLException {
         ps.setString(1, p.getName());
         ps.setString(2, p.getCategory());

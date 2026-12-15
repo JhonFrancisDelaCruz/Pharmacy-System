@@ -198,7 +198,7 @@ public class DashboardPanel extends javax.swing.JPanel implements Refreshable {
                 false, false, false, false
             };
 
-            // Checks is cell editable and returns whether the condition is satisfied.
+            // Returns whether is cell editable is true.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -259,7 +259,7 @@ public class DashboardPanel extends javax.swing.JPanel implements Refreshable {
 
     private DefaultTableModel model;
 
-// Saves or updates up using the supplied values.
+// Updates p with the supplied value.
 private void setup() {
         model = UiHelper.setupTable(NeedsAttentionTable, "Medicine", "Batch", "Expiry", "Status");
 
@@ -295,13 +295,13 @@ private void setup() {
     private java.util.function.Consumer<String> navigator;
 
     /** Lets the cards open other screens. */
-    // Saves or updates navigator using the supplied values.
+
     public void setNavigator(java.util.function.Consumer<String> navigator) {
         this.navigator = navigator;
     }
 
     /** A summary card that opens another screen when clicked. */
-    // Performs link card as part of this class's responsibility.
+
     private javax.swing.JPanel linkCard(String title, javax.swing.JLabel value, java.awt.Color color,
             String caption, String screen) {
         javax.swing.JPanel card = Theme.stat(new javax.swing.JLabel(title), value, color);
@@ -314,7 +314,8 @@ private void setup() {
         card.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         card.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
-            // Performs mouse clicked as part of this class's responsibility.
+
+            // Handles the mouse clicked operation for this screen.
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 if (navigator != null) {
                     navigator.accept(screen);
@@ -325,7 +326,8 @@ private void setup() {
     }
 
     @Override
-    // Updates  so the latest state is displayed.
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         try {
             List<Product> products = new ProductDAO().search("");

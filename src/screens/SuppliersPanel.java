@@ -52,7 +52,7 @@ public class SuppliersPanel extends javax.swing.JPanel implements Refreshable {
                 false, true, false, false, false
             };
 
-            // Checks is cell editable and returns whether the condition is satisfied.
+            // Returns whether is cell editable is true.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -124,7 +124,7 @@ public class SuppliersPanel extends javax.swing.JPanel implements Refreshable {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    // Performs j button1 action performed as part of this class's responsibility.
+    // Handles the j button1 action performed operation for this screen.
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         openForm(null);
     }//GEN-LAST:event_jButton1ActionPerformed
@@ -132,7 +132,7 @@ public class SuppliersPanel extends javax.swing.JPanel implements Refreshable {
     private DefaultTableModel model;
     private List<Supplier> suppliers = new ArrayList<>();
 
-// Saves or updates up using the supplied values.
+// Updates p with the supplied value.
 private void setup() {
         model = UiHelper.setupTable(jTable1, "ID", "Supplier", "Contact person", "Phone", "Address");
         Theme.searchTable(jTextField1, "Search suppliers: name, contact, phone or address", jTable1);
@@ -159,7 +159,8 @@ private void setup() {
     }
 
     @Override
-    // Updates  so the latest state is displayed.
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         try {
             suppliers = new SupplierDAO().search("");
@@ -172,7 +173,7 @@ private void setup() {
         }
     }
 
-    // Performs selected as part of this class's responsibility.
+    // Handles the selected operation for this screen.
     private Supplier selected() {
         int row = UiHelper.selectedRow(jTable1);
         if (row < 0) {
@@ -182,7 +183,7 @@ private void setup() {
         return suppliers.get(row);
     }
 
-    // Displays open form to the user.
+    // Displays the requested information to the user.
     private void openForm(Supplier supplier) {
         SupplierForm form = new SupplierForm((JFrame) SwingUtilities.getWindowAncestor(this), true);
         if (supplier != null) {
@@ -193,7 +194,7 @@ private void setup() {
         refresh();
     }
 
-    // Removes the requested  while preserving related data rules.
+    // Removes the selected record while enforcing the applicable rules.
     private void delete() {
         Supplier supplier = selected();
         if (supplier == null || !UiHelper.confirm(this, "Delete " + supplier.getName() + "?")) {

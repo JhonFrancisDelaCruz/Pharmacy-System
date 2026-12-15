@@ -11,6 +11,7 @@ import model.Supplier;
 
 public class SupplierDAO {
 
+    // Performs search as part of this class's responsibility.
     public List<Supplier> search(String keyword) throws SQLException {
         String sql = "SELECT supplier_id, name, contact_person, phone, address FROM suppliers "
                 + "WHERE name LIKE ? OR contact_person LIKE ? ORDER BY supplier_id";
@@ -30,6 +31,7 @@ public class SupplierDAO {
     }
 
     /** Inserts when the id is 0, otherwise updates. */
+    // Saves or updates  using the supplied values.
     public void save(Supplier s) throws SQLException {
         String sql = s.getId() == 0
                 ? "INSERT INTO suppliers (name, contact_person, phone, address) VALUES (?, ?, ?, ?)"
@@ -47,6 +49,7 @@ public class SupplierDAO {
         }
     }
 
+    // Removes the requested  while preserving related data rules.
     public void delete(int id) throws SQLException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection();

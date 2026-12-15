@@ -1,4 +1,3 @@
-
 package screens;
 
 import util.Theme;
@@ -29,8 +28,7 @@ public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
@@ -157,10 +155,9 @@ private void setup() {
         jButton3.addActionListener(e -> delete());
     }
 
-    @Override
-
     // Reloads the latest data and refreshes the displayed controls.
-    public void refresh() {
+    @Override
+    $5 void refresh() {
         try {
             products = new ProductDAO().search("");
             model.setRowCount(0);

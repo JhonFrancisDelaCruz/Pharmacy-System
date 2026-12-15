@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 /** Input checks. Each method throws IllegalArgumentException with a message for the user. */
 public class Validator {
 
+    // Creates validator with the supplied values and prepares its required state.
     private Validator() {
     }
 

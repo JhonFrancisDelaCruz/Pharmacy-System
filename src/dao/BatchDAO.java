@@ -46,6 +46,7 @@ public class BatchDAO {
         }
     }
 
+    // Inserts a batch using the caller's connection so it can share a larger transaction.
     void insert(Connection con, Batch b) throws SQLException {
         String sql = "INSERT INTO batches (supplier_id, batch_number, quantity, expiry_date, product_id) "
                 + "VALUES (?, ?, ?, ?, ?)";

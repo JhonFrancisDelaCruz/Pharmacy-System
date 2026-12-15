@@ -119,7 +119,7 @@ public class Sidebar extends javax.swing.JPanel {
     private String userRole = "Pharmacy staff";
 
     /** Shows who is logged in at the bottom of the sidebar. Call before connect(). */
-    // Saves or updates user using the supplied values.
+
     public void setUser(String name, String role) {
         userName = name == null || name.isBlank() ? userName : name;
         userRole = role == null || role.isBlank() ? userRole : role;
@@ -152,7 +152,7 @@ public class Sidebar extends javax.swing.JPanel {
     }
 
     /** Highlights the button of the screen that is showing. */
-    // Performs select as part of this class's responsibility.
+
     public void select(String name) {
         for (int i = 0; i < menuButtons.length; i++) {
             menuButtons[i].putClientProperty("selected", menuNames[i].equals(name));
@@ -160,7 +160,7 @@ public class Sidebar extends javax.swing.JPanel {
         repaint();
     }
 
-    // Performs section as part of this class's responsibility.
+    // Creates a labeled section heading for the sidebar.
     private javax.swing.JLabel section(String text) {
         javax.swing.JLabel label = new javax.swing.JLabel(text);
         label.setFont(Theme.font(java.awt.Font.BOLD, 9));
@@ -170,11 +170,12 @@ public class Sidebar extends javax.swing.JPanel {
     }
 
     /** Thin horizontal rule under a section header. */
-    // Performs section line as part of this class's responsibility.
+
     private javax.swing.JComponent sectionLine() {
         javax.swing.JComponent line = new javax.swing.JComponent() {
             @Override
-            // Performs paint component as part of this class's responsibility.
+
+            // Draws the custom component using the active theme.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setColor(new java.awt.Color(255, 255, 255, 28));
@@ -188,11 +189,12 @@ public class Sidebar extends javax.swing.JPanel {
     }
 
     /** Logo mark and name at the top. */
-    // Performs brand as part of this class's responsibility.
+
     private javax.swing.JPanel brand() {
         javax.swing.JComponent mark = new javax.swing.JComponent() {
             @Override
-            // Performs paint component as part of this class's responsibility.
+
+            // Draws the custom component using the active theme.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
@@ -221,12 +223,13 @@ public class Sidebar extends javax.swing.JPanel {
     }
 
     /** Round initial, name, role and a logout button. */
-    // Performs account as part of this class's responsibility.
+
     private javax.swing.JPanel account() {
         String initial = userName.substring(0, 1).toUpperCase();
         javax.swing.JComponent avatar = new javax.swing.JComponent() {
             @Override
-            // Performs paint component as part of this class's responsibility.
+
+            // Draws the custom component using the active theme.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
@@ -283,7 +286,7 @@ public class Sidebar extends javax.swing.JPanel {
         return box;
     }
 
-    // Updates theme toggle so the latest state is displayed.
+    // Updates the theme button label to match the active appearance.
     private void updateThemeToggle() {
         if (themeToggle == null) return;
         boolean dark = AppSettings.get().isDarkMode();
@@ -292,7 +295,7 @@ public class Sidebar extends javax.swing.JPanel {
         themeToggle.putClientProperty("icon", dark ? "Sun" : "Moon");
     }
 
-    // Performs button for as part of this class's responsibility.
+    // Finds the sidebar button associated with the requested screen.
     private javax.swing.JButton buttonFor(String name) {
         for (int i = 0; i < menuNames.length; i++) {
             if (menuNames[i].equals(name)) {
@@ -302,7 +305,7 @@ public class Sidebar extends javax.swing.JPanel {
         throw new IllegalArgumentException(name);
     }
 
-    // Performs restyle as part of this class's responsibility.
+    // Rebuilds the sidebar layout using the current theme.
     private void restyle() {
         removeAll();
         setLayout(new java.awt.BorderLayout(0, 6));

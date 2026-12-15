@@ -13,6 +13,11 @@ public final class DatabaseMigrator {
     public static void migrateRoles() throws SQLException {
         try (Connection c = DBconnection.getConnection(); Statement s = c.createStatement()) {
             if (!roleIsVarchar(c)) {
+                // Drop the dependent generated column before widening an older ENUM role column.
+                if (columnExists(c, "admin_slot")) {
+                    if (indexExists(c, "uq_single_admin")) s.execute("ALTER TABLE users DROP INDEX uq_single_admin");
+                    s.execute("ALTER TABLE users DROP COLUMN admin_slot");
+                }
                 s.execute("ALTER TABLE users MODIFY COLUMN role VARCHAR(20) NOT NULL DEFAULT 'STAFF'");
             }
             if (!columnExists(c, "admin_slot")) {

@@ -168,7 +168,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
 
     // Handles the j button2 action performed operation for this screen.
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
+        // No additional action is attached to this button event.
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private DefaultTableModel model;

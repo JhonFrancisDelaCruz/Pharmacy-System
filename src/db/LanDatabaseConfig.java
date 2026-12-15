@@ -13,6 +13,9 @@ public final class LanDatabaseConfig {
         if(host!=null)return host;
         String override=System.getProperty("db.host");
         if(override!=null&&!override.isBlank())return host=override.trim();
+        // The host laptop should use its own XAMPP instance without scanning the LAN.
+        if(Boolean.parseBoolean(System.getProperty("db.server","true"))&&reachable("127.0.0.1"))
+            return host="127.0.0.1";
         Properties p=new Properties();
         if(Files.isRegularFile(FILE))try(InputStream in=Files.newInputStream(FILE)){
             p.load(in);String saved=p.getProperty("server_ip","");
@@ -20,7 +23,7 @@ public final class LanDatabaseConfig {
         }catch(IOException ignored){}
         String found=discover();
         if(found!=null)save(found);
-        return host=found==null?"127.0.0.1":found;
+        return found==null?"127.0.0.1":(host=found);
     }
     public static synchronized void save(String address){
         try{Files.createDirectories(FILE.getParent());Properties p=new Properties();p.setProperty("server_ip",address);

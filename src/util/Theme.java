@@ -18,8 +18,8 @@ public class Theme {
     public static Color LINE = new Color(223, 228, 233);
     public static Color TEXT = new Color(28, 37, 46);
     public static Color MUTED = new Color(98, 110, 123);
-    public static Color GREEN = new Color(14, 124, 82);
-    public static Color SIDEBAR = new Color(10, 54, 40);
+    public static Color GREEN = new Color(37, 99, 235);
+    public static Color SIDEBAR = new Color(25, 38, 62);
     public static Color RED = new Color(190, 40, 40);
     public static Color AMBER = new Color(150, 88, 0);
 
@@ -44,8 +44,8 @@ public class Theme {
             LINE = new Color(48, 56, 68);
             TEXT = new Color(232, 236, 241);
             MUTED = new Color(150, 160, 175);
-            GREEN = new Color(46, 180, 110);
-            SIDEBAR = new Color(12, 28, 22);
+            GREEN = new Color(96, 165, 250);
+            SIDEBAR = new Color(17, 29, 48);
             RED = new Color(230, 90, 90);
             AMBER = new Color(230, 170, 60);
         } else {
@@ -65,7 +65,7 @@ public class Theme {
 
     /** Soft selection / hover fills that work in light and dark mode. */
     public static Color selectionFill() {
-        return isDark() ? new Color(30, 70, 55) : new Color(220, 241, 232);
+        return isDark() ? new Color(38, 63, 100) : new Color(224, 235, 252);
     }
 
     public static Color hoverFill() {
@@ -137,8 +137,8 @@ public class Theme {
                 if (bg != null) {
                     // page-like grays / dark pages — avoid overwriting intentional dark greens
                     int sum = bg.getRed() + bg.getGreen() + bg.getBlue();
-                    boolean looksLikeSidebar = bg.getGreen() > bg.getRed() + 15
-                            && bg.getGreen() > bg.getBlue() + 10 && sum < 180;
+                    boolean looksLikeSidebar = bg.getBlue() > bg.getRed() + 10
+                            && bg.getBlue() > bg.getGreen() - 5 && sum < 180;
                     if (looksLikeSidebar) {
                         p.setBackground(SIDEBAR);
                     } else if (sum > 650 || sum < 120) {

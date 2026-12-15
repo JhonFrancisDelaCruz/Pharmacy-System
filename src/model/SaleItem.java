@@ -16,9 +16,10 @@ public class SaleItem {
 
     private BigDecimal autoDiscount = BigDecimal.ZERO; // from batches marked "Discounted" on the Alerts screen
 
-    // Retrieves auto discount for the current operation.
+    // Returns the current auto discount value.
     public BigDecimal getAutoDiscount() { return autoDiscount; }
-    // Saves or updates auto discount using the supplied values.
+
+    // Updates auto discount with the supplied value.
     public void setAutoDiscount(BigDecimal autoDiscount) { this.autoDiscount = autoDiscount; }
 
     /**
@@ -31,19 +32,23 @@ public class SaleItem {
         return fromCustomer.max(autoDiscount).min(getSubtotal());
     }
 
-    // Retrieves subtotal for the current operation.
+    // Returns the current subtotal value.
     public BigDecimal getSubtotal() {
         return product.getPrice().multiply(BigDecimal.valueOf(quantity));
     }
 
-    // Retrieves product for the current operation.
+    // Returns the current product value.
     public Product getProduct() { return product; }
-    // Retrieves quantity for the current operation.
+
+    // Returns the current quantity value.
     public int getQuantity() { return quantity; }
-    // Saves or updates quantity using the supplied values.
+
+    // Updates quantity with the supplied value.
     public void setQuantity(int quantity) { this.quantity = quantity; }
-    // Retrieves batch used for the current operation.
+
+    // Returns the current batch used value.
     public String getBatchUsed() { return batchUsed; }
-    // Saves or updates batch used using the supplied values.
+
+    // Updates batch used with the supplied value.
     public void setBatchUsed(String batchUsed) { this.batchUsed = batchUsed; }
 }

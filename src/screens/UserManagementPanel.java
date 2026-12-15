@@ -127,15 +127,6 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         JComboBox<Role> role = new JComboBox<>(Role.staffRoles().toArray(new Role[0]));
         Theme.combo(role);
         role.setPreferredSize(new Dimension(300, 38));
-        JTextField tempPass = new JTextField(PasswordHasher.temporaryPassword());
-        Theme.field(tempPass, "Temporary password");
-        tempPass.setPreferredSize(new Dimension(220, 38));
-        JButton generate = Theme.secondary(new JButton("Generate"));
-        generate.addActionListener(e -> tempPass.setText(PasswordHasher.temporaryPassword()));
-
-        JPanel passRow = Theme.clear(new java.awt.BorderLayout(8, 0));
-        passRow.add(tempPass, BorderLayout.CENTER);
-        passRow.add(generate, BorderLayout.EAST);
 
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -149,15 +140,11 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         form.add(new JLabel("Role"), c);
         c.insets = new Insets(0, 0, 0, 0);
         form.add(role, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("Temporary password"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(passRow, c);
+        c.insets = new Insets(12, 0, 0, 0);
+        form.add(new JLabel("A temporary password will be generated automatically."), c);
 
         if (JOptionPane.showConfirmDialog(this, form, "Add Staff",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
-            return;
-        }
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
         try {
             String fullName = Validator.required(name.getText(), "Full name");
             String temp = dao.addStaff(fullName, (Role) role.getSelectedItem());

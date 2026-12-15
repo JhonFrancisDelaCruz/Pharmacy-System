@@ -10,6 +10,7 @@ public class User {
     private final boolean active;
     private final boolean mustChangePassword;
 
+    // Creates user with the supplied values and prepares its required state.
     public User(int id, String username, String fullName, Role role, boolean active, boolean mustChangePassword) {
         this.id = id;
         this.username = username;

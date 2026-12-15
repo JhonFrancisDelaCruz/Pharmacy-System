@@ -4,6 +4,7 @@ import java.net.*;
 import java.nio.file.*;
 /** Starts XAMPP MySQL automatically when this laptop is configured as the host. */
 public final class MySqlBootstrap {
+    // Creates my sql bootstrap with the supplied values and prepares its required state.
     private MySqlBootstrap(){}
 
     // Handles the start if installed operation for this class.

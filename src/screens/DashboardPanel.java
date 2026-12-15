@@ -19,6 +19,7 @@ import util.UiHelper;
 public class DashboardPanel extends javax.swing.JPanel implements Refreshable {
 
     
+    // Creates dashboard panel with the supplied values and prepares its required state.
     public DashboardPanel() {
         initComponents();
         setup();

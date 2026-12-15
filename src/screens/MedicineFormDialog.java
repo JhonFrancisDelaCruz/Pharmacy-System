@@ -29,6 +29,7 @@ public class MedicineFormDialog extends javax.swing.JDialog {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MedicineFormDialog.class.getName());
 
     
+    // Creates medicine form dialog with the supplied values and prepares its required state.
     public MedicineFormDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();

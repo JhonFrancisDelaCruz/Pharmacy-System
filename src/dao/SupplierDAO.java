@@ -48,6 +48,7 @@ public class SupplierDAO {
     }
 
     public void delete(int id) throws SQLException {
+        util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement("DELETE FROM suppliers WHERE supplier_id = ?")) {
             ps.setInt(1, id);

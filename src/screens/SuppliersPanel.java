@@ -5,7 +5,7 @@
 package screens;
 
 import util.Theme;
-import components.SupplierForm;
+import screens.SupplierForm;
 import dao.SupplierDAO;
 import java.awt.BorderLayout;
 import java.sql.SQLException;

@@ -11,11 +11,13 @@ public class Medicine extends Product {
     }
 
     @Override
+    // Performs requires expiry as part of this class's responsibility.
     public boolean requiresExpiry() {
         return true;
     }
 
     @Override
+    // Checks can sell and returns whether the condition is satisfied.
     public boolean canSell(LocalDate expiry, LocalDate today) {
         return expiry != null && !expiry.isBefore(today);
     }

@@ -20,6 +20,7 @@ import util.UiHelper;
 public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
 
     
+    // Creates medicines panel with the supplied values and prepares its required state.
     public MedicinesPanel() {
         initComponents();
         setup();

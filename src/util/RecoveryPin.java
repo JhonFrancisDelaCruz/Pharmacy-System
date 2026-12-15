@@ -13,6 +13,7 @@ public class RecoveryPin {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    // Creates recovery pin with the supplied values and prepares its required state.
     private RecoveryPin() {
     }
 

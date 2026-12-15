@@ -492,6 +492,8 @@ public class UserDAO {
     /** Sign-up with an explicit role (kept for staff tools). Prefer {@link #signUp(String, String, String)}. */
     public User signUp(String fullName, String username, Role role, String password)
             throws SQLException, AccountException {
+        util.Session.requireAdmin();
+        if (role == Role.ADMIN) throw new AccountException("Admin accounts can only be created during first-time setup.");
         String name = fullName == null ? "" : fullName.trim();
         String user = username == null ? "" : username.trim();
         if (name.isEmpty()) {

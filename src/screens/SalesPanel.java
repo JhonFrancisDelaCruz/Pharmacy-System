@@ -37,10 +37,12 @@ import util.Validator;
 public class SalesPanel extends javax.swing.JPanel implements Refreshable {
 
     
+    // Creates sales panel with the supplied values and prepares its required state.
     public SalesPanel() {
         this(new User(1, "user", "Cashier", Role.CASHIER, true, false));
     }
 
+    // Creates sales panel with the supplied values and prepares its required state.
     public SalesPanel(User user) {
         this.user = user;
         initComponents();
@@ -670,6 +672,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     /** Takes out the medicine that was added later from each conflicting pair. */
 
     private void removeConflicts() {
+        // Creates while with the supplied values and prepares its required state.
         while (!conflicts.isEmpty()) {
             sale.remove(conflicts.get(0).second);
             checkInteractions();

@@ -17,7 +17,7 @@ import model.Batch;
 public class StockDAO {
 
     /** Ids of products that had no sale in the last 90 days. */
-    // Performs products without recent sales as part of this class's responsibility.
+
     public Set<Integer> productsWithoutRecentSales() throws SQLException {
         String sql = "SELECT p.product_id FROM products p WHERE p.active = 1 AND p.product_id NOT IN ("
                 + "SELECT b.product_id FROM sale_items i JOIN sales s ON s.sale_id = i.sale_id "
@@ -36,7 +36,7 @@ public class StockDAO {
     }
 
     /** Remembers what was done with a batch, for example "Discount 30%". */
-    // Performs log action as part of this class's responsibility.
+
     public void logAction(int batchId, String action) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(
@@ -48,7 +48,7 @@ public class StockDAO {
     }
 
     /** Batches that were marked "Discounted N%" on the Alerts screen: batch id to N. */
-    // Performs discount percents as part of this class's responsibility.
+
     public Map<Integer, Integer> discountPercents() throws SQLException {
         String sql = "SELECT a.batch_id, a.action FROM stock_actions a WHERE a.action LIKE 'Discounted %' "
                 + "AND a.action_id = (SELECT MAX(action_id) FROM stock_actions "
@@ -69,7 +69,7 @@ public class StockDAO {
     }
 
     /** The latest action for each batch, by batch id. */
-    // Performs latest actions as part of this class's responsibility.
+
     public Map<Integer, String> latestActions() throws SQLException {
         String sql = "SELECT a.batch_id, a.action FROM stock_actions a WHERE a.action_id = "
                 + "(SELECT MAX(action_id) FROM stock_actions WHERE batch_id = a.batch_id)";

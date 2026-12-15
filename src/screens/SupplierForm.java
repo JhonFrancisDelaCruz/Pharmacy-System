@@ -19,6 +19,7 @@ public class SupplierForm extends javax.swing.JDialog {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SupplierForm.class.getName());
 
     
+    // Creates supplier form with the supplied values and prepares its required state.
     public SupplierForm(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();

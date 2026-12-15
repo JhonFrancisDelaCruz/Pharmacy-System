@@ -8,6 +8,7 @@ import java.util.concurrent.*;
 public final class LanDatabaseConfig {
     private static final Path FILE=Paths.get(System.getProperty("user.home"),".pharmastock","server_ip.properties");
     private static volatile String host;
+    // Creates lan database config with the supplied values and prepares its required state.
     private LanDatabaseConfig(){}
 
     // Returns the current host value.

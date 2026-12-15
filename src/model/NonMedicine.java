@@ -13,13 +13,15 @@ public class NonMedicine extends Product {
     }
 
     @Override
-    // Performs requires expiry as part of this class's responsibility.
+
+    // Handles the requires expiry operation for this class.
     public boolean requiresExpiry() {
         return false;
     }
 
     @Override
-    // Checks can sell and returns whether the condition is satisfied.
+
+    // Returns whether can sell is true.
     public boolean canSell(LocalDate expiry, LocalDate today) {
         return expiry == null || !expiry.isBefore(today);
     }

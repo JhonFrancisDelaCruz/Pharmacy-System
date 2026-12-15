@@ -168,7 +168,7 @@ private void setup() {
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         try {
             model.setRowCount(0);
             rows.clear();

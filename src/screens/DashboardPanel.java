@@ -28,6 +28,8 @@ public class DashboardPanel extends javax.swing.JPanel implements Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+        // Builds the form controls managed by the NetBeans Swing Form Editor.
+
     private void initComponents() {
 
         jRadioButton1 = new javax.swing.JRadioButton();

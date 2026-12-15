@@ -16,6 +16,7 @@ import util.UiHelper;
 public class ReportsPanel extends javax.swing.JPanel implements Refreshable {
 
     
+    // Creates reports panel with the supplied values and prepares its required state.
     public ReportsPanel() {
         initComponents();
         setup();

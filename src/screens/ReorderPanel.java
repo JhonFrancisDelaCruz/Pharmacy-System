@@ -82,6 +82,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
                 false, false, false, false, false, false, false
             };
 
+            // Checks is cell editable and returns whether the condition is satisfied.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -177,10 +178,10 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    // Performs j button2 action performed as part of this class's responsibility.
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
-
 
     private DefaultTableModel model;
     private List<ReorderDAO.Suggestion> all = new ArrayList<>();
@@ -189,10 +190,12 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     private final JPanel supplierRow = UiHelper.row();
     private final Set<Integer> selectedIds = new java.util.LinkedHashSet<>(); // product ids selected for order
 
+    // Saves or updates up using the supplied values.
     private void setup() {
         model = new DefaultTableModel(new String[]{"Medicine", "In stock", "Sold / week",
             "Missed", "Suggested", "Supplier", "Reason"}, 0) {
             @Override
+            // Checks is cell editable and returns whether the condition is satisfied.
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
@@ -256,6 +259,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     }
 
     @Override
+    // Updates  so the latest state is displayed.
     public void refresh() {
         try {
             all = new ReorderDAO().suggestions();
@@ -280,6 +284,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         fillTable();
     }
 
+    // Performs filter button as part of this class's responsibility.
     private JButton filterButton(String text, String supplier) {
         JButton button = new JButton(text);
         boolean on = (supplier == null && supplierFilter == null) || (supplier != null && supplier.equals(supplierFilter));
@@ -295,6 +300,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         return button;
     }
 
+    // Performs fill table as part of this class's responsibility.
     private void fillTable() {
         shown.clear();
         model.setRowCount(0);
@@ -316,6 +322,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     }
 
     /** Rows currently selected in the table (orderable only). */
+    // Performs picked as part of this class's responsibility.
     private List<ReorderDAO.Suggestion> picked() {
         List<ReorderDAO.Suggestion> list = new ArrayList<>();
         for (int viewRow : jTable1.getSelectedRows()) {
@@ -326,6 +333,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         return list;
     }
 
+    // Displays show totals to the user.
     private void showTotals() {
         BigDecimal cost = BigDecimal.ZERO;
         List<ReorderDAO.Suggestion> chosen = picked();
@@ -336,6 +344,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         jLabel4.setText(chosen.size() + (chosen.size() == 1 ? " item selected" : " items selected"));
     }
 
+    // Performs pick all as part of this class's responsibility.
     private void pickAll(boolean on) {
         jTable1.clearSelection();
         selectedIds.clear();
@@ -353,6 +362,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     }
 
     /** Saves the ticked items (or the whole list when none is ticked) as Word, text or CSV. */
+    // Saves or updates as file using the supplied values.
     private void saveAsFile() {
         List<ReorderDAO.Suggestion> items = picked();
         if (items.isEmpty()) {
@@ -390,6 +400,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         }
     }
 
+    // Prepares create orders and its required components.
     private void createOrders() {
         List<ReorderDAO.Suggestion> chosen = picked();
         if (chosen.isEmpty()) {
@@ -409,6 +420,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
         }
     }
 
+    // Performs print as part of this class's responsibility.
     private void print() {
         try {
             jTable1.print(javax.swing.JTable.PrintMode.FIT_WIDTH,

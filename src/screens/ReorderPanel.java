@@ -1,4 +1,3 @@
-
 package screens;
 
 import dao.ReorderDAO;
@@ -25,8 +24,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jButton3 = new javax.swing.JButton();
@@ -183,10 +181,9 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     private void setup() {
         model = new DefaultTableModel(new String[]{"Medicine", "In stock", "Sold / week",
             "Missed", "Suggested", "Supplier", "Reason"}, 0) {
-            @Override
-
             // Returns whether is cell editable is true.
-            public boolean isCellEditable(int row, int column) {
+            @Override
+            $5 boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
@@ -248,10 +245,9 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
                 + "Quantities cover about 30 days.", null, body, footer);
     }
 
-    @Override
-
     // Reloads the latest data and refreshes the displayed controls.
-    public void refresh() {
+    @Override
+    $5 void refresh() {
         try {
             all = new ReorderDAO().suggestions();
         } catch (SQLException e) {

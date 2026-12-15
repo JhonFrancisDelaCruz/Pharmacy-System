@@ -20,6 +20,7 @@ import util.UiHelper;
 public class AlertsPanel extends javax.swing.JPanel implements Refreshable {
 
     
+    // Creates alerts panel with the supplied values and prepares its required state.
     public AlertsPanel() {
         initComponents();
         setup();

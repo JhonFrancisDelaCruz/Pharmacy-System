@@ -25,7 +25,7 @@ public class InteractionDAO {
     }
 
     /** Checks every pair of medicine names against the drug_interactions table. */
-    // Checks check and returns whether the condition is satisfied.
+
     public List<Conflict> check(List<String> names) throws SQLException {
         List<Conflict> found = new ArrayList<>();
         if (names.size() < 2) {

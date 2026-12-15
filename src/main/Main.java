@@ -13,6 +13,7 @@ public class Main {
     private static void start(){
         MySqlBootstrap.startIfInstalled();
         while(true)try{
+            db.DatabaseMigrator.migrateRoles();
             UserDAO users=new UserDAO();
             if(!users.adminExists())new AdminSetupFrame().setVisible(true);
             else new LoginFrame().setVisible(true);

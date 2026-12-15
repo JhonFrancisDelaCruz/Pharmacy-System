@@ -44,7 +44,7 @@ public class RecoveryPinPanel extends JPanel {
         JPanel box = new JPanel(new BorderLayout()) {
             // Draws the custom component using the active theme.
             @Override
-            $5 void paintComponent(Graphics g) {
+            protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(new Color(232, 245, 238));
@@ -93,7 +93,7 @@ public class RecoveryPinPanel extends JPanel {
 
     // Returns the current maximum size value.
     @Override
-    $5 Dimension getMaximumSize() {
+    public Dimension getMaximumSize() {
         return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 

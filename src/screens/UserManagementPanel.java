@@ -70,8 +70,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         buttons.add(add);
 
         JLabel note = new JLabel(UiHelper.wrap(
-                "All accounts are listed here. New accounts can also be created with <b>Sign Up</b> on the "
-                        + "login screen. Reset issues a temporary password; status shows as "
+                "All staff accounts are managed here by the Admin. Staff cannot register themselves. Reset issues a temporary password; status shows as "
                         + "<b>Pending Password Reset</b> until they change it at login.", 640));
         note.setForeground(Theme.MUTED);
 

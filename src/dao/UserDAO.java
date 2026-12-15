@@ -59,7 +59,7 @@ public class UserDAO {
 
     public boolean adminExists() throws SQLException {
         try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement("SELECT 1 FROM users WHERE role = 'PHARMACIST' LIMIT 1");
+                PreparedStatement ps = con.prepareStatement("SELECT 1 FROM users WHERE role = 'ADMIN' LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next();
         }
@@ -74,7 +74,7 @@ public class UserDAO {
             con.setAutoCommit(false);
             try {
                 try (PreparedStatement ps = con.prepareStatement(
-                        "SELECT 1 FROM users WHERE role = 'PHARMACIST' FOR UPDATE");
+                        "SELECT 1 FROM users WHERE role = 'ADMIN' FOR UPDATE");
                         ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         throw new AccountException("An Admin account already exists. Setup cannot be run again.");
@@ -85,7 +85,7 @@ public class UserDAO {
                 }
                 String username = uniqueUsername(con, "admin");
                 String sql = "INSERT INTO users (username, password_hash, full_name, role, active, "
-                        + "must_change_password, recovery_hash) VALUES (?, ?, ?, 'PHARMACIST', 1, 0, ?)";
+                        + "must_change_password, recovery_hash) VALUES (?, ?, ?, 'ADMIN', 1, 0, ?)";
                 int id;
                 try (PreparedStatement ps = con.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, username);
@@ -99,7 +99,7 @@ public class UserDAO {
                     }
                 }
                 con.commit();
-                return new User(id, username, fullName, Role.PHARMACIST, true, false);
+                return new User(id, username, fullName, Role.ADMIN, true, false);
             } catch (SQLIntegrityConstraintViolationException e) {
                 con.rollback();
                 throw new AccountException("An Admin account already exists. Setup cannot be run again.");
@@ -311,7 +311,7 @@ public class UserDAO {
                 }
                 String sql = "UPDATE users SET password_hash = ?, recovery_hash = ?, must_change_password = 0, "
                         + "failed_logins = 0, locked_until = NULL, pin_failures = 0, pin_locked_until = NULL "
-                        + "WHERE role = 'PHARMACIST'";
+                        + "WHERE role = 'ADMIN'";
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setString(1, PasswordHasher.hash(newPassword));
                     ps.setString(2, PasswordHasher.hash(RecoveryPin.normalize(newPin)));
@@ -329,7 +329,7 @@ public class UserDAO {
     private PinResult checkPin(Connection con, String pin) throws SQLException {
         String sql = "SELECT user_id, recovery_hash, pin_failures, "
                 + "IFNULL(TIMESTAMPDIFF(SECOND, NOW(), pin_locked_until), 0) AS lock_seconds "
-                + "FROM users WHERE role = 'PHARMACIST' FOR UPDATE";
+                + "FROM users WHERE role = 'ADMIN' FOR UPDATE";
         int id;
         String hash;
         int failed;

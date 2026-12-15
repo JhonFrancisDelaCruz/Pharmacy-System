@@ -4,6 +4,7 @@ import model.User;
 /** Shared authenticated user for the current desktop process. */
 public final class Session {
     private static volatile User current;
+    // Creates session with the supplied values and prepares its required state.
     private Session(){}
 
     // Handles the start operation for this utility.

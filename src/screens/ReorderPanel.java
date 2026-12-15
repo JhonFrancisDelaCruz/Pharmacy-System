@@ -16,6 +16,7 @@ import util.UiHelper;
 public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable {
 
     
+    // Creates reorder panel with the supplied values and prepares its required state.
     public ReorderPanel() {
         initComponents();
         setup();

@@ -8,6 +8,7 @@ import java.sql.Statement;
 
 /** Safe one-time migration from the older Pharmacist/Cashier role column. */
 public final class DatabaseMigrator {
+    // Creates database migrator with the supplied values and prepares its required state.
     private DatabaseMigrator() {}
 
     // Handles the migrate roles operation for this class.

@@ -8,6 +8,7 @@ public class NonMedicine extends Product {
 
     public static final String CATEGORY = "Non-medicine";
 
+    // Creates non medicine with the supplied values and prepares its required state.
     public NonMedicine(int id, String name, BigDecimal price, int reorderLevel) {
         super(id, name, CATEGORY, price, reorderLevel);
     }

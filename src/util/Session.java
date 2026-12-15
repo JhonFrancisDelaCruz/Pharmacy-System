@@ -5,27 +5,37 @@ import model.User;
 public final class Session {
     private static volatile User current;
     private Session(){}
-    // Performs start as part of this class's responsibility.
+
+    // Handles the start operation for this utility.
     public static synchronized void start(User user){
         if(user==null||!user.isActive())throw new IllegalArgumentException("An active authenticated user is required.");
         current=user;
     }
-    // Removes the requested  while preserving related data rules.
+
+    // Creates a transparent panel with the requested layout.
     public static synchronized void clear(){current=null;}
-    // Checks is logged in and returns whether the condition is satisfied.
+
+    // Returns whether is logged in is true.
     public static boolean isLoggedIn(){return current!=null;}
-    // Retrieves user for the current operation.
+
+    // Returns the current user value.
     public static User getUser(){return current;}
-    // Retrieves user id for the current operation.
+
+    // Returns the current user id value.
     public static int getUserId(){return current==null?0:current.getId();}
-    // Retrieves user name for the current operation.
+
+    // Returns the current user name value.
     public static String getUserName(){return current==null?"":current.getFullName();}
-    // Retrieves username for the current operation.
+
+    // Returns the current username value.
     public static String getUsername(){return current==null?"":current.getUsername();}
-    // Retrieves role for the current operation.
+
+    // Returns the current role value.
     public static Role getRole(){return current==null?Role.STAFF:current.getRole();}
-    // Checks is admin and returns whether the condition is satisfied.
+
+    // Returns whether is admin is true.
     public static boolean isAdmin(){return current!=null&&current.getRole().isAdmin();}
-    // Performs require admin as part of this class's responsibility.
+
+    // Handles the require admin operation for this utility.
     public static void requireAdmin(){if(!isAdmin())throw new SecurityException("Only an Admin can perform this action.");}
 }

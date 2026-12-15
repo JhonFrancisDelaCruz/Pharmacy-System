@@ -33,6 +33,7 @@ public class UserDAO {
         public final int attemptsLeft;
         public final int minutesLeft;
 
+        // Creates login result with the supplied values and prepares its required state.
         LoginResult(LoginStatus status, User user, int attemptsLeft, int minutesLeft) {
             this.status = status;
             this.user = user;
@@ -48,6 +49,7 @@ public class UserDAO {
         public final int attemptsLeft;
         public final int minutesLeft;
 
+        // Creates pin result with the supplied values and prepares its required state.
         PinResult(PinStatus status, int attemptsLeft, int minutesLeft) {
             this.status = status;
             this.attemptsLeft = attemptsLeft;

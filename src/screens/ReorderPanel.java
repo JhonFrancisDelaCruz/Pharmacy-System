@@ -184,7 +184,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
             "Missed", "Suggested", "Supplier", "Reason"}, 0) {
             // Returns whether is cell editable is true.
             @Override
-            $5 boolean isCellEditable(int row, int column) {
+            public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
@@ -248,7 +248,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         try {
             all = new ReorderDAO().suggestions();
         } catch (SQLException e) {

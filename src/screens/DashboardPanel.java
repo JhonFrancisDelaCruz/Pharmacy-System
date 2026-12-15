@@ -314,7 +314,7 @@ private void setup() {
         card.addMouseListener(new java.awt.event.MouseAdapter() {
             // Handles the mouse clicked operation for this screen.
             @Override
-            $5 void mouseClicked(java.awt.event.MouseEvent e) {
+            public void mouseClicked(java.awt.event.MouseEvent e) {
                 if (navigator != null) {
                     navigator.accept(screen);
                 }
@@ -325,7 +325,7 @@ private void setup() {
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         try {
             List<Product> products = new ProductDAO().search("");
             Set<Integer> quiet = new StockDAO().productsWithoutRecentSales();

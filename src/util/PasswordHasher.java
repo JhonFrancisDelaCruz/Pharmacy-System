@@ -20,6 +20,7 @@ public class PasswordHasher {
     // no 0/O, 1/l/I so a temporary password is easy to read out loud or copy by hand
     private static final String TEMP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
 
+    // Creates password hasher with the supplied values and prepares its required state.
     private PasswordHasher() {
     }
 

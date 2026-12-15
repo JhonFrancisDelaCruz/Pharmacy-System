@@ -38,7 +38,8 @@ public final class LanDatabaseConfig {
             while(all.hasMoreElements()){
                 NetworkInterface ni=all.nextElement();if(!ni.isUp()||ni.isLoopback())continue;
                 for(InterfaceAddress ia:ni.getInterfaceAddresses()){
-                    InetAddress a=ia.getAddress();if(!(a instanceof Inet4Address)||a.isLoopback())continue;
+                    InetAddress a=ia.getAddress();
+                    if (a.isLoopbackAddress() || !(a instanceof Inet4Address)) continue;
                     byte[] b=a.getAddress();String prefix=(b[0]&255)+"."+(b[1]&255)+"."+(b[2]&255)+".";
                     int own=b[3]&255;
                     for(int n=1;n<255;n++){if(n==own)continue;String candidate=prefix+n;

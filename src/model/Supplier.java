@@ -9,6 +9,7 @@ public class Supplier {
     private String phone;
     private String address;
 
+    // Creates supplier with the supplied values and prepares its required state.
     public Supplier(int id, String name, String contactPerson, String phone, String address) {
         this.id = id;
         this.name = name;

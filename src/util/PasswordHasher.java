@@ -23,7 +23,7 @@ public class PasswordHasher {
     private PasswordHasher() {
     }
 
-    // Checks hash and returns whether the condition is satisfied.
+    // Returns whether hash is true.
     public static String hash(String secret) {
         byte[] salt = new byte[SALT_BYTES];
         RANDOM.nextBytes(salt);
@@ -33,7 +33,7 @@ public class PasswordHasher {
     }
 
     /** False for a wrong secret, and also for old or malformed hashes. */
-    // Performs verify as part of this class's responsibility.
+
     public static boolean verify(String secret, String stored) {
         if (secret == null || stored == null) {
             return false;
@@ -52,7 +52,7 @@ public class PasswordHasher {
     }
 
     /** A random 10-character password for a new or reset staff account. */
-    // Performs temporary password as part of this class's responsibility.
+
     public static String temporaryPassword() {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < 10; i++) {
@@ -61,7 +61,7 @@ public class PasswordHasher {
         return text.toString();
     }
 
-    // Performs derive as part of this class's responsibility.
+    // Handles the derive operation for this utility.
     private static byte[] derive(String secret, byte[] salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(secret.toCharArray(), salt, iterations, KEY_BITS);
         try {

@@ -143,10 +143,11 @@ public class Sidebar extends javax.swing.JPanel {
             java.util.function.Consumer<String> open, Runnable logout) {
         visibleNames = allowed;
         menuNames = new String[]{"Dashboard", "Alerts", "Medicines", "Shelf map", "Reorder", "Suppliers",
-            "Sales", "Bundles", "Reports", "Settings"};
+            "Sales", "Bundles", "Reports", "Settings", "User Management", "Audit Logs", "Database Backup"};
         javax.swing.JButton[] ready = {Dashboard, Alerts, Medicine, new javax.swing.JButton("Shelf map"),
             new javax.swing.JButton("Reorder"), Suppliers, Sales, new javax.swing.JButton("Bundles"), Reports,
-            new javax.swing.JButton("Settings")};
+            new javax.swing.JButton("Settings"), new javax.swing.JButton("User Management"),
+            new javax.swing.JButton("Audit Logs"), new javax.swing.JButton("Database Backup")};
         menuButtons = ready;
         for (int i = 0; i < menuButtons.length; i++) {
             String name = menuNames[i];
@@ -294,9 +295,10 @@ public class Sidebar extends javax.swing.JPanel {
         jButton7.putClientProperty("icon", "Logout");
 
         // menu groups: heading + thin line, then the buttons (empty groups skipped)
-        String[] groups = {"MAIN", "STOCK", "SALES", "SYSTEM"};
+        String[] groups = {"MAIN", "STOCK", "SALES", "SYSTEM", "ADMINISTRATION"};
         String[][] members = {{"Dashboard", "Alerts"}, {"Medicines", "Shelf map", "Reorder", "Suppliers"},
-            {"Sales", "Bundles", "Reports"}, {"Settings"}};
+            {"Sales", "Bundles", "Reports"}, {"Settings"},
+            {"User Management", "Audit Logs", "Database Backup"}};
         javax.swing.JPanel menu = Theme.clear(new java.awt.GridBagLayout());
         java.awt.GridBagConstraints c = new java.awt.GridBagConstraints();
         c.gridx = 0;

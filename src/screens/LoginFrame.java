@@ -40,6 +40,7 @@ public class LoginFrame extends JFrame {
     // Load the pharmacy image from src/components/imgs.
     private final java.awt.Image loginImage = loadLoginImage();
 
+    // Retrieves login image for the current operation.
     private static java.awt.Image loadLoginImage() {
         java.net.URL url = LoginFrame.class.getResource("/components/imgs/medicines.jpeg");
         return url == null ? null : new javax.swing.ImageIcon(url).getImage();
@@ -53,9 +54,11 @@ public class LoginFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    // Prepares build and its required components.
     private void build() {
         JPanel hero = new JPanel(new GridBagLayout()) {
             @Override
+            // Performs paint component as part of this class's responsibility.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 if (loginImage != null && loginImage.getWidth(this) > 0 && loginImage.getHeight(this) > 0) {
@@ -138,6 +141,7 @@ public class LoginFrame extends JFrame {
         SwingFocus.later(usernameField);
     }
 
+    // Performs login as part of this class's responsibility.
     private void login() {
         String username = usernameField.getText() == null ? "" : usernameField.getText().trim();
         String typed = new String(password.getPassword());
@@ -177,6 +181,7 @@ public class LoginFrame extends JFrame {
         }
     }
 
+    // Updates server status so the latest state is displayed.
     private void refreshServerStatus() {
         new javax.swing.SwingWorker<Boolean, Void>() {
             @Override protected Boolean doInBackground() {
@@ -196,6 +201,7 @@ public class LoginFrame extends JFrame {
         }.execute();
     }
 
+    // Displays open app to the user.
     private void openApp(User user) throws SQLException {
         if (user.mustChangePassword()) {
             if (!ForcePasswordChangeDialog.show(this, user)) {
@@ -211,6 +217,7 @@ public class LoginFrame extends JFrame {
     }
 
     /** Staff password resets are Admin-managed; Admin recovery requires the saved Recovery PIN. */
+    // Performs forgot password as part of this class's responsibility.
     private void forgotPassword() {
         int choice = javax.swing.JOptionPane.showConfirmDialog(this,
                 "<html><b>Staff accounts</b><br>"

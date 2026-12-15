@@ -222,12 +222,12 @@ public class MedicineFormDialog extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             // Handles the run operation for this screen.
             @Override
-            $5 void run() {
+            public void run() {
                 MedicineFormDialog dialog = new MedicineFormDialog(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     // Handles the window closing operation for this screen.
                     @Override
-                    $5 void windowClosing(java.awt.event.WindowEvent e) {
+                    public void windowClosing(java.awt.event.WindowEvent e) {
                         System.exit(0);
                     }
                 });

@@ -1,4 +1,3 @@
-
 package screens;
 
 import util.Theme;
@@ -39,8 +38,7 @@ public class MedicineFormDialog extends javax.swing.JDialog {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
@@ -221,16 +219,14 @@ public class MedicineFormDialog extends javax.swing.JDialog {
 
         /* Create and display the dialog */
         java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-
             // Handles the run operation for this screen.
-            public void run() {
+            @Override
+            $5 void run() {
                 MedicineFormDialog dialog = new MedicineFormDialog(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-
                     // Handles the window closing operation for this screen.
-                    public void windowClosing(java.awt.event.WindowEvent e) {
+                    @Override
+                    $5 void windowClosing(java.awt.event.WindowEvent e) {
                         System.exit(0);
                     }
                 });

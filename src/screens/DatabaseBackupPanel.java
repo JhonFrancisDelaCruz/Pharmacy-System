@@ -45,7 +45,7 @@ public class DatabaseBackupPanel extends JPanel implements Refreshable {
         add(body, BorderLayout.CENTER);
     }
 
-    // Performs backup as part of this class's responsibility.
+    // Handles the backup operation for this screen.
     private void backup() {
         Session.requireAdmin();
         JFileChooser chooser = new JFileChooser();
@@ -62,7 +62,7 @@ public class DatabaseBackupPanel extends JPanel implements Refreshable {
         }
     }
 
-    // Performs restore as part of this class's responsibility.
+    // Handles the restore operation for this screen.
     private void restore() {
         Session.requireAdmin();
         if (!UiHelper.confirm(this, "Restoring will replace existing database tables and data. Continue only if you have a backup.")) return;

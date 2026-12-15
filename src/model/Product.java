@@ -15,6 +15,7 @@ public abstract class Product {
     private String rack;      // A-D, or null when not placed yet
     private int shelfLevel;   // 1-4, 0 when not placed yet
 
+    // Creates product with the supplied values and prepares its required state.
     protected Product(int id, String name, String category, BigDecimal price, int reorderLevel) {
         this.id = id;
         this.name = name;

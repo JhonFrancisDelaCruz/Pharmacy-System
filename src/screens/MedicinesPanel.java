@@ -78,7 +78,7 @@ public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
                 false, false, false, false, false, false
             };
 
-            // Checks is cell editable and returns whether the condition is satisfied.
+            // Returns whether is cell editable is true.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -127,7 +127,7 @@ public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    // Performs j button1 action performed as part of this class's responsibility.
+    // Handles the j button1 action performed operation for this screen.
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         openForm(null, null);
     }//GEN-LAST:event_jButton1ActionPerformed
@@ -135,7 +135,7 @@ public class MedicinesPanel extends javax.swing.JPanel implements Refreshable {
     private DefaultTableModel model;
     private List<Product> products = new ArrayList<>();
 
-// Saves or updates up using the supplied values.
+// Updates p with the supplied value.
 private void setup() {
         model = UiHelper.setupTable(jTable1, "ID", "Name", "Category", "Stock", "Price", "Reorder At", "Location");
         Theme.searchTable(jTextField1, "Search medicines: type any words, e.g. pain A2", jTable1);
@@ -158,7 +158,8 @@ private void setup() {
     }
 
     @Override
-    // Updates  so the latest state is displayed.
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         try {
             products = new ProductDAO().search("");
@@ -175,12 +176,12 @@ private void setup() {
     private java.util.function.Consumer<Product> shelfOpener;
 
     /** Lets the main window open the shelf map for a medicine. */
-    // Saves or updates shelf opener using the supplied values.
+
     public void setShelfOpener(java.util.function.Consumer<Product> opener) {
         this.shelfOpener = opener;
     }
 
-    // Displays show on map to the user.
+    // Displays the requested information to the user.
     private void showOnMap() {
         Product product = selected();
         if (product != null && shelfOpener != null) {
@@ -188,7 +189,7 @@ private void setup() {
         }
     }
 
-    // Performs selected as part of this class's responsibility.
+    // Handles the selected operation for this screen.
     private Product selected() {
         int row = UiHelper.selectedRow(jTable1);
         if (row < 0) {
@@ -198,7 +199,7 @@ private void setup() {
         return products.get(row);
     }
 
-    // Performs edit as part of this class's responsibility.
+    // Handles the edit operation for this screen.
     private void edit() {
         Product product = selected();
         if (product == null) {
@@ -220,7 +221,7 @@ private void setup() {
         }
     }
 
-    // Displays open form to the user.
+    // Displays the requested information to the user.
     private void openForm(Product product, Batch batch) {
         MedicineFormDialog dialog = new MedicineFormDialog((JFrame) SwingUtilities.getWindowAncestor(this), true);
         if (product != null) {
@@ -231,7 +232,7 @@ private void setup() {
         refresh();
     }
 
-    // Removes the requested  while preserving related data rules.
+    // Removes the selected record while enforcing the applicable rules.
     private void delete() {
         Product product = selected();
         if (product == null || !UiHelper.confirm(this, "Delete " + product.getName() + " and its remaining stock?")) {

@@ -31,6 +31,7 @@ public class RecoveryPinPanel extends JPanel {
     private final java.util.function.Supplier<String> adminName;
     private final JCheckBox acknowledged;
 
+    // Creates recovery pin panel with the supplied values and prepares its required state.
     public RecoveryPinPanel(String pin, java.util.function.Supplier<String> adminName, String checkboxText) {
         this.pin = pin;
         this.adminName = adminName;

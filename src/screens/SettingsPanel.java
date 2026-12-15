@@ -41,6 +41,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         build();
     }
 
+    // Prepares build and its required components.
     private void build() {
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(Theme.font(Font.PLAIN, 13));
@@ -58,6 +59,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
                 actions, tabs, null);
     }
 
+    // Performs discount tab as part of this class's responsibility.
     private JPanel discountTab() {
         seniorPct = new JSpinner(new SpinnerNumberModel(settings.getSeniorDiscountPercent(), 0, 100, 1));
         pwdPct = new JSpinner(new SpinnerNumberModel(settings.getPwdDiscountPercent(), 0, 100, 1));
@@ -92,6 +94,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return wrap(card);
     }
 
+    // Performs general tab as part of this class's responsibility.
     private JPanel generalTab() {
         storeName = new JTextField(settings.getStoreName());
         storeAddress = new JTextField(settings.getStoreAddress());
@@ -129,6 +132,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return wrap(card);
     }
 
+    // Performs appearance tab as part of this class's responsibility.
     private JPanel appearanceTab() {
         darkMode = new JCheckBox("Enable dark mode");
         darkMode.setSelected(settings.isDarkMode());
@@ -161,6 +165,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return wrap(card);
     }
 
+    // Saves or updates all using the supplied values.
     private void saveAll() {
         settings.setSeniorDiscountPercent((Integer) seniorPct.getValue());
         settings.setPwdDiscountPercent((Integer) pwdPct.getValue());
@@ -180,8 +185,10 @@ public class SettingsPanel extends JPanel implements Refreshable {
     }
 
     @Override
+    // Updates  so the latest state is displayed.
     public void refresh() { }
 
+    // Performs wrap as part of this class's responsibility.
     private static JPanel wrap(JPanel card) {
         JPanel outer = Theme.clear(new BorderLayout());
         outer.setBackground(Theme.PAGE);
@@ -195,6 +202,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return outer;
     }
 
+    // Performs gbc as part of this class's responsibility.
     private static GridBagConstraints gbc() {
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -205,6 +213,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return c;
     }
 
+    // Performs section as part of this class's responsibility.
     private static JLabel section(String text) {
         JLabel l = new JLabel(text);
         l.setFont(Theme.font(Font.BOLD, 15));
@@ -212,6 +221,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return l;
     }
 
+    // Performs label as part of this class's responsibility.
     private static JLabel label(String text) {
         JLabel l = new JLabel(text);
         l.setForeground(Theme.MUTED);
@@ -219,6 +229,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return l;
     }
 
+    // Performs gap as part of this class's responsibility.
     private static JPanel gap(int h) {
         JPanel p = Theme.clear(new FlowLayout());
         p.setPreferredSize(new Dimension(10, h));

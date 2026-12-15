@@ -20,6 +20,10 @@ import javax.swing.JTextField;
 import javax.swing.WindowConstants;
 import model.User;
 import util.Theme;
+import util.Session;
+import dao.AuditDAO;
+import db.DBconnection;
+import java.awt.Color;
 import util.UiHelper;
 import util.Validator;
 
@@ -34,6 +38,7 @@ public class LoginFrame extends JFrame {
     private final JPasswordField password = new JPasswordField();
     private final JButton login = new JButton("Login");
     private final JLabel hint = new JLabel(" ");
+    private final JLabel serverStatus = new JLabel("Checking database connection...");
 
     public LoginFrame() {
         setTitle("PharmaStock - Login");
@@ -81,8 +86,6 @@ public class LoginFrame extends JFrame {
 
         JButton forgot = Theme.link(new JButton("Forgot Password?"));
         forgot.addActionListener(e -> forgotPassword());
-        JButton signUp = Theme.link(new JButton("Create an account (Sign Up)"));
-        signUp.addActionListener(e -> signUp());
 
         JPanel form = Theme.card(new GridBagLayout());
         form.setBorder(javax.swing.BorderFactory.createEmptyBorder(30, 32, 28, 32));
@@ -92,15 +95,15 @@ public class LoginFrame extends JFrame {
         c.fill = GridBagConstraints.HORIZONTAL;
         Object[][] rows = {
             {welcome, 0},
-            {new JLabel("Username"), 20}, {usernameField, 6},
+            {serverStatus, 8},
+            {new JLabel("Username"), 16}, {usernameField, 6},
             {new JLabel("Password"), 14}, {password, 6},
-            {hint, 6}, {login, 10}, {forgot, 12}, {signUp, 4}
+            {hint, 6}, {login, 10}, {forgot, 12}
         };
         for (Object[] row : rows) {
             c.insets = new Insets((Integer) row[1], 0, 0, 0);
             form.add((java.awt.Component) row[0], c);
         }
-        signUp.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         forgot.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         JPanel right = new JPanel(new GridBagLayout());
@@ -113,6 +116,8 @@ public class LoginFrame extends JFrame {
         add(right, BorderLayout.CENTER);
 
         login.addActionListener(e -> login());
+        refreshServerStatus();
+        new javax.swing.Timer(10000, e -> refreshServerStatus()).start();
         getRootPane().setDefaultButton(login);
         SwingFocus.later(usernameField);
     }
@@ -146,11 +151,33 @@ public class LoginFrame extends JFrame {
                             + ", or use Forgot Password?");
                 }
                 case INACTIVE -> UiHelper.warn(this, "This account has been deactivated.");
-                default -> UiHelper.warn(this, "No account found with that username.\nUse Sign Up to create one.");
+                default -> UiHelper.warn(this, "No account found with that username.\nContact your Admin to create an account.");
             }
         } catch (SQLException e) {
-            UiHelper.error(this, e);
+            UiHelper.warn(this, "The shared database server is offline or unreachable.\n"
+                    + "Connect to the same Wi-Fi/hotspot as the server laptop, then try again.\n\n"
+                    + e.getMessage());
+            refreshServerStatus();
         }
+    }
+
+    private void refreshServerStatus() {
+        new javax.swing.SwingWorker<Boolean, Void>() {
+            @Override protected Boolean doInBackground() {
+                try (java.sql.Connection ignored = DBconnection.getConnection()) { return true; }
+                catch (SQLException e) { return false; }
+            }
+            @Override protected void done() {
+                try {
+                    boolean online = get();
+                    serverStatus.setText(online ? "● Database server connected" : "● Database server offline");
+                    serverStatus.setForeground(online ? new Color(35, 155, 95) : new Color(205, 65, 65));
+                } catch (Exception e) {
+                    serverStatus.setText("● Database status unavailable");
+                    serverStatus.setForeground(new Color(205, 65, 65));
+                }
+            }
+        }.execute();
     }
 
     private void openApp(User user) throws SQLException {
@@ -161,6 +188,8 @@ public class LoginFrame extends JFrame {
             }
             user = new UserDAO().findById(user.getId());
         }
+        Session.start(user);
+        new AuditDAO().log("LOGIN", "Signed in from this laptop");
         new MainFrame(user).setVisible(true);
         dispose();
     }

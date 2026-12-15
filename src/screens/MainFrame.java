@@ -23,7 +23,7 @@ public class MainFrame extends javax.swing.JFrame {
      * Creates new form MainFrame
      */
     public MainFrame() {
-        this(new User(1, "user", "Pharmacist", model.Role.PHARMACIST, true, false));
+        this(new User(1, "user", "Pharmacist", model.Role.STAFF, true, false));
     }
 
     public MainFrame(User user) {
@@ -103,7 +103,7 @@ public class MainFrame extends javax.swing.JFrame {
         String[] order = {"Dashboard", "Medicines", "Alerts", "Sales", "Suppliers", "Reports",
             "Reorder", "Shelf map", "Bundles", "Settings"};
         for (String name : order) {
-            if (false) { // role filter disabled for simple login
+            if (!role.canOpen(name)) {
                 continue;
             }
             JPanel screen = switch (name) {
@@ -128,8 +128,18 @@ public class MainFrame extends javax.swing.JFrame {
             content.add(page, name);
         }
 
+        if (role.isAdmin()) {
+            screens.put("User Management", new UserManagementPanel());
+            screens.put("Audit Logs", new AuditLogPanel());
+            screens.put("Database Backup", new DatabaseBackupPanel());
+            for (String adminName : new String[]{"User Management", "Audit Logs", "Database Backup"}) {
+                javax.swing.JScrollPane page = new javax.swing.JScrollPane(screens.get(adminName));
+                util.Theme.scroll(page);
+                content.add(page, adminName);
+            }
+        }
         Sidebar sidebar = new Sidebar();
-        sidebar.setUser(user.getFullName(), "User");
+        sidebar.setUser(user.getFullName(), role.getLabel());
         java.util.function.Consumer<String> open = name -> {
             JPanel screen = screens.get(name);
             if (screen == null) {
@@ -144,6 +154,8 @@ public class MainFrame extends javax.swing.JFrame {
             if (!util.UiHelper.confirm(this, "Are you sure you want to log out?")) {
                 return;
             }
+            new dao.AuditDAO().log("LOGOUT", "Signed out");
+            util.Session.clear();
             dispose();
             new LoginFrame().setVisible(true);
         });

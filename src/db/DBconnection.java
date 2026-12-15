@@ -1,23 +1,15 @@
 package db;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-
-/** Opens connections to the MySQL database. */
-public class DBconnection {
-
-    // XAMPP default account: user "root" with an empty password
-    private static final String URL = System.getProperty("db.url",
-            "jdbc:mysql://localhost:3306/pharmastock");
-    private static final String USER = System.getProperty("db.user", "root");
-    private static final String PASSWORD = System.getProperty("db.password", "");
-
-    private DBconnection() {
-    }
-
-    /** Returns a new connection. Close it with try-with-resources. */
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+import java.sql.*;
+/** Opens connections to the central XAMPP MySQL database. */
+public final class DBconnection {
+    private static final String DATABASE=System.getProperty("db.name","pharmastock");
+    private static final String USER=System.getProperty("db.user","root");
+    private static final String PASSWORD=System.getProperty("db.password","");
+    private DBconnection(){}
+    public static Connection getConnection()throws SQLException{
+        String host=LanDatabaseConfig.getHost();
+        String url=System.getProperty("db.url","jdbc:mysql://"+host+":3306/"+DATABASE
+            +"?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Manila&connectTimeout=3000");
+        return DriverManager.getConnection(url,USER,PASSWORD);
     }
 }

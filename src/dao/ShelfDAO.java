@@ -90,6 +90,7 @@ public class ShelfDAO {
 
     /** Removes a shelf that has no medicine on it. Returns false when medicines are still there. */
     public boolean remove(String rack, int number) throws SQLException {
+        util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection()) {
             prepare(con);
             try (PreparedStatement check = con.prepareStatement(

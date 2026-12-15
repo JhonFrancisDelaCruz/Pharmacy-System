@@ -7,7 +7,9 @@ CREATE TABLE users (
     username      VARCHAR(50)  NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     full_name     VARCHAR(100) NOT NULL,
-    role          ENUM('PHARMACIST','CASHIER') NOT NULL DEFAULT 'CASHIER',
+    role          VARCHAR(20) NOT NULL DEFAULT 'STAFF',
+    admin_slot    TINYINT GENERATED ALWAYS AS (CASE WHEN role = 'ADMIN' THEN 1 ELSE NULL END) STORED,
+    UNIQUE KEY uq_single_admin (admin_slot),
     active        TINYINT      NOT NULL DEFAULT 1,
     must_change_password TINYINT NOT NULL DEFAULT 0,
     recovery_hash VARCHAR(255) NULL,
@@ -148,7 +150,7 @@ INSERT IGNORE INTO shelves (rack, number) VALUES
     ('A',1),('A',2),('A',3),('A',4),('B',1),('B',2),('B',3),('B',4),
     ('C',1),('C',2),('C',3),('C',4),('D',1),('D',2),('D',3),('D',4);
 
--- No default account. Use Sign Up on the Login screen to create accounts.
+-- No public account registration. First launch opens the one-time Admin Setup screen.
 
 -- Sample data for testing only. Replace with real data.
 INSERT INTO suppliers (name, contact_person, phone, address) VALUES

@@ -87,6 +87,7 @@ public class BundleDAO {
     }
 
     public void delete(int bundleId) throws SQLException {
+        util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement("DELETE FROM bundles WHERE bundle_id = ?")) {
             ps.setInt(1, bundleId);

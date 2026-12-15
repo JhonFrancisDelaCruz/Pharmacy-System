@@ -122,6 +122,7 @@ public class ProductDAO {
 
     /** Hides the product and empties its stock. Past sales stay in the reports. */
     public void delete(int productId) throws SQLException {
+        util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection()) {
             con.setAutoCommit(false);
             try (PreparedStatement product = con.prepareStatement("UPDATE products SET active = 0 WHERE product_id = ?");

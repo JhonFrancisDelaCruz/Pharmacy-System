@@ -94,6 +94,35 @@ public final class DbBackup {
         }
     }
 
+    /** Split only on semicolons outside quoted SQL strings and identifiers. */
+    private static List<String> splitStatements(String sql) {
+        List<String> parts = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        char quote = 0;
+        for (int i = 0; i < sql.length(); i++) {
+            char ch = sql.charAt(i);
+            current.append(ch);
+            if (quote != 0) {
+                if (ch == '\\' && i + 1 < sql.length()) {
+                    current.append(sql.charAt(++i));
+                } else if (ch == quote) {
+                    if (i + 1 < sql.length() && sql.charAt(i + 1) == quote) {
+                        current.append(sql.charAt(++i));
+                    } else {
+                        quote = 0;
+                    }
+                }
+            } else if (ch == '\'' || ch == '"' || ch == '`') {
+                quote = ch;
+            } else if (ch == ';') {
+                parts.add(current.substring(0, current.length() - 1));
+                current.setLength(0);
+            }
+        }
+        if (!current.toString().isBlank()) parts.add(current.toString());
+        return parts;
+    }
+
     private static String escape(String s) {
         return s.replace("\\", "\\\\").replace("'", "''").replace("\n", "\\n").replace("\r", "\\r");
     }
@@ -109,9 +138,9 @@ public final class DbBackup {
         try (Connection c = DBconnection.getConnection();
              Statement st = c.createStatement()) {
             st.execute("SET FOREIGN_KEY_CHECKS=0");
-            for (String part : sql.split(";")) {
+            for (String part : splitStatements(sql)) {
                 String stmt = part.trim();
-                if (stmt.isEmpty() || stmt.startsWith("--")) {
+                if (stmt.isEmpty()) {
                     continue;
                 }
                 // drop leading comment lines inside the chunk

@@ -49,15 +49,18 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         Theme.scroll(scroll);
 
         JButton add = Theme.primary(new JButton("+ Add Staff"));
+        JButton edit = Theme.secondary(new JButton("Edit Name"));
         JButton reset = Theme.secondary(new JButton("Reset Password"));
         JButton role = Theme.secondary(new JButton("Change Role"));
         add.addActionListener(e -> addStaff());
+        edit.addActionListener(e -> editName());
         reset.addActionListener(e -> resetPassword());
         role.addActionListener(e -> changeRole());
         toggle.addActionListener(e -> toggleActive());
         table.getSelectionModel().addListSelectionListener(e -> updateToggleText());
 
         JPanel buttons = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+        buttons.add(edit);
         buttons.add(reset);
         buttons.add(role);
         buttons.add(toggle);
@@ -121,18 +124,9 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         JTextField name = new JTextField();
         Theme.field(name, "Employee's full name");
         name.setPreferredSize(new Dimension(300, 38));
-        JComboBox<Role> role = new JComboBox<>(Role.allRoles().toArray(new Role[0]));
+        JComboBox<Role> role = new JComboBox<>(Role.staffRoles().toArray(new Role[0]));
         Theme.combo(role);
         role.setPreferredSize(new Dimension(300, 38));
-        JTextField tempPass = new JTextField(PasswordHasher.temporaryPassword());
-        Theme.field(tempPass, "Temporary password");
-        tempPass.setPreferredSize(new Dimension(220, 38));
-        JButton generate = Theme.secondary(new JButton("Generate"));
-        generate.addActionListener(e -> tempPass.setText(PasswordHasher.temporaryPassword()));
-
-        JPanel passRow = Theme.clear(new java.awt.BorderLayout(8, 0));
-        passRow.add(tempPass, BorderLayout.CENTER);
-        passRow.add(generate, BorderLayout.EAST);
 
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -146,19 +140,33 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         form.add(new JLabel("Role"), c);
         c.insets = new Insets(0, 0, 0, 0);
         form.add(role, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("Temporary password"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(passRow, c);
+        c.insets = new Insets(12, 0, 0, 0);
+        form.add(new JLabel("A temporary password will be generated automatically."), c);
 
         if (JOptionPane.showConfirmDialog(this, form, "Add Staff",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
-            return;
-        }
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
         try {
             String fullName = Validator.required(name.getText(), "Full name");
-            String temp = dao.addStaff(fullName, (Role) role.getSelectedItem(), tempPass.getText());
+            String temp = dao.addStaff(fullName, (Role) role.getSelectedItem());
             showTemporaryPassword(fullName, temp);
+            refresh();
+        } catch (IllegalArgumentException | AccountException e) {
+            UiHelper.warn(this, e.getMessage());
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+
+    private void editName() {
+        User user = selected();
+        if (user == null) return;
+        JTextField name = new JTextField(user.getFullName());
+        Theme.field(name, "Employee full name");
+        name.setPreferredSize(new Dimension(300, 38));
+        if (JOptionPane.showConfirmDialog(this, name, "Edit Staff Name",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        try {
+            dao.renameStaff(user.getId(), Validator.required(name.getText(), "Full name"));
             refresh();
         } catch (IllegalArgumentException | AccountException e) {
             UiHelper.warn(this, e.getMessage());
@@ -215,7 +223,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         if (user == null) {
             return;
         }
-        Role[] roles = Role.allRoles().toArray(new Role[0]);
+        Role[] roles = Role.staffRoles().toArray(new Role[0]);
         JComboBox<Role> pick = new JComboBox<>(roles);
         pick.setSelectedItem(user.getRole());
         Theme.combo(pick);

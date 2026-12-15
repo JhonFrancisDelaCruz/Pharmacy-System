@@ -69,6 +69,7 @@ public class AuditDAO {
 
     /** Newest-first list for the Admin audit screen. */
     public List<Entry> listRecent(int limit) throws SQLException {
+        Session.requireAdmin();
         String sql = """
                 SELECT id, user_id, username, action, details, created_at
                 FROM audit_log ORDER BY id DESC LIMIT ?

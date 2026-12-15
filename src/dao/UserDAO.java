@@ -59,7 +59,7 @@ public class UserDAO {
 
     public boolean adminExists() throws SQLException {
         try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement("SELECT 1 FROM users WHERE role = 'PHARMACIST' LIMIT 1");
+                PreparedStatement ps = con.prepareStatement("SELECT 1 FROM users WHERE role = 'ADMIN' LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next();
         }
@@ -74,7 +74,7 @@ public class UserDAO {
             con.setAutoCommit(false);
             try {
                 try (PreparedStatement ps = con.prepareStatement(
-                        "SELECT 1 FROM users WHERE role = 'PHARMACIST' FOR UPDATE");
+                        "SELECT 1 FROM users WHERE role = 'ADMIN' FOR UPDATE");
                         ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         throw new AccountException("An Admin account already exists. Setup cannot be run again.");
@@ -85,7 +85,7 @@ public class UserDAO {
                 }
                 String username = uniqueUsername(con, "admin");
                 String sql = "INSERT INTO users (username, password_hash, full_name, role, active, "
-                        + "must_change_password, recovery_hash) VALUES (?, ?, ?, 'PHARMACIST', 1, 0, ?)";
+                        + "must_change_password, recovery_hash) VALUES (?, ?, ?, 'ADMIN', 1, 0, ?)";
                 int id;
                 try (PreparedStatement ps = con.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, username);
@@ -99,7 +99,7 @@ public class UserDAO {
                     }
                 }
                 con.commit();
-                return new User(id, username, fullName, Role.PHARMACIST, true, false);
+                return new User(id, username, fullName, Role.ADMIN, true, false);
             } catch (SQLIntegrityConstraintViolationException e) {
                 con.rollback();
                 throw new AccountException("An Admin account already exists. Setup cannot be run again.");
@@ -311,7 +311,7 @@ public class UserDAO {
                 }
                 String sql = "UPDATE users SET password_hash = ?, recovery_hash = ?, must_change_password = 0, "
                         + "failed_logins = 0, locked_until = NULL, pin_failures = 0, pin_locked_until = NULL "
-                        + "WHERE role = 'PHARMACIST'";
+                        + "WHERE role = 'ADMIN'";
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setString(1, PasswordHasher.hash(newPassword));
                     ps.setString(2, PasswordHasher.hash(RecoveryPin.normalize(newPin)));
@@ -329,7 +329,7 @@ public class UserDAO {
     private PinResult checkPin(Connection con, String pin) throws SQLException {
         String sql = "SELECT user_id, recovery_hash, pin_failures, "
                 + "IFNULL(TIMESTAMPDIFF(SECOND, NOW(), pin_locked_until), 0) AS lock_seconds "
-                + "FROM users WHERE role = 'PHARMACIST' FOR UPDATE";
+                + "FROM users WHERE role = 'ADMIN' FOR UPDATE";
         int id;
         String hash;
         int failed;
@@ -374,7 +374,8 @@ public class UserDAO {
 
     /** Every Pharmacist and Cashier account, active or not. */
     public List<User> staff() throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM users ORDER BY active DESC, full_name";
+        util.Session.requireAdmin();
+        String sql = "SELECT " + COLUMNS + " FROM users WHERE role <> 'ADMIN' ORDER BY active DESC, full_name";
         List<User> list = new ArrayList<>();
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql);
@@ -388,7 +389,8 @@ public class UserDAO {
 
     /** Creates a Pharmacist or Cashier with a temporary password, which is returned once. */
     public String addStaff(String fullName, Role role) throws SQLException, AccountException {
-        if (role == null) {
+        util.Session.requireAdmin();
+        if (role == null || role == Role.ADMIN) {
             throw new AccountException("Choose a role.");
         }
         try (Connection con = DBconnection.getConnection()) {
@@ -405,12 +407,14 @@ public class UserDAO {
                 ps.setString(4, role.name());
                 ps.executeUpdate();
             }
+            new AuditDAO().log("CREATE_STAFF", "Created account for " + fullName + " with role " + role.name());
             return temp;
         }
     }
 
-    /** Gives a Pharmacist or Cashier a new temporary password; they must change it at next login. */
+    /** Gives a Staff member a new temporary password; they must change it at next login. */
     public String resetStaffPassword(int userId) throws SQLException, AccountException {
+        util.Session.requireAdmin();
         String temp = PasswordHasher.temporaryPassword();
         String sql = "UPDATE users SET password_hash = ?, must_change_password = 1, failed_logins = 0, "
                 + "locked_until = NULL WHERE user_id = ?";
@@ -422,15 +426,42 @@ public class UserDAO {
                 throw new AccountException("That account was not found.");
             }
         }
+        new AuditDAO().log("RESET_PASSWORD", "Reset password for user ID " + userId);
         return temp;
     }
 
+    /** Updates the display name of a Staff account. */
+    public void renameStaff(int userId, String fullName) throws SQLException, AccountException {
+        util.Session.requireAdmin();
+        String name = fullName == null ? "" : fullName.trim();
+        if (name.isEmpty()) throw new AccountException("Full name is required.");
+        try (Connection con = DBconnection.getConnection();
+             PreparedStatement check = con.prepareStatement(
+                     "SELECT 1 FROM users WHERE full_name = ? AND user_id <> ? LIMIT 1")) {
+            check.setString(1, name);
+            check.setInt(2, userId);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next()) throw new AccountException("That full name is already used.");
+            }
+            try (PreparedStatement ps = con.prepareStatement(
+                    "UPDATE users SET full_name = ? WHERE user_id = ? AND role <> 'ADMIN'")) {
+                ps.setString(1, name);
+                ps.setInt(2, userId);
+                if (ps.executeUpdate() != 1) throw new AccountException("Staff account not found.");
+            }
+        }
+        new AuditDAO().log("RENAME_STAFF", "Updated name for user ID " + userId);
+    }
+
     public void setActive(int userId, boolean active) throws SQLException, AccountException {
+        util.Session.requireAdmin();
         update("UPDATE users SET active = ? WHERE user_id = ?", active ? 1 : 0, userId);
+        new AuditDAO().log(active ? "ACTIVATE_USER" : "DEACTIVATE_USER", "Changed user ID " + userId);
     }
 
     public void changeRole(int userId, Role role) throws SQLException, AccountException {
-        if (role == null) {
+        util.Session.requireAdmin();
+        if (role == null || role == Role.ADMIN) {
             throw new AccountException("Choose a role.");
         }
         try (Connection con = DBconnection.getConnection();
@@ -442,6 +473,7 @@ public class UserDAO {
                 throw new AccountException("That account was not found.");
             }
         }
+        new AuditDAO().log("CHANGE_ROLE", "Changed role for user ID " + userId + " to " + role.name());
     }
 
 
@@ -454,12 +486,14 @@ public class UserDAO {
      */
     public User signUp(String fullName, String username, String password)
             throws SQLException, AccountException {
-        return signUp(fullName, username, Role.PHARMACIST, password);
+        return signUp(fullName, username, Role.STAFF, password);
     }
 
     /** Sign-up with an explicit role (kept for staff tools). Prefer {@link #signUp(String, String, String)}. */
     public User signUp(String fullName, String username, Role role, String password)
             throws SQLException, AccountException {
+        util.Session.requireAdmin();
+        if (role == Role.ADMIN) throw new AccountException("Admin accounts can only be created during first-time setup.");
         String name = fullName == null ? "" : fullName.trim();
         String user = username == null ? "" : username.trim();
         if (name.isEmpty()) {
@@ -475,7 +509,7 @@ public class UserDAO {
         if (password == null || password.length() < 6) {
             throw new AccountException("Password must be at least 6 characters.");
         }
-        Role assigned = role == null ? Role.PHARMACIST : role;
+        Role assigned = role == null ? Role.STAFF : role;
         try (Connection con = DBconnection.getConnection()) {
             if (nameTaken(con, name)) {
                 throw new AccountException("An account with full name \"" + name + "\" already exists.");

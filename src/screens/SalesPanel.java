@@ -1,4 +1,3 @@
-
 package screens;
 
 import dao.BundleDAO;
@@ -51,8 +50,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
@@ -384,27 +382,23 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     // Handles the changed operation for this screen.
     private DocumentListener changed(Runnable action) {
         return new DocumentListener() {
-            @Override
-
             // Handles the insert update operation for this screen.
-            public void insertUpdate(DocumentEvent e) { action.run(); }
-
             @Override
+            $5 void insertUpdate(DocumentEvent e) { action.run(); }
 
             // Removes the selected record while enforcing the applicable rules.
-            public void removeUpdate(DocumentEvent e) { action.run(); }
-
             @Override
+            $5 void removeUpdate(DocumentEvent e) { action.run(); }
 
             // Handles the changed update operation for this screen.
-            public void changedUpdate(DocumentEvent e) { action.run(); }
+            @Override
+            $5 void changedUpdate(DocumentEvent e) { action.run(); }
         };
     }
 
-    @Override
-
     // Reloads the latest data and refreshes the displayed controls.
-    public void refresh() {
+    @Override
+    $5 void refresh() {
         applySalesTheme();
         rebuildDiscountOptions();
         search.setText("");

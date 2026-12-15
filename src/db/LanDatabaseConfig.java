@@ -9,6 +9,7 @@ public final class LanDatabaseConfig {
     private static final Path FILE=Paths.get(System.getProperty("user.home"),".pharmastock","server_ip.properties");
     private static volatile String host;
     private LanDatabaseConfig(){}
+    // Retrieves host for the current operation.
     public static String getHost(){
         if(host!=null)return host;
         String override=System.getProperty("db.host");
@@ -25,11 +26,13 @@ public final class LanDatabaseConfig {
         if(found!=null)save(found);
         return found==null?"127.0.0.1":(host=found);
     }
+    // Saves or updates  using the supplied values.
     public static synchronized void save(String address){
         try{Files.createDirectories(FILE.getParent());Properties p=new Properties();p.setProperty("server_ip",address);
             try(OutputStream out=Files.newOutputStream(FILE)){p.store(out,"PharmaStock LAN server");}host=address;
         }catch(IOException e){throw new IllegalStateException("Cannot save server_ip.properties",e);}
     }
+    // Performs discover as part of this class's responsibility.
     public static String discover(){
         ExecutorService pool=Executors.newFixedThreadPool(64);
         CompletionService<String> cs=new ExecutorCompletionService<>(pool);int count=0;
@@ -51,6 +54,7 @@ public final class LanDatabaseConfig {
         }catch(Exception ignored){}finally{pool.shutdownNow();}
         return null;
     }
+    // Performs reachable as part of this class's responsibility.
     private static boolean reachable(String ip){
         try(Socket s=new Socket()){s.connect(new InetSocketAddress(ip,3306),300);return true;}
         catch(IOException e){return false;}

@@ -23,6 +23,7 @@ import util.UiHelper;
 public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
     
+    // Creates sheft_map with the supplied values and prepares its required state.
     public Sheft_map() {
         initComponents();
         setup();
@@ -709,6 +710,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         final JLabel statusLabel = new JLabel("", JLabel.CENTER);
         final JLabel countLabel = new JLabel("", JLabel.CENTER);
 
+        // Creates cell with the supplied values and prepares its required state.
         Cell(ShelfDAO.Shelf shelf) {
             super(new BorderLayout(0, 2));
             this.shelf = shelf;
@@ -727,6 +729,7 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
             updateLabels();
         }
 
+        // Updates the shelf's occupied state and refreshes its visible labels.
         void setOccupancy(int count) {
             this.itemCount = count;
             this.occupied = count > 0;

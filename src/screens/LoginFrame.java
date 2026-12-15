@@ -67,12 +67,12 @@ public class LoginFrame extends JFrame {
                     int h = (int) (loginImage.getHeight(this) * scale);
                     g2.drawImage(loginImage, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, this);
                     g2.setColor(new Color(8, 35, 25, 150));
+                    g2.fillRect(0, 0, getWidth(), getHeight());
                 } else {
                     g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR,
                             getWidth(), getHeight(), Theme.GREEN));
-                    g2.setColor(Color.WHITE);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
                 }
-                g2.fillRect(0, 0, getWidth(), getHeight());
                 g2.dispose();
             }
         };

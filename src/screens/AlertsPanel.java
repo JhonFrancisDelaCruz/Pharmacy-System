@@ -72,6 +72,7 @@ public class AlertsPanel extends javax.swing.JPanel implements Refreshable {
                 false, false, false, false, true, true
             };
 
+            // Checks is cell editable and returns whether the condition is satisfied.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -133,11 +134,11 @@ public class AlertsPanel extends javax.swing.JPanel implements Refreshable {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-
     private DefaultTableModel model;
     private final List<Batch> rows = new ArrayList<>(); // null = low stock row
     private String filter = "All";
 
+// Saves or updates up using the supplied values.
 private void setup() {
         model = UiHelper.setupTable(jTable1, "Medicine", "Batch", "Qty", "Expiry", "Status", "Suggested action");
         javax.swing.JButton slow = new javax.swing.JButton("Slow-moving");
@@ -178,6 +179,7 @@ private void setup() {
     }
 
     @Override
+    // Updates  so the latest state is displayed.
     public void refresh() {
         try {
             model.setRowCount(0);
@@ -206,6 +208,7 @@ private void setup() {
         }
     }
 
+    // Performs add row as part of this class's responsibility.
     private void addRow(Batch batch, Object... cells) {
         if (filter.equals("All") || filter.equals(cells[4])) {
             rows.add(batch);
@@ -214,6 +217,7 @@ private void setup() {
     }
 
     /** The selected batch if the row is a slow-moving one, otherwise null. */
+    // Performs selected slow as part of this class's responsibility.
     private Batch selectedSlow() {
         int row = UiHelper.selectedRow(jTable1);
         if (row < 0 || rows.get(row) == null || !"Slow-moving".equals(model.getValueAt(row, 4))) {
@@ -223,6 +227,7 @@ private void setup() {
         return rows.get(row);
     }
 
+    // Performs discount as part of this class's responsibility.
     private void discount() {
         Batch batch = selectedSlow();
         if (batch == null) {
@@ -247,6 +252,7 @@ private void setup() {
         }
     }
 
+    // Performs swap as part of this class's responsibility.
     private void swap() {
         Batch batch = selectedSlow();
         if (batch == null) {
@@ -260,6 +266,7 @@ private void setup() {
         }
     }
 
+    // Removes the requested  while preserving related data rules.
     private void remove() {
         int row = UiHelper.selectedRow(jTable1);
         if (row < 0 || rows.get(row) == null || !rows.get(row).isExpired()) {

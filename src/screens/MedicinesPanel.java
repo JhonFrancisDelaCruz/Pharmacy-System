@@ -158,7 +158,7 @@ private void setup() {
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         try {
             products = new ProductDAO().search("");
             model.setRowCount(0);

@@ -12,7 +12,6 @@ import util.Session;
  */
 public class AuditDAO {
 
-    // Handles the entry operation for this class.
     public record Entry(int id, int userId, String username, String action,
                         String details, Timestamp at) {
     }

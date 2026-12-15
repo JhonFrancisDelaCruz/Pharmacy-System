@@ -10,6 +10,7 @@ public enum Role {
     @Deprecated CASHIER("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reorder","Shelf map","Bundles"));
     private final String label, home;
     private final Set<String> screens;
+    // Creates role with the supplied values and prepares its required state.
     Role(String label,String home,Set<String> screens){this.label=label;this.home=home;this.screens=screens;}
 
     // Returns the current label value.

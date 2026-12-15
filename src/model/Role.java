@@ -4,7 +4,7 @@ import java.util.Set;
 /** Application roles. Legacy database values are normalized by fromDb(). */
 public enum Role {
     ADMIN("Admin","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reports","Reorder","Shelf map","Bundles","Settings","User Management","Audit Logs","Database Backup")),
-    STAFF("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reports","Reorder","Shelf map","Bundles"));
+    STAFF("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reorder","Shelf map","Bundles"));
     private final String label, home;
     private final Set<String> screens;
     Role(String label,String home,Set<String> screens){this.label=label;this.home=home;this.screens=screens;}

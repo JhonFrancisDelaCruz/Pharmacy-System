@@ -17,6 +17,7 @@ public class InteractionDAO {
         public final int second;
         public final String warning;
 
+        // Creates conflict with the supplied values and prepares its required state.
         Conflict(int first, int second, String warning) {
             this.first = first;
             this.second = second;

@@ -10,6 +10,7 @@ import util.Theme;
 /** Entry point for the host and client laptops. */
 public class Main {
     public static void main(String[] args){Theme.applyTheme(AppSettings.get().isDarkMode());java.awt.EventQueue.invokeLater(Main::start);}
+    // Performs start as part of this class's responsibility.
     private static void start(){
         MySqlBootstrap.startIfInstalled();
         while(true)try{

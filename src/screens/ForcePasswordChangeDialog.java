@@ -16,7 +16,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.WindowConstants;
-import javax.swing.UIManager;
 import model.User;
 import util.Theme;
 import util.UiHelper;
@@ -31,6 +30,7 @@ public class ForcePasswordChangeDialog extends JDialog {
     private final User user;
     private final JPasswordField password = new JPasswordField();
     private final JPasswordField confirm = new JPasswordField();
+    private final char passwordEchoChar = password.getEchoChar();
     private final JCheckBox showPassword = new JCheckBox("Show passwords");
     private boolean changed;
 
@@ -71,7 +71,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         showPassword.setOpaque(false);
         showPassword.setForeground(Theme.MUTED);
         showPassword.addActionListener(e -> {
-            char echo = showPassword.isSelected() ? (char) 0 : (char) UIManager.get("PasswordField.echoChar");
+            char echo = showPassword.isSelected() ? (char) 0 : passwordEchoChar;
             password.setEchoChar(echo);
             confirm.setEchoChar(echo);
         });
@@ -90,7 +90,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         Object[][] rows = {
             {heading, 0}, {note, 6},
             {new JLabel("New password"), 16}, {password, 5},
-            {new JLabel("Confirm new password"), 10}, {confirm, 5},
+            {new JLabel("Confirm new password"), 10}, {confirm, 5}, {showPassword, 4},
             {save, 20}, {cancel, 8}
         };
         for (Object[] row : rows) {

@@ -387,47 +387,68 @@ public class UserDAO {
         return list;
     }
 
-    /** Creates a Pharmacist or Cashier with a temporary password, which is returned once. */
-    public String addStaff(String fullName, Role role) throws SQLException, AccountException {
+    /** Admin creates a Staff account with a manually chosen password and recorded PIN. */
+    public User addStaff(String fullName, String username, String password, String pin, Role role)
+            throws SQLException, AccountException {
         util.Session.requireAdmin();
-        if (role == null || role == Role.ADMIN) {
-            throw new AccountException("Choose a role.");
-        }
+        String name = fullName == null ? "" : fullName.trim();
+        String user = username == null ? "" : username.trim();
+        if (name.isEmpty()) throw new AccountException("Full name is required.");
+        if (!user.matches("^[A-Za-z0-9._-]{3,50}$")) throw new AccountException("Username must be 3-50 characters (letters, numbers, dot, underscore, or hyphen).");
+        if (password == null || password.length() < 6) throw new AccountException("Password must be at least 6 characters.");
+        if (!RecoveryPin.isValid(pin)) throw new AccountException("PIN must contain exactly 8 digits.");
+        if (role == null || role == Role.ADMIN) throw new AccountException("Choose the Staff role.");
         try (Connection con = DBconnection.getConnection()) {
-            if (nameTaken(con, fullName)) {
-                throw new AccountException("An account named \"" + fullName + "\" already exists.");
-            }
-            String temp = PasswordHasher.temporaryPassword();
-            String sql = "INSERT INTO users (username, password_hash, full_name, role, active, must_change_password) "
-                    + "VALUES (?, ?, ?, ?, 1, 1)";
+            if (nameTaken(con, name)) throw new AccountException("That full name is already used.");
+            if (usernameTaken(con, user)) throw new AccountException("That username is already used.");
+            String sql = "INSERT INTO users (username, password_hash, full_name, role, active, must_change_password, recovery_hash) VALUES (?, ?, ?, 'STAFF', 1, 0, ?)";
             try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, uniqueUsername(con, fullName.replaceAll("[^A-Za-z0-9]", "").toLowerCase()));
-                ps.setString(2, PasswordHasher.hash(temp));
-                ps.setString(3, fullName);
-                ps.setString(4, role.name());
+                ps.setString(1, user);
+                ps.setString(2, PasswordHasher.hash(password));
+                ps.setString(3, name);
+                ps.setString(4, PasswordHasher.hash(RecoveryPin.normalize(pin)));
                 ps.executeUpdate();
             }
-            new AuditDAO().log("CREATE_STAFF", "Created account for " + fullName + " with role " + role.name());
-            return temp;
         }
+        new AuditDAO().log("CREATE_STAFF", "Created Staff account " + user);
+        return findByUsername(user);
     }
 
-    /** Gives a Staff member a new temporary password; they must change it at next login. */
-    public String resetStaffPassword(int userId) throws SQLException, AccountException {
+    /** Admin directly assigns a new permanent password; no recovery PIN or forced reset. */
+    public void resetStaffPassword(int userId, String newPassword) throws SQLException, AccountException {
         util.Session.requireAdmin();
-        String temp = PasswordHasher.temporaryPassword();
-        String sql = "UPDATE users SET password_hash = ?, must_change_password = 1, failed_logins = 0, "
-                + "locked_until = NULL WHERE user_id = ?";
-        try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, PasswordHasher.hash(temp));
+        if (newPassword == null || newPassword.length() < 6) throw new AccountException("Password must be at least 6 characters.");
+        String sql = "UPDATE users SET password_hash = ?, must_change_password = 0, failed_logins = 0, locked_until = NULL WHERE user_id = ? AND role <> 'ADMIN'";
+        try (Connection con = DBconnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, PasswordHasher.hash(newPassword));
             ps.setInt(2, userId);
-            if (ps.executeUpdate() != 1) {
-                throw new AccountException("That account was not found.");
-            }
+            if (ps.executeUpdate() != 1) throw new AccountException("Staff account not found.");
         }
-        new AuditDAO().log("RESET_PASSWORD", "Reset password for user ID " + userId);
-        return temp;
+        new AuditDAO().log("RESET_PASSWORD", "Admin changed password for Staff user ID " + userId);
+    }
+
+    /** Permanently deletes a Staff account; Admin accounts are protected. */
+    public void deleteStaff(int userId) throws SQLException, AccountException {
+        util.Session.requireAdmin();
+        try (Connection con = DBconnection.getConnection(); PreparedStatement ps = con.prepareStatement(
+                "DELETE FROM users WHERE user_id = ? AND role <> 'ADMIN'")) {
+            ps.setInt(1, userId);
+            if (ps.executeUpdate() != 1) throw new AccountException("Staff account not found or cannot be deleted.");
+        } catch (SQLException e) {
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                throw new AccountException("This account is linked to existing records and cannot be permanently deleted. Deactivate it instead.");
+            }
+            throw e;
+        }
+        new AuditDAO().log("DELETE_STAFF", "Deleted Staff user ID " + userId);
+    }
+
+    private User findByUsername(String username) throws SQLException {
+        try (Connection con = DBconnection.getConnection(); PreparedStatement ps = con.prepareStatement(
+                "SELECT " + COLUMNS + " FROM users WHERE username = ?")) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? read(rs) : null; }
+        }
     }
 
     /** Updates the display name of a Staff account. */
@@ -547,43 +568,13 @@ public class UserDAO {
         }
     }
 
-    /** Direct password reset from Forgot Password (no Recovery PIN). */
+    /** Self-service recovery is disabled. Password changes are Admin-controlled. */
     public void resetPasswordDirect(int userId, String newPassword) throws SQLException, AccountException {
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new AccountException("Password must be at least 6 characters.");
-        }
-        String sql = "UPDATE users SET password_hash = ?, must_change_password = 0, failed_logins = 0, "
-                + "locked_until = NULL WHERE user_id = ?";
-        try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, PasswordHasher.hash(newPassword));
-            ps.setInt(2, userId);
-            if (ps.executeUpdate() != 1) {
-                throw new AccountException("Account not found.");
-            }
-        }
+        throw new AccountException("Password recovery is disabled. Contact the Admin to change your password.");
     }
 
-    /** Reset password by full name (simple forgot-password flow). */
     public void resetPasswordByName(String fullName, String newPassword) throws SQLException, AccountException {
-        String name = fullName == null ? "" : fullName.trim();
-        if (name.isEmpty()) {
-            throw new AccountException("Full name is required.");
-        }
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new AccountException("Password must be at least 6 characters.");
-        }
-        String sql = "UPDATE users SET password_hash = ?, must_change_password = 0, failed_logins = 0, "
-                + "locked_until = NULL WHERE full_name = ? OR username = ?";
-        try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, PasswordHasher.hash(newPassword));
-            ps.setString(2, name);
-            ps.setString(3, name);
-            if (ps.executeUpdate() < 1) {
-                throw new AccountException("No account found with that name.");
-            }
-        }
+        throw new AccountException("Password recovery is disabled. Contact the Admin to change your password.");
     }
 
     // ---------- profile (any logged-in user) ----------

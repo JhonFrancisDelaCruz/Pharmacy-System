@@ -34,6 +34,7 @@ public class AdminSetupFrame extends JFrame {
     private final JButton complete = new JButton("Complete Setup");
     private final RecoveryPinPanel pinPanel;
 
+    // Creates admin setup frame with the supplied values and prepares its required state.
     public AdminSetupFrame() {
         setTitle("PharmaStock - First-time setup");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

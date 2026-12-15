@@ -14,6 +14,7 @@ import model.Product;
 /** Saves and loads bundles such as the "Fever kit". */
 public class BundleDAO {
 
+    // Retrieves all for the current operation.
     public List<Bundle> findAll() throws SQLException {
         List<Bundle> list = new ArrayList<>();
         List<Product> products = new ProductDAO().search("");
@@ -44,6 +45,7 @@ public class BundleDAO {
     }
 
     /** Inserts a new bundle (id 0) or replaces the items of an existing one. */
+    // Saves or updates  using the supplied values.
     public void save(Bundle bundle) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             con.setAutoCommit(false);
@@ -86,6 +88,7 @@ public class BundleDAO {
         }
     }
 
+    // Removes the requested  while preserving related data rules.
     public void delete(int bundleId) throws SQLException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection();

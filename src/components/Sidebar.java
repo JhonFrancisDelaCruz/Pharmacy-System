@@ -5,6 +5,7 @@
 package components;
 
 import util.Theme;
+import util.AppSettings;
 /**
  *
  * @author user
@@ -123,6 +124,7 @@ public class Sidebar extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
 
+    private javax.swing.JButton themeToggle;
     private javax.swing.JButton[] menuButtons;
     private String[] menuNames;
     private java.util.Set<String> visibleNames = java.util.Set.of();
@@ -262,13 +264,35 @@ public class Sidebar extends javax.swing.JPanel {
 
         jButton7.setText("Logout");
         jButton7.putClientProperty("icon", "Logout");
+        if (themeToggle == null) {
+            themeToggle = new javax.swing.JButton();
+            themeToggle.setFocusPainted(false);
+            themeToggle.addActionListener(e -> {
+                boolean dark = !AppSettings.get().isDarkMode();
+                AppSettings.get().setDarkMode(dark);
+                Theme.applyTheme(dark);
+                updateThemeToggle();
+            });
+        }
+        updateThemeToggle();
         javax.swing.JPanel box = Theme.clear(new java.awt.BorderLayout(0, 6));
         box.add(sectionLine(), java.awt.BorderLayout.NORTH);
         javax.swing.JPanel bottom = Theme.clear(new java.awt.BorderLayout(0, 6));
         bottom.add(who, java.awt.BorderLayout.NORTH);
-        bottom.add(Theme.nav(jButton7), java.awt.BorderLayout.SOUTH);
+        javax.swing.JPanel actions = Theme.clear(new java.awt.GridLayout(0, 1, 0, 5));
+        actions.add(Theme.nav(themeToggle));
+        actions.add(Theme.nav(jButton7));
+        bottom.add(actions, java.awt.BorderLayout.SOUTH);
         box.add(bottom, java.awt.BorderLayout.CENTER);
         return box;
+    }
+
+    private void updateThemeToggle() {
+        if (themeToggle == null) return;
+        boolean dark = AppSettings.get().isDarkMode();
+        themeToggle.setText(dark ? "☀  Light Mode" : "☾  Dark Mode");
+        themeToggle.setToolTipText(dark ? "Switch to light appearance" : "Switch to dark appearance");
+        themeToggle.putClientProperty("icon", dark ? "Sun" : "Moon");
     }
 
     private javax.swing.JButton buttonFor(String name) {

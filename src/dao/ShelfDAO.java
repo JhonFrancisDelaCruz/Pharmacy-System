@@ -18,6 +18,7 @@ public class ShelfDAO {
         private final String rack;
         private final int number;
 
+        // Creates shelf with the supplied values and prepares its required state.
         public Shelf(String rack, int number) {
             this.rack = rack;
             this.number = number;

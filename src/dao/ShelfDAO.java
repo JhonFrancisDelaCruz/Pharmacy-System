@@ -23,14 +23,18 @@ public class ShelfDAO {
             this.number = number;
         }
 
+        // Retrieves rack for the current operation.
         public String getRack() { return rack; }
+        // Retrieves number for the current operation.
         public int getNumber() { return number; }
 
+        // Retrieves code for the current operation.
         public String getCode() {
             return rack + number;
         }
 
         @Override
+        // Performs to string as part of this class's responsibility.
         public String toString() {
             return getCode();
         }
@@ -39,6 +43,7 @@ public class ShelfDAO {
     private static boolean ready;
 
     /** Creates the shelves table the first time it is needed, so older databases keep working. */
+    // Performs prepare as part of this class's responsibility.
     private static synchronized void prepare(Connection con) throws SQLException {
         if (ready) {
             return;
@@ -61,6 +66,7 @@ public class ShelfDAO {
         ready = true;
     }
 
+    // Retrieves all for the current operation.
     public List<Shelf> findAll() throws SQLException {
         List<Shelf> list = new ArrayList<>();
         try (Connection con = DBconnection.getConnection()) {
@@ -76,6 +82,7 @@ public class ShelfDAO {
     }
 
     /** Adds a shelf. Returns false when it already exists. */
+    // Performs add as part of this class's responsibility.
     public boolean add(String rack, int number) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             prepare(con);
@@ -89,6 +96,7 @@ public class ShelfDAO {
     }
 
     /** Removes a shelf that has no medicine on it. Returns false when medicines are still there. */
+    // Removes the requested  while preserving related data rules.
     public boolean remove(String rack, int number) throws SQLException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection()) {

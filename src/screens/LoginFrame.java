@@ -13,7 +13,6 @@ import java.sql.SQLException;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -25,7 +24,6 @@ import dao.AuditDAO;
 import db.DBconnection;
 import java.awt.Color;
 import util.UiHelper;
-import util.Validator;
 
 /**
  * Simple login and sign-up (no role selection).
@@ -212,58 +210,25 @@ public class LoginFrame extends JFrame {
         dispose();
     }
 
-    /** Reset password by username (or full name). */
+    /** Staff password resets are Admin-managed; Admin recovery requires the saved Recovery PIN. */
     private void forgotPassword() {
-        JTextField userOrName = new JTextField(usernameField.getText());
-        Theme.field(userOrName, "Username or full name");
-        userOrName.setPreferredSize(new Dimension(280, 38));
-        JPasswordField pass = new JPasswordField();
-        JPasswordField confirm = new JPasswordField();
-        Theme.field(pass, null);
-        Theme.field(confirm, null);
-        pass.setPreferredSize(new Dimension(280, 38));
-        confirm.setPreferredSize(new Dimension(280, 38));
-
-        JPanel form = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        c.insets = new Insets(0, 0, 4, 0);
-        form.add(new JLabel("Username or full name"), c);
-        form.add(userOrName, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("New password (min. 6 characters)"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(pass, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("Confirm new password"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(confirm, c);
-
-        if (JOptionPane.showConfirmDialog(this, form, "Forgot Password",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+        int choice = javax.swing.JOptionPane.showConfirmDialog(this,
+                "<html><b>Staff accounts</b><br>"
+                + "Ask your Admin to issue a temporary password. Staff cannot reset their own password here."
+                + "<br><br><b>Admin account</b><br>"
+                + "Continue only if you have the Admin Recovery PIN saved during setup.</html>",
+                "Password recovery", javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+        if (choice != javax.swing.JOptionPane.YES_OPTION) {
             return;
         }
         try {
-            String key = Validator.required(userOrName.getText(), "Username or full name");
-            String p1 = new String(pass.getPassword());
-            String p2 = new String(confirm.getPassword());
-            if (p1.length() < 6) {
-                UiHelper.warn(this, "Password must be at least 6 characters.");
+            User admin = new UserDAO().findAdmin();
+            if (admin == null) {
+                UiHelper.warn(this, "No Admin account was found. Contact your system administrator.");
                 return;
             }
-            if (!p1.equals(p2)) {
-                UiHelper.warn(this, "Password and confirmation do not match.");
-                return;
-            }
-            new UserDAO().resetPasswordByName(key, p1);
-            UiHelper.info(this, "Password updated. You can log in with the new password.");
-            usernameField.setText(key);
-            password.setText("");
-            SwingFocus.later(password);
-        } catch (IllegalArgumentException | AccountException e) {
-            UiHelper.warn(this, e.getMessage());
+            new AdminRecoveryDialog(this, admin).setVisible(true);
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }

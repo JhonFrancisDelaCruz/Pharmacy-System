@@ -9,6 +9,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.sql.SQLException;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -29,6 +30,8 @@ public class ForcePasswordChangeDialog extends JDialog {
     private final User user;
     private final JPasswordField password = new JPasswordField();
     private final JPasswordField confirm = new JPasswordField();
+    private final char passwordEchoChar = password.getEchoChar();
+    private final JCheckBox showPassword = new JCheckBox("Show passwords");
     private boolean changed;
 
     private ForcePasswordChangeDialog(JFrame owner, User user) {
@@ -58,13 +61,20 @@ public class ForcePasswordChangeDialog extends JDialog {
         JLabel heading = new JLabel("Create your own password");
         heading.setFont(Theme.font(Font.BOLD, 22));
         JLabel note = new JLabel(UiHelper.wrap("Hello, <b>" + escape(user.getFullName()) + "</b>. You signed in with a "
-                + "temporary password. Choose a new password to continue. You cannot open the system until you do.", 360));
+                + "temporary password. Choose a new password of at least 8 characters to continue. You cannot open the system until you do.", 360));
         note.setForeground(Theme.MUTED);
 
         Theme.field(password, "At least 8 characters");
         Theme.field(confirm, "Type the new password again");
         password.setPreferredSize(new Dimension(360, 38));
         confirm.setPreferredSize(new Dimension(360, 38));
+        showPassword.setOpaque(false);
+        showPassword.setForeground(Theme.MUTED);
+        showPassword.addActionListener(e -> {
+            char echo = showPassword.isSelected() ? (char) 0 : passwordEchoChar;
+            password.setEchoChar(echo);
+            confirm.setEchoChar(echo);
+        });
         JButton save = Theme.primary(new JButton("Save password and continue"));
         JButton cancel = Theme.secondary(new JButton("Back to login"));
         save.addActionListener(e -> save());
@@ -80,7 +90,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         Object[][] rows = {
             {heading, 0}, {note, 6},
             {new JLabel("New password"), 16}, {password, 5},
-            {new JLabel("Confirm new password"), 10}, {confirm, 5},
+            {new JLabel("Confirm new password"), 10}, {confirm, 5}, {showPassword, 4},
             {save, 20}, {cancel, 8}
         };
         for (Object[] row : rows) {

@@ -128,6 +128,15 @@ public class UserDAO {
         return list;
     }
 
+    /** Returns the single Admin account used by the Recovery PIN flow. */
+    public User findAdmin() throws SQLException {
+        try (Connection con = DBconnection.getConnection();
+                PreparedStatement ps = con.prepareStatement("SELECT " + COLUMNS + " FROM users WHERE role = 'ADMIN' LIMIT 1");
+                ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? read(rs) : null;
+        }
+    }
+
     public User findById(int id) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement("SELECT " + COLUMNS + " FROM users WHERE user_id = ?")) {

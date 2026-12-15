@@ -18,8 +18,8 @@ public class Theme {
     public static Color LINE = new Color(223, 228, 233);
     public static Color TEXT = new Color(28, 37, 46);
     public static Color MUTED = new Color(98, 110, 123);
-    public static Color GREEN = new Color(37, 99, 235);
-    public static Color SIDEBAR = new Color(25, 38, 62);
+    public static Color GREEN = new Color(184, 107, 69);
+    public static Color SIDEBAR = new Color(58, 43, 37);
     public static Color RED = new Color(190, 40, 40);
     public static Color AMBER = new Color(150, 88, 0);
 
@@ -44,8 +44,8 @@ public class Theme {
             LINE = new Color(48, 56, 68);
             TEXT = new Color(232, 236, 241);
             MUTED = new Color(150, 160, 175);
-            GREEN = new Color(96, 165, 250);
-            SIDEBAR = new Color(17, 29, 48);
+            GREEN = new Color(224, 158, 119);
+            SIDEBAR = new Color(35, 28, 25);
             RED = new Color(230, 90, 90);
             AMBER = new Color(230, 170, 60);
         } else {
@@ -54,8 +54,8 @@ public class Theme {
             LINE = new Color(223, 228, 233);
             TEXT = new Color(28, 37, 46);
             MUTED = new Color(98, 110, 123);
-            GREEN = new Color(14, 124, 82);
-            SIDEBAR = new Color(10, 54, 40);
+            GREEN = new Color(184, 107, 69);
+            SIDEBAR = new Color(58, 43, 37);
             RED = new Color(190, 40, 40);
             AMBER = new Color(150, 88, 0);
         }
@@ -65,7 +65,7 @@ public class Theme {
 
     /** Soft selection / hover fills that work in light and dark mode. */
     public static Color selectionFill() {
-        return isDark() ? new Color(38, 63, 100) : new Color(224, 235, 252);
+        return isDark() ? new Color(83, 55, 43) : new Color(247, 231, 220);
     }
 
     public static Color hoverFill() {

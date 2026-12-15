@@ -18,6 +18,7 @@ public class Batch {
     private LocalDate expiryDate; // null = does not expire
     private String productName = "";
 
+    // Creates batch with the supplied values and prepares its required state.
     public Batch(int id, int productId, int supplierId, String batchNumber, int quantity, LocalDate expiryDate) {
         this.id = id;
         this.productId = productId;

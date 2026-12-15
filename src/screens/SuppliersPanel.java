@@ -19,6 +19,7 @@ import util.UiHelper;
 public class SuppliersPanel extends javax.swing.JPanel implements Refreshable {
 
     
+    // Creates suppliers panel with the supplied values and prepares its required state.
     public SuppliersPanel() {
         initComponents();
         setup();

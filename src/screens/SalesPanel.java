@@ -95,7 +95,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
                 false, false, false, true, true
             };
 
-            // Checks is cell editable and returns whether the condition is satisfied.
+            // Returns whether is cell editable is true.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -214,7 +214,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     private final javax.swing.JLabel summary = new javax.swing.JLabel(" ");
     private int customChoiceIndex = 3;
 
-    // Saves or updates up using the supplied values.
+    // Updates p with the supplied value.
     private void setup() {
         model = UiHelper.setupTable(NewSaleTable, "Medicine", "Batch used", "Qty", "Price", "Discount", "Subtotal", "Check");
         NewSaleTable.setAutoCreateRowSorter(false);
@@ -312,7 +312,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Apply current Theme palette to Sales controls (light and dark). */
-    // Performs apply sales theme as part of this class's responsibility.
+
     private void applySalesTheme() {
         setBackground(Theme.PAGE);
         setOpaque(true);
@@ -381,25 +381,29 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         repaint();
     }
 
-    // Performs changed as part of this class's responsibility.
+    // Handles the changed operation for this screen.
     private DocumentListener changed(Runnable action) {
         return new DocumentListener() {
             @Override
-            // Performs insert update as part of this class's responsibility.
+
+            // Handles the insert update operation for this screen.
             public void insertUpdate(DocumentEvent e) { action.run(); }
 
             @Override
-            // Removes the requested update while preserving related data rules.
+
+            // Removes the selected record while enforcing the applicable rules.
             public void removeUpdate(DocumentEvent e) { action.run(); }
 
             @Override
-            // Performs changed update as part of this class's responsibility.
+
+            // Handles the changed update operation for this screen.
             public void changedUpdate(DocumentEvent e) { action.run(); }
         };
     }
 
     @Override
-    // Updates  so the latest state is displayed.
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         applySalesTheme();
         rebuildDiscountOptions();
@@ -409,7 +413,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         loadBundles();
     }
 
-    // Retrieves bundles for the current operation.
+    // Loads the required data from its configured source.
     private void loadBundles() {
         bundleRow.removeAll();
         javax.swing.JLabel label = new javax.swing.JLabel("Bundles");
@@ -431,7 +435,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** One click adds every item of the bundle, or nothing if any item is short. */
-    // Performs add bundle as part of this class's responsibility.
+
     private void addBundle(Bundle bundle) {
         if (bundle.getItems().isEmpty()) {
             UiHelper.warn(this, bundle.getName() + " has no items yet.");
@@ -456,7 +460,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         }
     }
 
-    // Retrieves products for the current operation.
+    // Finds matching records using the supplied search criteria.
     private void findProducts() {
         try {
             matches.removeAllItems();
@@ -470,7 +474,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Shows the "log missed request" strip when what the customer wants cannot be sold. */
-    // Updates missed bar so the latest state is displayed.
+
     private void updateMissedBar() {
         String typed = search.getText().trim();
         Product product = (Product) matches.getSelectedItem();
@@ -484,7 +488,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         missedBar.getParent().revalidate();
     }
 
-    // Performs log missed request as part of this class's responsibility.
+    // Handles the log missed request operation for this screen.
     private void logMissedRequest() {
         Product product = (Product) matches.getSelectedItem();
         String name = product == null ? search.getText().trim() : product.getName();
@@ -496,7 +500,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         }
     }
 
-    // Performs add item as part of this class's responsibility.
+    // Handles the add item operation for this screen.
     private void addItem() {
         Product product = (Product) matches.getSelectedItem();
         if (product == null) {
@@ -519,7 +523,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Adds quantity of a product to the cart (stock was already checked). */
-    // Performs put in cart as part of this class's responsibility.
+
     private void putInCart(Product product, int add) throws SQLException {
         SaleItem item = sale.find(product.getId());
         int wanted = add + (item == null ? 0 : item.getQuantity());
@@ -554,7 +558,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Rebuilds Senior/PWD/promo options from AppSettings. */
-    // Performs rebuild discount options as part of this class's responsibility.
+
     private void rebuildDiscountOptions() {
         util.AppSettings s = util.AppSettings.get();
         int senior = s.getSeniorDiscountPercent();
@@ -583,7 +587,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Reads the chosen discount, tells the cart and shows the new prices. */
-    // Performs apply discount as part of this class's responsibility.
+
     private void applyDiscount() {
         int choice = discountBox.getSelectedIndex();
         if (choice < 0 || choice >= discountPercents.length) {
@@ -610,7 +614,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Which batches will be used, earliest expiry first. */
-    // Performs batches for as part of this class's responsibility.
+
     private String batchesFor(Product product, int needed) throws SQLException {
         List<String> used = new ArrayList<>();
         for (Batch b : new BatchDAO().findByProduct(product.getId())) {
@@ -622,7 +626,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         return String.join(", ", used);
     }
 
-    // Displays show cart to the user.
+    // Displays the requested information to the user.
     private void showCart() {
         checkInteractions();
         model.setRowCount(0);
@@ -642,7 +646,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Looks for medicines in the cart that should not be sold together. */
-    // Checks check interactions and returns whether the condition is satisfied.
+
     private void checkInteractions() {
         conflictRows.clear();
         conflicts = new ArrayList<>();
@@ -670,7 +674,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     }
 
     /** Takes out the medicine that was added later from each conflicting pair. */
-    // Removes the requested conflicts while preserving related data rules.
+
     private void removeConflicts() {
         while (!conflicts.isEmpty()) {
             sale.remove(conflicts.get(0).second);
@@ -679,7 +683,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         showCart();
     }
 
-    // Displays show change to the user.
+    // Displays the requested information to the user.
     private void showChange() {
         String text = "Change ₱0.00";
         try {
@@ -693,7 +697,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         Change.setText(text);
     }
 
-    // Removes the requested item while preserving related data rules.
+    // Removes the selected record while enforcing the applicable rules.
     private void removeItem() {
         int row = NewSaleTable.getSelectedRow();
         if (row < 0) {
@@ -704,7 +708,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         showCart();
     }
 
-    // Removes the requested cart while preserving related data rules.
+    // Removes the selected record while enforcing the applicable rules.
     private void clearCart() {
         sale.clear();
         discountBox.setSelectedIndex(0);
@@ -715,7 +719,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         showCart();
     }
 
-    // Performs complete sale as part of this class's responsibility.
+    // Handles the complete sale operation for this screen.
     private void completeSale() {
         if (sale.isEmpty()) {
             UiHelper.warn(this, "The cart is empty.");

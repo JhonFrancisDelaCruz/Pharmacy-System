@@ -19,22 +19,27 @@ public class User {
         this.mustChangePassword = mustChangePassword;
     }
 
-    // Retrieves id for the current operation.
+    // Returns the current id value.
     public int getId() { return id; }
-    // Retrieves username for the current operation.
+
+    // Returns the current username value.
     public String getUsername() { return username; }
-    // Retrieves full name for the current operation.
+
+    // Returns the current full name value.
     public String getFullName() { return fullName; }
-    // Retrieves role for the current operation.
+
+    // Returns the current role value.
     public Role getRole() { return role; }
-    // Checks is active and returns whether the condition is satisfied.
+
+    // Returns whether is active is true.
     public boolean isActive() { return active; }
-    // Performs must change password as part of this class's responsibility.
+
+    // Handles the must change password operation for this class.
     public boolean mustChangePassword() { return mustChangePassword; }
 
     /** Used by the account drop-downs and tables. */
     @Override
-    // Performs to string as part of this class's responsibility.
+
     public String toString() {
         return fullName;
     }

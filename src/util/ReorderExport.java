@@ -17,6 +17,7 @@ import java.util.zip.ZipOutputStream;
 /** Saves the reorder list as a Word (.docx), plain text (.txt) or Excel-friendly (.csv) file. */
 public class ReorderExport {
 
+    // Creates reorder export with the supplied values and prepares its required state.
     private ReorderExport() {
     }
 

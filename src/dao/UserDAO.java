@@ -430,6 +430,29 @@ public class UserDAO {
         return temp;
     }
 
+    /** Updates the display name of a Staff account. */
+    public void renameStaff(int userId, String fullName) throws SQLException, AccountException {
+        util.Session.requireAdmin();
+        String name = fullName == null ? "" : fullName.trim();
+        if (name.isEmpty()) throw new AccountException("Full name is required.");
+        try (Connection con = DBconnection.getConnection();
+             PreparedStatement check = con.prepareStatement(
+                     "SELECT 1 FROM users WHERE full_name = ? AND user_id <> ? LIMIT 1")) {
+            check.setString(1, name);
+            check.setInt(2, userId);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next()) throw new AccountException("That full name is already used.");
+            }
+            try (PreparedStatement ps = con.prepareStatement(
+                    "UPDATE users SET full_name = ? WHERE user_id = ? AND role <> 'ADMIN'")) {
+                ps.setString(1, name);
+                ps.setInt(2, userId);
+                if (ps.executeUpdate() != 1) throw new AccountException("Staff account not found.");
+            }
+        }
+        new AuditDAO().log("RENAME_STAFF", "Updated name for user ID " + userId);
+    }
+
     public void setActive(int userId, boolean active) throws SQLException, AccountException {
         util.Session.requireAdmin();
         update("UPDATE users SET active = ? WHERE user_id = ?", active ? 1 : 0, userId);

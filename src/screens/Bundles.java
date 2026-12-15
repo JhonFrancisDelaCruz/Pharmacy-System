@@ -197,6 +197,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
                 false, false, false, true, false
             };
 
+            // Checks is cell editable and returns whether the condition is satisfied.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -267,13 +268,13 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-
     private DefaultTableModel model;
     private List<Bundle> bundles = new ArrayList<>();
     private Bundle current = new Bundle(0, "");
     private final JTextField nameField = new JTextField();
     private final JPanel cards = UiHelper.row();
 
+    // Saves or updates up using the supplied values.
     private void setup() {
         model = UiHelper.setupTable(jTable1, "Medicine", "Qty", "Price", "Subtotal");
         jTable1.setAutoCreateRowSorter(false);
@@ -313,6 +314,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
 
     private final JButton newButton = new JButton("New bundle");
 
+    // Performs new bundle button as part of this class's responsibility.
     private JButton newBundleButton() {
         newButton.addActionListener(e -> {
             current = new Bundle(0, "");
@@ -323,6 +325,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
     }
 
     @Override
+    // Updates  so the latest state is displayed.
     public void refresh() {
         try {
             bundles = new BundleDAO().findAll();
@@ -342,6 +345,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** One selectable card for each saved bundle. */
+    // Displays show cards to the user.
     private void showCards() {
         cards.removeAll();
         ButtonGroup group = new ButtonGroup();
@@ -363,12 +367,14 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         cards.repaint();
     }
 
+    // Displays show current to the user.
     private void showCurrent() {
         nameField.setText(current.getName());
         showItems();
     }
 
     /** Refreshes only the item table, so a name that is being typed is kept. */
+    // Displays show items to the user.
     private void showItems() {
         model.setRowCount(0);
         for (Bundle.Item item : current.getItems()) {
@@ -377,6 +383,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
+    // Performs add item as part of this class's responsibility.
     private void addItem() {
         try {
             JComboBox<Product> products = new JComboBox<>(new ProductDAO().search("").toArray(new Product[0]));
@@ -409,6 +416,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
+    // Removes the requested item while preserving related data rules.
     private void removeItem() {
         int row = jTable1.getSelectedRow();
         if (row < 0) {
@@ -419,6 +427,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         showItems();
     }
 
+    // Saves or updates  using the supplied values.
     private void save() {
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
@@ -443,6 +452,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
+    // Removes the requested bundle while preserving related data rules.
     private void deleteBundle() {
         if (current.getId() == 0) {
             UiHelper.warn(this, "Choose a saved bundle first.");

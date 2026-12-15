@@ -40,7 +40,8 @@ public class ForcePasswordChangeDialog extends JDialog {
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);   // no way around it with the X
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
-            // Performs window closing as part of this class's responsibility.
+
+            // Handles the window closing operation for this screen.
             public void windowClosing(java.awt.event.WindowEvent e) {
                 dispose();
             }
@@ -52,14 +53,14 @@ public class ForcePasswordChangeDialog extends JDialog {
     }
 
     /** Returns true only if the password was changed. False means: go back to the login screen. */
-    // Displays show to the user.
+
     public static boolean show(JFrame owner, User user) {
         ForcePasswordChangeDialog dialog = new ForcePasswordChangeDialog(owner, user);
         dialog.setVisible(true);
         return dialog.changed;
     }
 
-    // Prepares build and its required components.
+    // Configures the required controls and prepares the screen.
     private void build() {
         JLabel heading = new JLabel("Create your own password");
         heading.setFont(Theme.font(Font.BOLD, 22));
@@ -104,7 +105,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         getRootPane().setDefaultButton(save);
     }
 
-    // Saves or updates  using the supplied values.
+    // Saves the supplied values to the configured data store.
     private void save() {
         try {
             String newPassword = Validator.newPassword(new String(password.getPassword()), new String(confirm.getPassword()));
@@ -119,7 +120,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         }
     }
 
-    // Performs escape as part of this class's responsibility.
+    // Handles the escape operation for this screen.
     private static String escape(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }

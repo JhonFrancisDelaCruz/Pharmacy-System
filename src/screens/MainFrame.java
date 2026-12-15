@@ -1,4 +1,3 @@
-
 package screens;
 
 import components.Sidebar;
@@ -20,8 +19,7 @@ public class MainFrame extends javax.swing.JFrame {
         this(new User(1, "user", "Pharmacist", model.Role.STAFF, true, false));
     }
 
-        // Creates the main window for the supplied signed-in user.
-
+    // Creates the main window for the supplied signed-in user.
     public MainFrame(User user) {
         if (user.mustChangePassword()) {
             // belt and braces: the login screen already forces the change before opening this window
@@ -34,8 +32,7 @@ public class MainFrame extends javax.swing.JFrame {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -57,8 +54,7 @@ public class MainFrame extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-        // Launches the main window on Swing's event-dispatch thread.
-
+    // Launches the main window on Swing's event-dispatch thread.
     public static void main(String args[]) {
         
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -83,8 +79,7 @@ public class MainFrame extends javax.swing.JFrame {
      * Sidebar on the left, one screen at a time on the right.
      * Only the screens that the user's role allows are created at all.
      */
-        // Creates the screens and navigation available to the signed-in user.
-
+    // Creates the screens and navigation available to the signed-in user.
     private void setup(User user) {
         model.Role role = user.getRole();
         setTitle("PharmaStock - " + user.getFullName());

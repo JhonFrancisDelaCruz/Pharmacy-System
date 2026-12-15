@@ -47,6 +47,7 @@ public class AdminRecoveryDialog extends JDialog {
     private String newPassword;     // chosen in step 2
     private RecoveryPinPanel newPinPanel;
 
+    // Creates admin recovery dialog with the supplied values and prepares its required state.
     public AdminRecoveryDialog(JFrame owner, User admin) {
         super(owner, "Admin password recovery", true);
         this.admin = admin;

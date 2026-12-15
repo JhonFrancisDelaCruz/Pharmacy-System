@@ -140,7 +140,7 @@ public final class DbBackup {
             st.execute("SET FOREIGN_KEY_CHECKS=0");
             for (String part : splitStatements(sql)) {
                 String stmt = part.trim();
-                if (stmt.isEmpty() || stmt.startsWith("--")) {
+                if (stmt.isEmpty()) {
                     continue;
                 }
                 // drop leading comment lines inside the chunk

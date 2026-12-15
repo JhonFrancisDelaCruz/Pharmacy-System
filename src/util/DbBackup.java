@@ -22,6 +22,7 @@ public final class DbBackup {
     }
 
     /** Suggested file name: pharmastock_YYYYMMDD_HHMMSS.sql */
+    // Performs default file name as part of this class's responsibility.
     public static String defaultFileName() {
         return "pharmastock_"
                 + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
@@ -59,6 +60,7 @@ public final class DbBackup {
         return tables.size();
     }
 
+    // Performs dump table as part of this class's responsibility.
     private static void dumpTable(Connection c, String table, StringBuilder sb) throws SQLException {
         // structure
         try (Statement st = c.createStatement();
@@ -95,6 +97,7 @@ public final class DbBackup {
     }
 
     /** Split only on semicolons outside quoted SQL strings and identifiers. */
+    // Performs split statements as part of this class's responsibility.
     private static List<String> splitStatements(String sql) {
         List<String> parts = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -123,6 +126,7 @@ public final class DbBackup {
         return parts;
     }
 
+    // Performs escape as part of this class's responsibility.
     private static String escape(String s) {
         return s.replace("\\", "\\\\").replace("'", "''").replace("\n", "\\n").replace("\r", "\\r");
     }

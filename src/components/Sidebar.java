@@ -175,7 +175,7 @@ public class Sidebar extends javax.swing.JPanel {
         javax.swing.JComponent line = new javax.swing.JComponent() {
             // Draws the custom component using the active theme.
             @Override
-            $5 void paintComponent(java.awt.Graphics g) {
+            protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setColor(new java.awt.Color(255, 255, 255, 28));
                 g2.drawLine(8, getHeight() / 2, getWidth() - 8, getHeight() / 2);
@@ -193,7 +193,7 @@ public class Sidebar extends javax.swing.JPanel {
         javax.swing.JComponent mark = new javax.swing.JComponent() {
             // Draws the custom component using the active theme.
             @Override
-            $5 void paintComponent(java.awt.Graphics g) {
+            protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
                         java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
@@ -227,7 +227,7 @@ public class Sidebar extends javax.swing.JPanel {
         javax.swing.JComponent avatar = new javax.swing.JComponent() {
             // Draws the custom component using the active theme.
             @Override
-            $5 void paintComponent(java.awt.Graphics g) {
+            protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
                         java.awt.RenderingHints.VALUE_ANTIALIAS_ON);

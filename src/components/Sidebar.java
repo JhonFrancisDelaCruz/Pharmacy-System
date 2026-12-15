@@ -6,6 +6,7 @@ import util.AppSettings;
 public class Sidebar extends javax.swing.JPanel {
 
     
+    // Creates sidebar with the supplied values and prepares its required state.
     public Sidebar() {
         initComponents();
     }

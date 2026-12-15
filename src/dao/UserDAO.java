@@ -113,6 +113,7 @@ public class UserDAO {
     // ---------- login ----------
 
     /** Active accounts of one role, for the login drop-down. */
+    // Performs active users as part of this class's responsibility.
     public List<User> activeUsers(Role role) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM users WHERE role = ? AND active = 1 ORDER BY full_name";
         List<User> list = new ArrayList<>();
@@ -129,6 +130,7 @@ public class UserDAO {
     }
 
     /** Returns the single Admin account used by the Recovery PIN flow. */
+    // Retrieves admin for the current operation.
     public User findAdmin() throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement("SELECT " + COLUMNS + " FROM users WHERE role = 'ADMIN' LIMIT 1");
@@ -137,6 +139,7 @@ public class UserDAO {
         }
     }
 
+    // Retrieves by id for the current operation.
     public User findById(int id) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement("SELECT " + COLUMNS + " FROM users WHERE user_id = ?")) {
@@ -291,6 +294,7 @@ public class UserDAO {
     // ---------- Admin recovery ----------
 
     /** Checks the Recovery PIN. After 5 wrong tries the PIN is locked for 15 minutes. */
+    // Checks check admin pin and returns whether the condition is satisfied.
     public PinResult checkAdminPin(String pin) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             con.setAutoCommit(false);
@@ -335,6 +339,7 @@ public class UserDAO {
         }
     }
 
+    // Checks check pin and returns whether the condition is satisfied.
     private PinResult checkPin(Connection con, String pin) throws SQLException {
         String sql = "SELECT user_id, recovery_hash, pin_failures, "
                 + "IFNULL(TIMESTAMPDIFF(SECOND, NOW(), pin_locked_until), 0) AS lock_seconds "
@@ -382,6 +387,7 @@ public class UserDAO {
     // ---------- User Management (Admin screen) ----------
 
     /** Every Pharmacist and Cashier account, active or not. */
+    // Performs staff as part of this class's responsibility.
     public List<User> staff() throws SQLException {
         util.Session.requireAdmin();
         String sql = "SELECT " + COLUMNS + " FROM users WHERE role <> 'ADMIN' ORDER BY active DESC, full_name";
@@ -397,6 +403,7 @@ public class UserDAO {
     }
 
     /** Creates a Pharmacist or Cashier with a temporary password, which is returned once. */
+    // Performs add staff as part of this class's responsibility.
     public String addStaff(String fullName, Role role) throws SQLException, AccountException {
         util.Session.requireAdmin();
         if (role == null || role == Role.ADMIN) {
@@ -422,6 +429,7 @@ public class UserDAO {
     }
 
     /** Gives a Staff member a new temporary password; they must change it at next login. */
+    // Performs reset staff password as part of this class's responsibility.
     public String resetStaffPassword(int userId) throws SQLException, AccountException {
         util.Session.requireAdmin();
         String temp = PasswordHasher.temporaryPassword();
@@ -440,6 +448,7 @@ public class UserDAO {
     }
 
     /** Permanently deletes a Staff account; Admin accounts are protected. */
+    // Removes the requested staff while preserving related data rules.
     public void deleteStaff(int userId) throws SQLException, AccountException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection(); PreparedStatement ps = con.prepareStatement(
@@ -458,6 +467,7 @@ public class UserDAO {
     }
 
     /** Updates the display name of a Staff account. */
+    // Performs rename staff as part of this class's responsibility.
     public void renameStaff(int userId, String fullName) throws SQLException, AccountException {
         util.Session.requireAdmin();
         String name = fullName == null ? "" : fullName.trim();
@@ -480,12 +490,14 @@ public class UserDAO {
         new AuditDAO().log("RENAME_STAFF", "Updated name for user ID " + userId);
     }
 
+    // Saves or updates active using the supplied values.
     public void setActive(int userId, boolean active) throws SQLException, AccountException {
         util.Session.requireAdmin();
         update("UPDATE users SET active = ? WHERE user_id = ?", active ? 1 : 0, userId);
         new AuditDAO().log(active ? "ACTIVATE_USER" : "DEACTIVATE_USER", "Changed user ID " + userId);
     }
 
+    // Performs change role as part of this class's responsibility.
     public void changeRole(int userId, Role role) throws SQLException, AccountException {
         util.Session.requireAdmin();
         if (role == null || role == Role.ADMIN) {
@@ -503,7 +515,6 @@ public class UserDAO {
         new AuditDAO().log("CHANGE_ROLE", "Changed role for user ID " + userId + " to " + role.name());
     }
 
-
     // ---------- open registration (admin features removed) ----------
 
     /** Creates any role account from Sign Up. Password is final (no forced change). */
@@ -517,6 +528,7 @@ public class UserDAO {
     }
 
     /** Sign-up with an explicit role (kept for staff tools). Prefer {@link #signUp(String, String, String)}. */
+    // Performs sign up as part of this class's responsibility.
     public User signUp(String fullName, String username, Role role, String password)
             throws SQLException, AccountException {
         util.Session.requireAdmin();
@@ -563,6 +575,7 @@ public class UserDAO {
     }
 
     /** Legacy overload (auto-generates username from full name). Prefer the version with username. */
+    // Performs sign up as part of this class's responsibility.
     public User signUp(String fullName, Role role, String password) throws SQLException, AccountException {
         String name = fullName == null ? "" : fullName.trim();
         String base = name.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
@@ -575,6 +588,7 @@ public class UserDAO {
     }
 
     /** Direct password reset from Forgot Password (no Recovery PIN). */
+    // Performs reset password direct as part of this class's responsibility.
     public void resetPasswordDirect(int userId, String newPassword) throws SQLException, AccountException {
         if (newPassword == null || newPassword.length() < 6) {
             throw new AccountException("Password must be at least 6 characters.");
@@ -592,6 +606,7 @@ public class UserDAO {
     }
 
     /** Reset password by full name (simple forgot-password flow). */
+    // Performs reset password by name as part of this class's responsibility.
     public void resetPasswordByName(String fullName, String newPassword) throws SQLException, AccountException {
         String name = fullName == null ? "" : fullName.trim();
         if (name.isEmpty()) {
@@ -616,6 +631,7 @@ public class UserDAO {
     // ---------- profile (any logged-in user) ----------
 
     /** Updates the display name of the signed-in account. */
+    // Updates full name so the latest state is displayed.
     public void updateFullName(int userId, String fullName) throws SQLException, AccountException {
         String name = fullName == null ? "" : fullName.trim();
         if (name.isEmpty()) {
@@ -729,6 +745,7 @@ public class UserDAO {
         return temp;
     }
 
+    // Performs name taken except as part of this class's responsibility.
     private static boolean nameTakenExcept(Connection con, String fullName, int exceptId)
             throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
@@ -754,6 +771,7 @@ public class UserDAO {
         }
     }
 
+    // Performs run as part of this class's responsibility.
     private static void run(Connection con, String sql, int id) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -761,6 +779,7 @@ public class UserDAO {
         }
     }
 
+    // Performs name taken as part of this class's responsibility.
     private static boolean nameTaken(Connection con, String fullName) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM users WHERE LOWER(full_name) = LOWER(?)")) {
             ps.setString(1, fullName);
@@ -770,6 +789,7 @@ public class UserDAO {
         }
     }
 
+    // Performs username taken as part of this class's responsibility.
     private static boolean usernameTaken(Connection con, String username) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT 1 FROM users WHERE LOWER(username) = LOWER(?)")) {
@@ -781,6 +801,7 @@ public class UserDAO {
     }
 
     /** Internal login name (never typed by users). Adds a number if the name is taken. */
+    // Performs unique username as part of this class's responsibility.
     private static String uniqueUsername(Connection con, String base) throws SQLException {
         String stem = base.isEmpty() ? "user" : base.substring(0, Math.min(base.length(), 40));
         String candidate = stem;
@@ -797,6 +818,7 @@ public class UserDAO {
         }
     }
 
+    // Retrieves  for the current operation.
     private static User read(ResultSet rs) throws SQLException {
         return new User(rs.getInt("user_id"), rs.getString("username"), rs.getString("full_name"),
                 Role.fromDb(rs.getString("role")), rs.getInt("active") == 1, rs.getInt("must_change_password") == 1);

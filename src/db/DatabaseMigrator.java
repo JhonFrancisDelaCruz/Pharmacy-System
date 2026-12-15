@@ -12,7 +12,9 @@ public final class DatabaseMigrator {
 
     public static void migrateRoles() throws SQLException {
         try (Connection c = DBconnection.getConnection(); Statement s = c.createStatement()) {
-            s.execute("ALTER TABLE users MODIFY COLUMN role VARCHAR(20) NOT NULL DEFAULT 'STAFF'");
+            if (!roleIsVarchar(c)) {
+                s.execute("ALTER TABLE users MODIFY COLUMN role VARCHAR(20) NOT NULL DEFAULT 'STAFF'");
+            }
             if (!columnExists(c, "admin_slot")) {
                 s.execute("ALTER TABLE users ADD COLUMN admin_slot TINYINT "
                         + "GENERATED ALWAYS AS (CASE WHEN role = 'ADMIN' THEN 1 ELSE NULL END) STORED");
@@ -28,6 +30,15 @@ public final class DatabaseMigrator {
                 p.executeUpdate();
             }
             s.executeUpdate("UPDATE users SET role='STAFF' WHERE role IN ('PHARMACIST','CASHIER')");
+        }
+    }
+
+    private static boolean roleIsVarchar(Connection c) throws SQLException {
+        try (PreparedStatement p = c.prepareStatement(
+                "SELECT DATA_TYPE FROM information_schema.columns WHERE table_schema=DATABASE() "
+                + "AND table_name='users' AND column_name='role'");
+             ResultSet r = p.executeQuery()) {
+            return r.next() && "varchar".equalsIgnoreCase(r.getString(1));
         }
     }
 

@@ -23,7 +23,7 @@ public final class DatabaseMigrator {
             // The previous version stored the first-time owner account as PHARMACIST.
             try (PreparedStatement p = c.prepareStatement(
                     "UPDATE users SET role='ADMIN' WHERE role='PHARMACIST' "
-                    + "AND user_id=(SELECT owner_id FROM (SELECT MIN(user_id) owner_id "
+                    + "AND NOT EXISTS (SELECT 1 FROM users WHERE role='ADMIN') AND user_id=(SELECT owner_id FROM (SELECT MIN(user_id) owner_id "
                     + "FROM users WHERE role='PHARMACIST') x)")) {
                 p.executeUpdate();
             }

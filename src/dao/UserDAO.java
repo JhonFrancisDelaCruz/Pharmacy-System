@@ -374,6 +374,7 @@ public class UserDAO {
 
     /** Every Pharmacist and Cashier account, active or not. */
     public List<User> staff() throws SQLException {
+        util.Session.requireAdmin();
         String sql = "SELECT " + COLUMNS + " FROM users ORDER BY active DESC, full_name";
         List<User> list = new ArrayList<>();
         try (Connection con = DBconnection.getConnection();
@@ -388,7 +389,8 @@ public class UserDAO {
 
     /** Creates a Pharmacist or Cashier with a temporary password, which is returned once. */
     public String addStaff(String fullName, Role role) throws SQLException, AccountException {
-        if (role == null) {
+        util.Session.requireAdmin();
+        if (role == null || role == Role.ADMIN) {
             throw new AccountException("Choose a role.");
         }
         try (Connection con = DBconnection.getConnection()) {
@@ -411,6 +413,7 @@ public class UserDAO {
 
     /** Gives a Pharmacist or Cashier a new temporary password; they must change it at next login. */
     public String resetStaffPassword(int userId) throws SQLException, AccountException {
+        util.Session.requireAdmin();
         String temp = PasswordHasher.temporaryPassword();
         String sql = "UPDATE users SET password_hash = ?, must_change_password = 1, failed_logins = 0, "
                 + "locked_until = NULL WHERE user_id = ?";
@@ -426,11 +429,13 @@ public class UserDAO {
     }
 
     public void setActive(int userId, boolean active) throws SQLException, AccountException {
+        util.Session.requireAdmin();
         update("UPDATE users SET active = ? WHERE user_id = ?", active ? 1 : 0, userId);
     }
 
     public void changeRole(int userId, Role role) throws SQLException, AccountException {
-        if (role == null) {
+        util.Session.requireAdmin();
+        if (role == null || role == Role.ADMIN) {
             throw new AccountException("Choose a role.");
         }
         try (Connection con = DBconnection.getConnection();

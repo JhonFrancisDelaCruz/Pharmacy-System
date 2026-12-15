@@ -24,6 +24,7 @@ public final class AppSettings {
     private final Properties props = new Properties();
     private final List<Runnable> listeners = new ArrayList<>();
 
+    // Creates app settings with the supplied values and prepares its required state.
     private AppSettings() {
         load();
     }

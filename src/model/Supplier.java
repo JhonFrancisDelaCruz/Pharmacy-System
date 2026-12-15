@@ -17,24 +17,29 @@ public class Supplier {
         this.address = address;
     }
 
-    // Retrieves code for the current operation.
+    // Returns the current code value.
     public String getCode() {
         return String.format("S%03d", id);
     }
 
-    // Retrieves id for the current operation.
+    // Returns the current id value.
     public int getId() { return id; }
-    // Retrieves name for the current operation.
+
+    // Returns the current name value.
     public String getName() { return name; }
-    // Retrieves contact person for the current operation.
+
+    // Returns the current contact person value.
     public String getContactPerson() { return contactPerson; }
-    // Retrieves phone for the current operation.
+
+    // Returns the current phone value.
     public String getPhone() { return phone; }
-    // Retrieves address for the current operation.
+
+    // Returns the current address value.
     public String getAddress() { return address; }
 
     @Override
-    // Performs to string as part of this class's responsibility.
+
+    // Handles the to string operation for this class.
     public String toString() {
         return name;
     }

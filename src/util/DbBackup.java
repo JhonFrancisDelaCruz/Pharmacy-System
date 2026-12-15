@@ -18,6 +18,7 @@ import java.util.List;
  */
 public final class DbBackup {
 
+    // Creates db backup with the supplied values and prepares its required state.
     private DbBackup() {
     }
 

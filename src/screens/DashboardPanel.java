@@ -1,4 +1,3 @@
-
 package screens;
 
 import util.Theme;
@@ -28,8 +27,7 @@ public class DashboardPanel extends javax.swing.JPanel implements Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-        // Builds the form controls managed by the NetBeans Swing Form Editor.
-
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jRadioButton1 = new javax.swing.JRadioButton();
@@ -313,10 +311,9 @@ private void setup() {
         card.add(link);
         card.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         card.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-
             // Handles the mouse clicked operation for this screen.
-            public void mouseClicked(java.awt.event.MouseEvent e) {
+            @Override
+            $5 void mouseClicked(java.awt.event.MouseEvent e) {
                 if (navigator != null) {
                     navigator.accept(screen);
                 }
@@ -325,10 +322,9 @@ private void setup() {
         return card;
     }
 
-    @Override
-
     // Reloads the latest data and refreshes the displayed controls.
-    public void refresh() {
+    @Override
+    $5 void refresh() {
         try {
             List<Product> products = new ProductDAO().search("");
             Set<Integer> quiet = new StockDAO().productsWithoutRecentSales();

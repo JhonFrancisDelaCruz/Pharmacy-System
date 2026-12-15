@@ -21,7 +21,7 @@ public class ReorderExport {
     }
 
     /** Picks the format from the file name ending (.docx, .txt or .csv). */
-    // Saves or updates  using the supplied values.
+
     public static void save(Path file, List<Suggestion> items) throws IOException {
         String name = file.getFileName().toString().toLowerCase();
         if (name.endsWith(".docx")) {
@@ -33,7 +33,7 @@ public class ReorderExport {
         }
     }
 
-    // Performs by supplier as part of this class's responsibility.
+    // Handles the by supplier operation for this utility.
     private static Map<String, List<Suggestion>> bySupplier(List<Suggestion> items) {
         Map<String, List<Suggestion>> map = new LinkedHashMap<>();
         for (Suggestion s : items) {
@@ -42,7 +42,7 @@ public class ReorderExport {
         return map;
     }
 
-    // Performs total as part of this class's responsibility.
+    // Handles the total operation for this utility.
     private static BigDecimal total(List<Suggestion> items) {
         BigDecimal sum = BigDecimal.ZERO;
         for (Suggestion s : items) {
@@ -51,7 +51,7 @@ public class ReorderExport {
         return sum.setScale(2, java.math.RoundingMode.HALF_UP);
     }
 
-    // Performs money as part of this class's responsibility.
+    // Handles the money operation for this utility.
     private static String money(BigDecimal value) {
         return "₱" + value.setScale(2, java.math.RoundingMode.HALF_UP);
     }
@@ -76,7 +76,7 @@ public class ReorderExport {
         Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
     }
 
-    // Performs cut as part of this class's responsibility.
+    // Handles the cut operation for this utility.
     private static String cut(String text, int max) {
         return text.length() <= max ? text : text.substring(0, max - 1) + "…";
     }
@@ -96,7 +96,7 @@ public class ReorderExport {
         Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
     }
 
-    // Performs quote as part of this class's responsibility.
+    // Handles the quote operation for this utility.
     private static String quote(String text) {
         String value = text == null ? "" : text;
         return "\"" + value.replace("\"", "\"\"") + "\"";
@@ -148,20 +148,20 @@ public class ReorderExport {
         }
     }
 
-    // Performs put as part of this class's responsibility.
+    // Handles the put operation for this utility.
     private static void put(ZipOutputStream zip, String name, String text) throws IOException {
         zip.putNextEntry(new ZipEntry(name));
         zip.write(text.getBytes(StandardCharsets.UTF_8));
         zip.closeEntry();
     }
 
-    // Performs paragraph as part of this class's responsibility.
+    // Handles the paragraph operation for this utility.
     private static String paragraph(String text, boolean bold, int halfPoints) {
         return "<w:p><w:r><w:rPr>" + (bold ? "<w:b/>" : "") + "<w:sz w:val=\"" + halfPoints + "\"/></w:rPr>"
                 + "<w:t xml:space=\"preserve\">" + xml(text) + "</w:t></w:r></w:p>";
     }
 
-    // Performs row as part of this class's responsibility.
+    // Handles the row operation for this utility.
     private static String row(boolean bold, String... cells) {
         StringBuilder row = new StringBuilder("<w:tr>");
         for (String cell : cells) {
@@ -171,7 +171,7 @@ public class ReorderExport {
         return row.append("</w:tr>").toString();
     }
 
-    // Performs xml as part of this class's responsibility.
+    // Handles the xml operation for this utility.
     private static String xml(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }

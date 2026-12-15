@@ -32,6 +32,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+        // Builds the form controls managed by the NetBeans Swing Form Editor.
+
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();

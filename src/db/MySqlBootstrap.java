@@ -8,7 +8,8 @@ public final class MySqlBootstrap {
     public static void startIfInstalled(){
         if(!Boolean.parseBoolean(System.getProperty("db.server","true"))||open())return;
         Path exe=locate();if(exe==null)return;
-        try{new ProcessBuilder(exe.toString()).directory(exe.getParent().toFile()).start();}
+        try{new ProcessBuilder(exe.toString()).directory(exe.getParent().toFile())
+                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();}
         catch(IOException e){System.err.println("XAMPP MySQL startup failed: "+e.getMessage());return;}
         for(int i=0;i<30;i++){if(open())return;try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();return;}}
     }

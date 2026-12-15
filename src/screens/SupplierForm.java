@@ -29,6 +29,8 @@ public class SupplierForm extends javax.swing.JDialog {
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+        // Builds the form controls managed by the NetBeans Swing Form Editor.
+
     private void initComponents() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);

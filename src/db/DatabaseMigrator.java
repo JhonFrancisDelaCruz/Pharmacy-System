@@ -10,7 +10,7 @@ import java.sql.Statement;
 public final class DatabaseMigrator {
     private DatabaseMigrator() {}
 
-    // Performs migrate roles as part of this class's responsibility.
+    // Handles the migrate roles operation for this class.
     public static void migrateRoles() throws SQLException {
         try (Connection c = DBconnection.getConnection(); Statement s = c.createStatement()) {
             if (!roleIsVarchar(c)) {
@@ -39,7 +39,7 @@ public final class DatabaseMigrator {
         }
     }
 
-    // Performs role is varchar as part of this class's responsibility.
+    // Handles the role is varchar operation for this class.
     private static boolean roleIsVarchar(Connection c) throws SQLException {
         try (PreparedStatement p = c.prepareStatement(
                 "SELECT DATA_TYPE FROM information_schema.columns WHERE table_schema=DATABASE() "
@@ -49,7 +49,7 @@ public final class DatabaseMigrator {
         }
     }
 
-    // Performs column exists as part of this class's responsibility.
+    // Handles the column exists operation for this class.
     private static boolean columnExists(Connection c, String name) throws SQLException {
         try (PreparedStatement p = c.prepareStatement(
                 "SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() "
@@ -59,7 +59,7 @@ public final class DatabaseMigrator {
         }
     }
 
-    // Performs index exists as part of this class's responsibility.
+    // Handles the index exists operation for this class.
     private static boolean indexExists(Connection c, String name) throws SQLException {
         try (PreparedStatement p = c.prepareStatement(
                 "SELECT 1 FROM information_schema.statistics WHERE table_schema=DATABASE() "

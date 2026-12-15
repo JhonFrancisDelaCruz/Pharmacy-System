@@ -21,6 +21,7 @@ public class SupplierDAO {
             ps.setString(1, "%" + keyword.trim() + "%");
             ps.setString(2, "%" + keyword.trim() + "%");
             try (ResultSet rs = ps.executeQuery()) {
+                // Creates while with the supplied values and prepares its required state.
                 while (rs.next()) {
                     list.add(new Supplier(rs.getInt(1), rs.getString(2), rs.getString(3),
                             rs.getString(4), rs.getString(5)));

@@ -49,15 +49,18 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         Theme.scroll(scroll);
 
         JButton add = Theme.primary(new JButton("+ Add Staff"));
+        JButton edit = Theme.secondary(new JButton("Edit Name"));
         JButton reset = Theme.secondary(new JButton("Reset Password"));
         JButton role = Theme.secondary(new JButton("Change Role"));
         add.addActionListener(e -> addStaff());
+        edit.addActionListener(e -> editName());
         reset.addActionListener(e -> resetPassword());
         role.addActionListener(e -> changeRole());
         toggle.addActionListener(e -> toggleActive());
         table.getSelectionModel().addListSelectionListener(e -> updateToggleText());
 
         JPanel buttons = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+        buttons.add(edit);
         buttons.add(reset);
         buttons.add(role);
         buttons.add(toggle);
@@ -159,6 +162,24 @@ public class UserManagementPanel extends JPanel implements Refreshable {
             String fullName = Validator.required(name.getText(), "Full name");
             String temp = dao.addStaff(fullName, (Role) role.getSelectedItem());
             showTemporaryPassword(fullName, temp);
+            refresh();
+        } catch (IllegalArgumentException | AccountException e) {
+            UiHelper.warn(this, e.getMessage());
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+
+    private void editName() {
+        User user = selected();
+        if (user == null) return;
+        JTextField name = new JTextField(user.getFullName());
+        Theme.field(name, "Employee full name");
+        name.setPreferredSize(new Dimension(300, 38));
+        if (JOptionPane.showConfirmDialog(this, name, "Edit Staff Name",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        try {
+            dao.renameStaff(user.getId(), Validator.required(name.getText(), "Full name"));
             refresh();
         } catch (IllegalArgumentException | AccountException e) {
             UiHelper.warn(this, e.getMessage());

@@ -33,6 +33,7 @@ public class AuditLogPanel extends JPanel implements Refreshable {
     };
     private final JTable table = new JTable(model);
 
+    // Creates audit log panel with the supplied values and prepares its required state.
     public AuditLogPanel() {
         setLayout(new BorderLayout(0, 12));
         setBackground(Theme.PAGE);

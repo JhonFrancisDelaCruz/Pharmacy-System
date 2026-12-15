@@ -16,6 +16,7 @@ import util.UiHelper;
 
 /** Admin-only database export and restore controls. */
 public class DatabaseBackupPanel extends JPanel implements Refreshable {
+    // Creates database backup panel with the supplied values and prepares its required state.
     public DatabaseBackupPanel() {
         Session.requireAdmin();
         setLayout(new BorderLayout(0, 14));

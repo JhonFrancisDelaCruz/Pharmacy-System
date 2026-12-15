@@ -375,7 +375,7 @@ public class UserDAO {
     /** Every Pharmacist and Cashier account, active or not. */
     public List<User> staff() throws SQLException {
         util.Session.requireAdmin();
-        String sql = "SELECT " + COLUMNS + " FROM users ORDER BY active DESC, full_name";
+        String sql = "SELECT " + COLUMNS + " FROM users WHERE role <> 'ADMIN' ORDER BY active DESC, full_name";
         List<User> list = new ArrayList<>();
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql);

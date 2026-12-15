@@ -39,6 +39,13 @@ public class LoginFrame extends JFrame {
     private final JButton login = new JButton("Login");
     private final JLabel hint = new JLabel(" ");
     private final JLabel serverStatus = new JLabel("Checking database connection...");
+    // Load the pharmacy image from src/components/imgs.
+    private final java.awt.Image loginImage = loadLoginImage();
+
+    private static java.awt.Image loadLoginImage() {
+        java.net.URL url = LoginFrame.class.getResource("/components/imgs/medicines.jpeg");
+        return url == null ? null : new javax.swing.ImageIcon(url).getImage();
+    }
 
     public LoginFrame() {
         setTitle("PharmaStock - Login");
@@ -53,8 +60,19 @@ public class LoginFrame extends JFrame {
             @Override
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
-                g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR, getWidth(), getHeight(), Theme.GREEN));
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                if (loginImage != null && loginImage.getWidth(this) > 0 && loginImage.getHeight(this) > 0) {
+                    double scale = Math.max((double) getWidth() / loginImage.getWidth(this),
+                            (double) getHeight() / loginImage.getHeight(this));
+                    int w = (int) (loginImage.getWidth(this) * scale);
+                    int h = (int) (loginImage.getHeight(this) * scale);
+                    g2.drawImage(loginImage, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, this);
+                    g2.setColor(new Color(8, 35, 25, 150));
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                } else {
+                    g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR,
+                            getWidth(), getHeight(), Theme.GREEN));
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                }
                 g2.dispose();
             }
         };
@@ -192,72 +210,6 @@ public class LoginFrame extends JFrame {
         new AuditDAO().log("LOGIN", "Signed in from this laptop");
         new MainFrame(user).setVisible(true);
         dispose();
-    }
-
-    /** Create a new account: full name + username + password (no role). */
-    private void signUp() {
-        JTextField fullName = new JTextField();
-        JTextField username = new JTextField();
-        Theme.field(fullName, "Your full name");
-        Theme.field(username, "Choose a username");
-        fullName.setPreferredSize(new Dimension(280, 38));
-        username.setPreferredSize(new Dimension(280, 38));
-        JPasswordField pass = new JPasswordField();
-        JPasswordField confirm = new JPasswordField();
-        Theme.field(pass, null);
-        Theme.field(confirm, null);
-        pass.setPreferredSize(new Dimension(280, 38));
-        confirm.setPreferredSize(new Dimension(280, 38));
-
-        JPanel form = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        c.insets = new Insets(0, 0, 4, 0);
-        form.add(new JLabel("Full name"), c);
-        form.add(fullName, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("Username"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(username, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("Password (min. 6 characters)"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(pass, c);
-        c.insets = new Insets(10, 0, 4, 0);
-        form.add(new JLabel("Confirm password"), c);
-        c.insets = new Insets(0, 0, 0, 0);
-        form.add(confirm, c);
-
-        if (JOptionPane.showConfirmDialog(this, form, "Sign Up",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
-            return;
-        }
-        try {
-            String name = Validator.required(fullName.getText(), "Full name");
-            String user = Validator.required(username.getText(), "Username");
-            String p1 = new String(pass.getPassword());
-            String p2 = new String(confirm.getPassword());
-            if (p1.length() < 6) {
-                UiHelper.warn(this, "Password must be at least 6 characters.");
-                return;
-            }
-            if (!p1.equals(p2)) {
-                UiHelper.warn(this, "Password and confirmation do not match.");
-                return;
-            }
-            User created = new UserDAO().signUp(name, user, p1);
-            UiHelper.info(this, "Account created for " + created.getFullName()
-                    + " (@" + created.getUsername() + ").\nYou can log in now.");
-            usernameField.setText(created.getUsername());
-            password.setText("");
-            SwingFocus.later(password);
-        } catch (IllegalArgumentException | AccountException e) {
-            UiHelper.warn(this, e.getMessage());
-        } catch (SQLException e) {
-            UiHelper.error(this, e);
-        }
     }
 
     /** Reset password by username (or full name). */

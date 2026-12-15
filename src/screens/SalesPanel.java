@@ -386,21 +386,21 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         return new DocumentListener() {
             // Handles the insert update operation for this screen.
             @Override
-            $5 void insertUpdate(DocumentEvent e) { action.run(); }
+            public void insertUpdate(DocumentEvent e) { action.run(); }
 
             // Removes the selected record while enforcing the applicable rules.
             @Override
-            $5 void removeUpdate(DocumentEvent e) { action.run(); }
+            public void removeUpdate(DocumentEvent e) { action.run(); }
 
             // Handles the changed update operation for this screen.
             @Override
-            $5 void changedUpdate(DocumentEvent e) { action.run(); }
+            public void changedUpdate(DocumentEvent e) { action.run(); }
         };
     }
 
     // Reloads the latest data and refreshes the displayed controls.
     @Override
-    $5 void refresh() {
+    public void refresh() {
         applySalesTheme();
         rebuildDiscountOptions();
         search.setText("");

@@ -23,8 +23,8 @@ public class UiHelper {
     /** Shows a recovery / temporary code to the user. */
     public static void showRecoveryCode(Component parent, String code) {
         JOptionPane.showMessageDialog(parent,
-                "Save this recovery code in a safe place:\\n\\n" + code
-                        + "\\n\\nYou can use it if you forget your password.",
+                "Save this recovery code in a safe place:\n\n" + code
+                        + "\n\nYou can use it if you forget your password.",
                 "Recovery code", JOptionPane.INFORMATION_MESSAGE);
     }
 

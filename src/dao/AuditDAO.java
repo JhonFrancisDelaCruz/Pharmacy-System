@@ -67,6 +67,19 @@ public class AuditDAO {
         }
     }
 
+    /** Deletes only selected audit records; restricted to Admin users. */
+    public int deleteByIds(List<Integer> ids) throws SQLException {
+        Session.requireAdmin();
+        if (ids == null || ids.isEmpty()) return 0;
+        String marks = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        String sql = "DELETE FROM audit_log WHERE id IN (" + marks + ")";
+        try (Connection c = DBconnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < ids.size(); i++) ps.setInt(i + 1, ids.get(i));
+            return ps.executeUpdate();
+        }
+    }
+
     /** Newest-first list for the Admin audit screen. */
     public List<Entry> listRecent(int limit) throws SQLException {
         Session.requireAdmin();

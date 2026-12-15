@@ -6,7 +6,6 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import util.AccountForm;
 import util.UiHelper;
 import util.Validator;
 
@@ -20,7 +19,7 @@ public class ForgotPassword extends JPanel {
     private final JButton reset = new JButton("Reset password");
 
     public ForgotPassword() {
-        AccountForm.build(this, "Reset password",
+        UiHelper.buildAccountForm(this, "Reset password",
                 new String[]{"Username", "Recovery code", "New password (at least 8 characters)", "Confirm password"},
                 new JTextField[]{username, code, password, confirm}, reset);
         reset.addActionListener(e -> resetPassword());
@@ -32,7 +31,7 @@ public class ForgotPassword extends JPanel {
 
     private void resetPassword() {
         try {
-            // Simple flow: reset by username / full name (recovery-code field kept for UI consistency)
+            // Recovery-code field remains visible for compatibility with the existing form.
             new UserDAO().resetPasswordByName(
                     Validator.required(username.getText(), "Username"),
                     Validator.newPassword(new String(password.getPassword()), new String(confirm.getPassword())));

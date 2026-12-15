@@ -1,20 +1,26 @@
 package util;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.sql.SQLException;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
 /** Small helpers shared by the screens. */
 public class UiHelper {
 
-    /** Shows a recovery / temporary code to the user (used after sign-up or password reset). */
+    /** Shows a recovery / temporary code to the user. */
     public static void showRecoveryCode(Component parent, String code) {
         JOptionPane.showMessageDialog(parent,
                 "Save this recovery code in a safe place:\n\n" + code
@@ -23,6 +29,36 @@ public class UiHelper {
     }
 
     private UiHelper() {
+    }
+
+    /** Builds the shared layout for simple account forms. */
+    public static void buildAccountForm(JPanel panel, String title, String[] labels,
+            JTextField[] inputs, JButton submit) {
+        panel.removeAll();
+        panel.setLayout(new GridBagLayout());
+        panel.setBackground(Theme.SURFACE);
+        panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 32, 24, 32));
+        panel.setPreferredSize(null);
+
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        JLabel heading = new JLabel(title);
+        heading.setFont(Theme.font(java.awt.Font.BOLD, 22));
+        panel.add(heading, c);
+
+        for (int i = 0; i < inputs.length; i++) {
+            c.insets = new Insets(14, 0, 5, 0);
+            panel.add(new JLabel(labels[i]), c);
+            c.insets = new Insets(0, 0, 0, 0);
+            Theme.field(inputs[i], null);
+            inputs[i].setPreferredSize(new Dimension(300, 38));
+            panel.add(inputs[i], c);
+        }
+        c.insets = new Insets(22, 0, 0, 0);
+        Theme.primary(submit);
+        panel.add(submit, c);
     }
 
     /** Gives a table a read-only, sortable model with these columns. */
@@ -50,9 +86,7 @@ public class UiHelper {
     public static JPanel row(JComponent... parts) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         panel.setOpaque(false);
-        for (JComponent part : parts) {
-            panel.add(part);
-        }
+        for (JComponent part : parts) panel.add(part);
         return panel;
     }
 

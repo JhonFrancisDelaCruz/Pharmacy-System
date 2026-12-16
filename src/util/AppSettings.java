@@ -47,6 +47,16 @@ public final class AppSettings {
         fire();
     }
 
+    // ---------- receipt printing ----------
+
+    public boolean isAutoPrintReceipt() {
+        return Boolean.parseBoolean(props.getProperty("autoPrintReceipt", "false"));
+    }
+
+    public void setAutoPrintReceipt(boolean enabled) {
+        props.setProperty("autoPrintReceipt", String.valueOf(enabled));
+    }
+
     // ---------- store / inventory ----------
 
     public String getStoreName() {

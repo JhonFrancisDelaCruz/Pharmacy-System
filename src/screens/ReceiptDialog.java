@@ -46,7 +46,7 @@ public final class ReceiptDialog {
                         "Print receipt", JOptionPane.INFORMATION_MESSAGE);
             } catch (PrinterException ex) {
                 JOptionPane.showMessageDialog(dialog, "Could not print receipt: " + ex.getMessage()
-                        + "\\nCheck that a physical printer is installed, online, and set as the Windows default printer.",
+                        + "\nCheck that a physical printer is installed, online, and set as the Windows default printer.",
                         "Print error", JOptionPane.ERROR_MESSAGE);
             }
         });

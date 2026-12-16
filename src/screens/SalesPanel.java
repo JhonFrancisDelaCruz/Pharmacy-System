@@ -437,12 +437,33 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     // Reloads the latest data and refreshes the displayed controls.
     @Override
     public void refresh() {
+        // Refresh reference data without clearing the cashier's unfinished sale.
+        // Keep the current search, selected medicine, quantity, discount, cash and cart.
+        int selectedProductId = -1;
+        Product selected = (Product) matches.getSelectedItem();
+        if (selected != null) {
+            selectedProductId = selected.getId();
+        }
+        int selectedDiscount = discountBox.getSelectedIndex();
+
         applySalesTheme();
         rebuildDiscountOptions();
-        search.setText("");
+        if (selectedDiscount >= 0 && selectedDiscount < discountBox.getItemCount()) {
+            discountBox.setSelectedIndex(selectedDiscount);
+        }
         findProducts();
-        clearCart();
+
+        if (selectedProductId >= 0) {
+            for (int i = 0; i < matches.getItemCount(); i++) {
+                Product candidate = matches.getItemAt(i);
+                if (candidate.getId() == selectedProductId) {
+                    matches.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
         loadBundles();
+        showCart();
     }
 
     // Loads the required data from its configured source.

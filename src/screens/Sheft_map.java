@@ -882,8 +882,12 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         add.addActionListener(e -> addShelf());
         javax.swing.JButton remove = Theme.secondary(new javax.swing.JButton("Remove shelf"));
         remove.addActionListener(e -> removeShelf());
+        // Shelf removal is an Admin-only control; Staff/clients can still view and use the shelf map.
+        javax.swing.JComponent shelfActions = util.Session.isAdmin()
+                ? UiHelper.row(remove, add)
+                : UiHelper.row(add);
         Theme.page(this, jLabel1, "Every shelf has a name like A1, A2 or B3. Find a medicine or set where it goes",
-                UiHelper.row(remove, add), body, null);
+                shelfActions, body, null);
 
         applyShelfTheme();
         util.AppSettings.get().addListener(this::applyShelfTheme);

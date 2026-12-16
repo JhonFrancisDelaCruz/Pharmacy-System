@@ -795,7 +795,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
             clearCart();
             refresh();
             try {
-                model.Receipt receipt = new ReceiptDAO().findById(saleId);
+                Receipt receipt = new ReceiptDAO().findById(saleId);
                 ReceiptDialog.show(this, receipt);
             } catch (SQLException receiptError) {
                 UiHelper.info(this, "Sale #" + saleId + " was saved successfully, but its receipt "

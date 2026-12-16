@@ -807,7 +807,9 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
     // Updates p with the supplied value.
     private void setup() {
-        Theme.search(finder, "Search medicine", this::fillMatches);
+        finder.setBackground(Theme.SURFACE);
+        finder.setForeground(Theme.TEXT);
+        finder.setCaretColor(Theme.TEXT);
         Theme.combo(matches);
         Theme.combo(shelfBox);
         Theme.primary(jButton1).setText("Save location");

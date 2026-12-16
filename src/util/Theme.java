@@ -200,7 +200,6 @@ public class Theme {
         } else if (root instanceof JTree tree) {
             tree.setBackground(SURFACE);
             tree.setForeground(TEXT);
-            tree.setHashColor(LINE);
         } else if (root instanceof JEditorPane || root instanceof JTextPane) {
             JTextComponent text = (JTextComponent) root;
             text.setBackground(SURFACE);

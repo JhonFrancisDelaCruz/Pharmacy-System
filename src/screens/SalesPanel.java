@@ -11,6 +11,8 @@ import util.Theme;
 import dao.BatchDAO;
 import dao.ProductDAO;
 import dao.SaleDAO;
+import dao.ReceiptDAO;
+import model.Receipt;
 import java.awt.BorderLayout;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -789,13 +791,19 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
                     "Some medicines in this cart may interact.\nHas the pharmacist approved this sale?")) {
                 return;
             }
-            new SaleDAO().completeSale(sale, user.getId(), cash);
-            UiHelper.info(this, "Sale completed. " + Change.getText());
+            int saleId = new SaleDAO().completeSale(sale, user.getId(), cash);
 
-            // The sale is committed successfully, so clear only this completed cart.
-            // Normal screen refreshes still preserve unfinished sales.
+            // The transaction is committed before the cart is cleared or the receipt is shown.
             clearCart();
             refresh();
+            try {
+                Receipt receipt = new ReceiptDAO().findById(saleId);
+                ReceiptDialog.show(this, receipt);
+            } catch (SQLException receiptError) {
+                UiHelper.info(this, "Sale #" + saleId + " was saved successfully, but its receipt "
+                        + "could not be loaded. Open the Receipts screen to view it later.");
+                UiHelper.error(this, receiptError);
+            }
         } catch (IllegalArgumentException e) {
             UiHelper.warn(this, e.getMessage());
         } catch (SQLException e) {

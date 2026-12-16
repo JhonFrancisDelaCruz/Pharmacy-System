@@ -22,7 +22,7 @@ public class SaleDAO {
      * Saves the sale and deducts stock, taking the batch that expires first.
      * If anything fails, nothing is saved.
      */
-    public void completeSale(Sale sale, int userId, BigDecimal cash) throws SQLException {
+    public int completeSale(Sale sale, int userId, BigDecimal cash) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             con.setAutoCommit(false);
             try {
@@ -31,6 +31,7 @@ public class SaleDAO {
                     deduct(con, saleId, item, sale.unitPaid(item));
                 }
                 con.commit();
+                return saleId;
             } catch (SQLException e) {
                 con.rollback();
                 throw e;

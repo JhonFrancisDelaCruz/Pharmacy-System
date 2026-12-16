@@ -3,8 +3,8 @@ import java.util.List;
 import java.util.Set;
 /** Application roles. Legacy database values are normalized by fromDb(). */
 public enum Role {
-    ADMIN("Admin","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reports","Reorder","Shelf map","Bundles","Settings","User Management","Audit Logs","Database Backup")),
-    STAFF("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reorder","Shelf map","Bundles")),
+    ADMIN("Admin","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Receipts","Suppliers","Reports","Reorder","Shelf map","Bundles","Settings","User Management","Audit Logs","Database Backup")),
+    STAFF("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Receipts","Suppliers","Reorder","Shelf map","Bundles")),
     /** Compatibility constants for older source references; stored legacy values normalize to STAFF. */
     @Deprecated PHARMACIST("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reorder","Shelf map","Bundles")),
     @Deprecated CASHIER("Staff","Dashboard",Set.of("Dashboard","Medicines","Alerts","Sales","Suppliers","Reorder","Shelf map","Bundles"));

@@ -190,8 +190,8 @@ public class Sidebar extends javax.swing.JPanel {
     /** Logo mark and name at the top. */
 
     private javax.swing.JPanel brand() {
-        javax.swing.JLabel mark = new javax.swing.JLabel(util.BrandAssets.logo(34, 34));
-        mark.setPreferredSize(new java.awt.Dimension(34, 34));
+        javax.swing.JLabel mark = new javax.swing.JLabel(util.BrandAssets.logo(40, 40));
+        mark.setPreferredSize(new java.awt.Dimension(40, 40));
         jLabel1.setFont(Theme.font(java.awt.Font.BOLD, 15));
         jLabel1.setForeground(java.awt.Color.WHITE);
         jLabel1.setText("PharmaStock");

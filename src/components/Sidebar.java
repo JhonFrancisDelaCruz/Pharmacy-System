@@ -197,7 +197,7 @@ public class Sidebar extends javax.swing.JPanel {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
                         java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(Theme.GREEN);
+                g2.setColor(Theme.EMERALD);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
                 g2.setColor(java.awt.Color.WHITE);
                 int cx = getWidth() / 2;

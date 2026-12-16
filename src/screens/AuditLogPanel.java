@@ -53,7 +53,7 @@ public class AuditLogPanel extends JPanel implements Refreshable {
         delete.addActionListener(e -> deleteSelected());
         refresh.addActionListener(e -> refresh());
 
-        JPanel actions = Theme.clear(new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0)));
+        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
         actions.add(selectAll);
         actions.add(delete);
         actions.add(refresh);

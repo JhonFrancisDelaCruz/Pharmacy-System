@@ -176,13 +176,15 @@ public class Theme {
             Color fg = label.getForeground();
             if (isPreviousTextColor(fg)) {
                 label.setForeground(TEXT);
-            } else if (fg != null && isNeutral(fg) && !isPureWhite(fg)) {
-                label.setForeground(isMutedColor(fg) ? MUTED : TEXT);
+            } else if (fg != null && isNeutral(fg)
+                    && (!isPureWhite(fg) || (!isInsideSidebar(label) && !label.isOpaque()))) {
+                label.setForeground(isMutedColor(fg) && !isPureWhite(fg) ? MUTED : TEXT);
             }
         } else if (root instanceof JCheckBox || root instanceof JRadioButton) {
             AbstractButton button = (AbstractButton) root;
             Color fg = button.getForeground();
-            if (isPreviousTextColor(fg) || (isNeutral(fg) && !isPureWhite(fg))) {
+            if (isPreviousTextColor(fg) || (isNeutral(fg)
+                    && (!isPureWhite(fg) || !isInsideSidebar(button)))) {
                 button.setForeground(TEXT);
             }
             if (button.isOpaque()) {
@@ -198,7 +200,8 @@ public class Theme {
                     button.setBackground(SURFACE);
                 }
                 if (isPreviousTextColor(button.getForeground())
-                        || (isNeutral(button.getForeground()) && !isPureWhite(button.getForeground()))) {
+                        || (isNeutral(button.getForeground())
+                        && (!isPureWhite(button.getForeground()) || !isInsideSidebar(button)))) {
                     button.setForeground(TEXT);
                 }
             }
@@ -262,6 +265,19 @@ public class Theme {
     private static boolean isPureWhite(Color color) {
         return color != null && color.getRed() > 245
                 && color.getGreen() > 245 && color.getBlue() > 245;
+    }
+
+    private static boolean isInsideSidebar(Component component) {
+        Component parent = component.getParent();
+        while (parent != null) {
+            if (parent instanceof JPanel panel
+                    && (Boolean.TRUE.equals(panel.getClientProperty("theme.sidebar"))
+                    || (panel.isOpaque() && previousSidebar.equals(panel.getBackground())))) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
     }
 
     private static boolean isNeutral(Color color) {

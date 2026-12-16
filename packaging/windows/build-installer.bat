@@ -13,9 +13,23 @@ echo   PharmacyStock Windows Installer Builder
 echo ==========================================
 echo.
 
+set "ANT_CMD="
 where ant >nul 2>nul
-if errorlevel 1 (
-  echo ERROR: Apache Ant was not found. Open the project in NetBeans or install Ant and add it to PATH.
+if not errorlevel 1 set "ANT_CMD=ant"
+
+if not defined ANT_CMD if defined ANT_HOME if exist "%ANT_HOME%\\bin\\ant.bat" set "ANT_CMD=%ANT_HOME%\\bin\\ant.bat"
+
+if not defined ANT_CMD (
+  for %%N in ("%ProgramFiles%\\NetBeans*" "%ProgramFiles(x86)%\\NetBeans*") do (
+    if exist "%%~N\\netbeans\\extide\\ant\\bin\\ant.bat" set "ANT_CMD=%%~N\\netbeans\\extide\\ant\\bin\\ant.bat"
+    if not defined ANT_CMD if exist "%%~N\\netbeans\\java\\ant\\bin\\ant.bat" set "ANT_CMD=%%~N\\netbeans\\java\\ant\\bin\\ant.bat"
+  )
+)
+
+if not defined ANT_CMD (
+  echo ERROR: Apache Ant was not found.
+  echo Open NetBeans and check Tools ^> Options ^> Java ^> Ant, or install Apache Ant.
+  echo Then add Ant's bin folder to PATH and run this script again.
   pause
   exit /b 1
 )
@@ -36,7 +50,7 @@ if errorlevel 1 (
 )
 
 echo [1/3] Building the NetBeans application...
-call ant clean jar
+call "%ANT_CMD%" clean jar
 if errorlevel 1 (
   echo ERROR: NetBeans Ant build failed.
   pause

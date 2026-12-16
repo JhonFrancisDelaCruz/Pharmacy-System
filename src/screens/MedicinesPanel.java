@@ -230,16 +230,31 @@ private void setup() {
         refresh();
     }
 
-    // Removes the selected record while enforcing the applicable rules.
+    // Removes one or more selected medicines while preserving historical sales.
     private void delete() {
-        Product product = selected();
-        if (product == null || !UiHelper.confirm(this, "Delete " + product.getName() + " and its remaining stock?")) {
+        int[] selectedRows = UiHelper.selectedRows(jTable1);
+        if (selectedRows.length == 0) {
+            UiHelper.warn(this, "Select one or more medicines first. Hold Ctrl to select separate rows, or Shift to select a range.");
+            return;
+        }
+        List<Product> selectedProducts = new ArrayList<>();
+        for (int row : selectedRows) {
+            if (row >= 0 && row < products.size()) selectedProducts.add(products.get(row));
+        }
+        if (selectedProducts.isEmpty()) return;
+        String names = selectedProducts.size() == 1
+                ? selectedProducts.get(0).getName()
+                : selectedProducts.size() + " selected medicines";
+        if (!UiHelper.confirm(this, "Remove " + names + " and set their remaining stock to zero? Historical sales will be kept.")) {
             return;
         }
         try {
-            new ProductDAO().delete(product.getId());
-            UiHelper.info(this, "Medicine deleted.");
+            ProductDAO dao = new ProductDAO();
+            for (Product product : selectedProducts) dao.delete(product.getId());
+            UiHelper.info(this, selectedProducts.size() + " medicine(s) removed from active inventory.");
             refresh();
+        } catch (SecurityException e) {
+            UiHelper.warn(this, "Only an Admin can delete medicines. Log in using an Admin account.");
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }

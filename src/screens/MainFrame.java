@@ -131,16 +131,25 @@ public class MainFrame extends javax.swing.JFrame {
         }
         Sidebar sidebar = new Sidebar();
         sidebar.setUser(user.getFullName(), role.getLabel());
+        String home = role.getHomeScreen();
+        JPanel[] activeScreen = {screens.get(home)};
+        javax.swing.Timer liveRefreshTimer = new javax.swing.Timer(5000, event -> {
+            JPanel active = activeScreen[0];
+            if (active instanceof Refreshable refreshable) {
+                refreshable.refresh();
+            }
+        });
+        liveRefreshTimer.setInitialDelay(5000);
         java.util.function.Consumer<String> open = name -> {
             JPanel screen = screens.get(name);
             if (screen == null) {
                 return;   // not allowed for this role (or no such screen)
             }
+            activeScreen[0] = screen;
             ((Refreshable) screen).refresh();
             cards.show(content, name);
             sidebar.select(name);
         };
-        String home = role.getHomeScreen();
         sidebar.connect(java.util.Set.copyOf(screens.keySet()), home, open, () -> {
             if (!util.UiHelper.confirm(this, "Are you sure you want to log out?")) {
                 return;
@@ -169,6 +178,13 @@ public class MainFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         cards.show(content, home);
         ((Refreshable) screens.get(home)).refresh();
+        liveRefreshTimer.start();
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent event) {
+                liveRefreshTimer.stop();
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

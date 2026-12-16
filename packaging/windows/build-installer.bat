@@ -81,6 +81,7 @@ jpackage ^
   --dest "%ROOT%\build\windows-app" ^
   --app-version 1.0.0 ^
   --vendor "PharmacyStock" ^
+  --icon "%ROOT%\packaging\windows\favicon.ico" ^
   --description "Pharmacy inventory, sales and stock management"
 if errorlevel 1 (
   echo ERROR: jpackage could not create the application image.

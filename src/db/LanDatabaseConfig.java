@@ -22,6 +22,7 @@ public final class LanDatabaseConfig {
         Properties p=new Properties();
         if(Files.isRegularFile(FILE))try(InputStream in=Files.newInputStream(FILE)){
             p.load(in);String saved=p.getProperty("server_ip","");
+            
             if(!saved.isBlank()&&reachable(saved.trim()))return host=saved.trim();
         }catch(IOException ignored){}
         String found=discover();

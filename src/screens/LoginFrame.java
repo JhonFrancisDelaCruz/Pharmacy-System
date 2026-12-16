@@ -87,12 +87,6 @@ public class LoginFrame extends JFrame {
             label.setForeground(java.awt.Color.WHITE);
             words.add(label);
         }
-        javax.swing.ImageIcon logoIcon = util.BrandAssets.logo(76, 76);
-        if (logoIcon != null) {
-            JLabel logo = new JLabel(logoIcon);
-            logo.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-            words.add(logo);
-        }
         JLabel tag = new JLabel("Know what is expiring and what to restock.");
         tag.setFont(Theme.font(Font.PLAIN, 14));
         tag.setForeground(java.awt.Color.WHITE);

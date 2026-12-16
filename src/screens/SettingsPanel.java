@@ -36,6 +36,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
     private JSpinner lowStock;
     private JSpinner nearExpiry;
     private JCheckBox darkMode;
+    private JCheckBox autoPrintReceipt;
 
     // Creates settings panel with the supplied values and prepares its required state.
     public SettingsPanel(User user) {
@@ -114,6 +115,11 @@ public class SettingsPanel extends JPanel implements Refreshable {
         lowStock.setPreferredSize(new Dimension(100, 34));
         nearExpiry.setPreferredSize(new Dimension(100, 34));
 
+        autoPrintReceipt = new JCheckBox("Automatically print receipt after each completed sale");
+        autoPrintReceipt.setSelected(settings.isAutoPrintReceipt());
+        autoPrintReceipt.setOpaque(false);
+        autoPrintReceipt.setForeground(Theme.TEXT);
+
         JPanel card = Theme.card(new GridBagLayout());
         card.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 22, 20, 22));
         GridBagConstraints c = gbc();
@@ -130,6 +136,10 @@ public class SettingsPanel extends JPanel implements Refreshable {
         card.add(lowStock, c);
         card.add(label("Near-expiry warning (days before expiry)"), c);
         card.add(nearExpiry, c);
+        card.add(gap(12), c);
+        card.add(section("Receipt printing"), c);
+        card.add(autoPrintReceipt, c);
+        card.add(label("When enabled, completed sales print directly to the Windows default printer without opening the receipt preview."), c);
         return wrap(card);
     }
 
@@ -177,6 +187,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         settings.setStoreContact(storeContact.getText());
         settings.setLowStockThreshold((Integer) lowStock.getValue());
         settings.setNearExpiryDays((Integer) nearExpiry.getValue());
+        settings.setAutoPrintReceipt(autoPrintReceipt.isSelected());
         if (darkMode != null) {
             Theme.applyTheme(darkMode.isSelected());
             settings.setDarkMode(darkMode.isSelected());

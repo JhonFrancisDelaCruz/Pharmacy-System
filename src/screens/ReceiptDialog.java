@@ -67,6 +67,28 @@ public final class ReceiptDialog {
         dialog.setVisible(true);
     }
 
+    /** Sends a newly completed receipt directly to the default printer. */
+    public static void printAutomatically(Component parent, Receipt receipt) {
+        if (receipt == null) {
+            JOptionPane.showMessageDialog(parent, "The sale was saved, but its receipt could not be loaded.",
+                    "Receipt unavailable", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        JTextArea document = new JTextArea(format(receipt));
+        document.setEditable(false);
+        document.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+        document.setMargin(new Insets(12, 12, 12, 12));
+        try {
+            document.print(null, null, false, null, null, false);
+        } catch (PrinterException ex) {
+            JOptionPane.showMessageDialog(parent, "The sale was saved, but automatic printing failed: "
+                    + ex.getMessage()
+                    + "\nCheck that a physical printer is installed, online, and set as the Windows default printer. "
+                    + "You can still reprint this receipt from Receipts.",
+                    "Automatic print failed", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     public static String format(Receipt receipt) {
         final int width = 32; // compact layout suitable for common 58 mm receipt paper
         StringBuilder out = new StringBuilder();

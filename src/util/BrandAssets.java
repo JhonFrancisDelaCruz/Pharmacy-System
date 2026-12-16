@@ -11,7 +11,7 @@ import javax.swing.ImageIcon;
 
 /** Shared PharmaStock logo loader for application branding. */
 public final class BrandAssets {
-    private static final String LOGO_RESOURCE = "/components/imgs/logo.jpg";
+    private static final String LOGO_RESOURCE = "/components/imgs/logo.jpeg";
     private static final int EDGE_TOLERANCE = 54;
 
     private BrandAssets() {}

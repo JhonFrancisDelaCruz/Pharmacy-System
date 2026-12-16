@@ -164,11 +164,6 @@ private void setup() {
         // Refresh automatically when the selected month changes.
         jComboBox1.addActionListener(e -> refresh());
 
-        // Allow Admin to manually reload the latest shared-database report data.
-        javax.swing.JButton refreshButton = Theme.secondary(new javax.swing.JButton("Refresh"));
-        refreshButton.setToolTipText("Reload report data now");
-        refreshButton.addActionListener(e -> refresh());
-
         javax.swing.JPanel stats = Theme.clear(new java.awt.GridLayout(1, 3, 16, 0));
         stats.add(Theme.stat(new JLabel("Total sales"), totalSales, Theme.GREEN));
         stats.add(Theme.stat(new JLabel("Expired stock loss (at selling price)"), expiredLoss, Theme.RED));
@@ -194,7 +189,7 @@ private void setup() {
         body.add(lists);
         // Auto-load: refresh() runs when the screen opens and whenever the month filter changes
         Theme.page(this, jLabel1, "Sales and losses by month — updates automatically",
-                UiHelper.row(jLabel2, jComboBox1, refreshButton), body, null);
+                UiHelper.row(jLabel2, jComboBox1), body, null);
     }
 
     private JLabel missedCount = new JLabel("0");

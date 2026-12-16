@@ -10,6 +10,10 @@ import util.Refreshable;
 public class MainFrame extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
+    private boolean borderlessFullscreen;
+    private java.awt.Rectangle windowedBounds;
+    private int windowedExtendedState = java.awt.Frame.NORMAL;
+
 
     
         // Creates the main window with a default staff session.
@@ -27,6 +31,7 @@ public class MainFrame extends javax.swing.JFrame {
         }
         initComponents();
         setup(user);
+        installFullscreenShortcut();
     }
 
     
@@ -193,6 +198,45 @@ public class MainFrame extends javax.swing.JFrame {
                 liveRefreshTimer.stop();
             }
         });
+    }
+
+
+    /** F11 toggles a borderless, screen-filling window without the Windows title bar. */
+    private void installFullscreenShortcut() {
+        getRootPane().getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F11, 0), "toggle-fullscreen");
+        getRootPane().getActionMap().put("toggle-fullscreen", new javax.swing.AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent event) {
+                toggleFullscreen();
+            }
+        });
+    }
+
+    private void toggleFullscreen() {
+        if (!borderlessFullscreen) {
+            windowedBounds = getBounds();
+            windowedExtendedState = getExtendedState();
+            java.awt.Rectangle screenBounds = getGraphicsConfiguration().getBounds();
+            setVisible(false);
+            dispose();
+            setUndecorated(true);
+            setBounds(screenBounds);
+            setExtendedState(java.awt.Frame.NORMAL);
+            borderlessFullscreen = true;
+            setVisible(true);
+        } else {
+            setVisible(false);
+            dispose();
+            setUndecorated(false);
+            if (windowedBounds != null) {
+                setBounds(windowedBounds);
+            }
+            setExtendedState(windowedExtendedState);
+            borderlessFullscreen = false;
+            setVisible(true);
+        }
+        requestFocusInWindow();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

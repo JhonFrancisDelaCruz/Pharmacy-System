@@ -798,7 +798,11 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
             refresh();
             try {
                 Receipt receipt = new ReceiptDAO().findById(saleId);
-                ReceiptDialog.show(this, receipt);
+                if (util.AppSettings.get().isAutoPrintReceipt()) {
+                    ReceiptDialog.printAutomatically(this, receipt);
+                } else {
+                    ReceiptDialog.show(this, receipt);
+                }
             } catch (SQLException receiptError) {
                 UiHelper.info(this, "Sale #" + saleId + " was saved successfully, but its receipt "
                         + "could not be loaded. Open the Receipts screen to view it later.");

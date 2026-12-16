@@ -39,9 +39,14 @@ public final class ReceiptDialog {
         JButton print = Theme.primary(new JButton("Print receipt"));
         print.addActionListener(e -> {
             try {
-                preview.print();
+                // Send directly to the Windows default printer. Do not show the
+                // print dialog, which may offer "Print to PDF" and ask for a file name.
+                preview.print(null, null, false, null, null, false);
+                JOptionPane.showMessageDialog(dialog, "Receipt sent to the default printer.",
+                        "Print receipt", JOptionPane.INFORMATION_MESSAGE);
             } catch (PrinterException ex) {
-                JOptionPane.showMessageDialog(dialog, "Could not print receipt: " + ex.getMessage(),
+                JOptionPane.showMessageDialog(dialog, "Could not print receipt: " + ex.getMessage()
+                        + "\nCheck that a physical printer is installed, online, and set as the Windows default printer.",
                         "Print error", JOptionPane.ERROR_MESSAGE);
             }
         });

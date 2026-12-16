@@ -404,12 +404,17 @@ public class UserDAO {
         return list;
     }
 
-    /** Creates a Staff account using a password chosen by the Admin. */
-    public void addStaff(String fullName, Role role, String password)
+    /** Creates a Staff account using login details chosen by the Admin. */
+    public void addStaff(String fullName, String username, Role role, String password)
             throws SQLException, AccountException {
         util.Session.requireAdmin();
         String name = fullName == null ? "" : fullName.trim();
+        String user = username == null ? "" : username.trim();
         if (name.isEmpty()) throw new AccountException("Full name is required.");
+        if (user.isEmpty()) throw new AccountException("Username is required.");
+        if (!user.matches("^[A-Za-z0-9._-]{3,50}$")) {
+            throw new AccountException("Username must be 3-50 characters (letters, numbers, dot, underscore, or hyphen).");
+        }
         if (role == null || role == Role.ADMIN) throw new AccountException("Choose a Staff role.");
         if (password == null || password.length() < 6) {
             throw new AccountException("Password must be at least 6 characters.");
@@ -418,17 +423,21 @@ public class UserDAO {
             if (nameTaken(con, name)) {
                 throw new AccountException("An account named \"" + name + "\" already exists.");
             }
+            if (usernameTaken(con, user)) {
+                throw new AccountException("Username \"" + user + "\" is already taken.");
+            }
             String sql = "INSERT INTO users (username, password_hash, full_name, role, active, must_change_password) "
                     + "VALUES (?, ?, ?, ?, 1, 0)";
             try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, uniqueUsername(con, name.replaceAll("[^A-Za-z0-9]", "").toLowerCase()));
+                ps.setString(1, user);
                 ps.setString(2, PasswordHasher.hash(password));
                 ps.setString(3, name);
                 ps.setString(4, role.name());
                 ps.executeUpdate();
             }
         }
-        new AuditDAO().log("CREATE_STAFF", "Created account for " + name + " with role " + role.name());
+        new AuditDAO().log("CREATE_STAFF", "Created Staff account " + user + " for " + name
+                + " with role " + role.name());
     }
 
     /** Admin directly sets a Staff member's new password. */

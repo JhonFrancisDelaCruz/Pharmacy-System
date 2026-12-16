@@ -30,6 +30,7 @@ public class MainFrame extends javax.swing.JFrame {
             throw new IllegalStateException("This account must change its temporary password first.");
         }
         initComponents();
+        setIconImage(util.BrandAssets.windowIcon());
         setup(user);
         installFullscreenShortcut();
     }

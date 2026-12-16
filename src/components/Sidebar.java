@@ -190,24 +190,8 @@ public class Sidebar extends javax.swing.JPanel {
     /** Logo mark and name at the top. */
 
     private javax.swing.JPanel brand() {
-        javax.swing.JComponent mark = new javax.swing.JComponent() {
-            // Draws the custom component using the active theme.
-            @Override
-            protected void paintComponent(java.awt.Graphics g) {
-                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
-                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
-                        java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(Theme.EMERALD);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
-                g2.setColor(java.awt.Color.WHITE);
-                int cx = getWidth() / 2;
-                int cy = getHeight() / 2;
-                g2.fillRoundRect(cx - 2, cy - 7, 4, 14, 2, 2);
-                g2.fillRoundRect(cx - 7, cy - 2, 14, 4, 2, 2);
-                g2.dispose();
-            }
-        };
-        mark.setPreferredSize(new java.awt.Dimension(26, 26));
+        javax.swing.JLabel mark = new javax.swing.JLabel(util.BrandAssets.logo(34, 34));
+        mark.setPreferredSize(new java.awt.Dimension(34, 34));
         jLabel1.setFont(Theme.font(java.awt.Font.BOLD, 15));
         jLabel1.setForeground(java.awt.Color.WHITE);
         jLabel1.setText("PharmaStock");

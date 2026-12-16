@@ -64,7 +64,7 @@ public class ShelfDAO {
             }
             // a medicine can never sit on a shelf that does not exist
             st.executeUpdate("INSERT IGNORE INTO shelves (rack, number) SELECT DISTINCT rack, shelf_level "
-                    + "FROM products WHERE rack IS NOT NULL AND shelf_level IS NOT NULL AND shelf_level > 0");
+                    + "FROM products WHERE active = 1 AND rack IS NOT NULL AND shelf_level IS NOT NULL AND shelf_level > 0");
         }
         ready = true;
     }
@@ -118,8 +118,7 @@ public class ShelfDAO {
             try (PreparedStatement ps = con.prepareStatement("DELETE FROM shelves WHERE rack = ? AND number = ?")) {
                 ps.setString(1, rack);
                 ps.setInt(2, number);
-                ps.executeUpdate();
-                return true;
+                return ps.executeUpdate() > 0;
             }
         }
     }

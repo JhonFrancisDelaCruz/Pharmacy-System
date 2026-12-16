@@ -138,6 +138,13 @@ public class MainFrame extends javax.swing.JFrame {
             if (active instanceof Refreshable refreshable) {
                 refreshable.refresh();
             }
+
+            // Keep the Admin report current even while another screen is open.
+            // If Reports is already active, it was refreshed above.
+            JPanel reports = screens.get("Reports");
+            if (reports != null && reports != active && reports instanceof Refreshable refreshable) {
+                refreshable.refresh();
+            }
         });
         liveRefreshTimer.setInitialDelay(5000);
         java.util.function.Consumer<String> open = name -> {

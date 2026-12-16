@@ -162,37 +162,50 @@ public class Theme {
         // text colors that belonged to the previous global palette.
         if (root instanceof JLabel label) {
             Color fg = label.getForeground();
-            if (isPreviousTextColor(fg)) {
-                label.setForeground(TEXT);
-            } else if (fg != null && isNeutral(fg)
-                    && (!isPureWhite(fg) || (!isInsideSidebar(label) && !label.isOpaque()))) {
-                label.setForeground(isMutedColor(fg) && !isPureWhite(fg) ? MUTED : TEXT);
+            if (!isSemanticForeground(fg)) {
+                if (isPreviousMutedColor(fg) || isMutedNeutral(fg)) {
+                    label.setForeground(MUTED);
+                } else if (isPreviousTextColor(fg) || hasPoorDarkContrast(fg)
+                        || (isPureWhite(fg) && !isInsideSidebar(label))) {
+                    label.setForeground(TEXT);
+                }
             }
         } else if (root instanceof JCheckBox || root instanceof JRadioButton) {
             AbstractButton button = (AbstractButton) root;
             Color fg = button.getForeground();
-            if (isPreviousTextColor(fg) || (isNeutral(fg)
-                    && (!isPureWhite(fg) || !isInsideSidebar(button)))) {
+            if (!isSemanticForeground(fg) && (isPreviousTextColor(fg)
+                    || hasPoorDarkContrast(fg)
+                    || (isPureWhite(fg) && !isInsideSidebar(button)))) {
                 button.setForeground(TEXT);
             }
-            if (button.isOpaque()) {
-                button.setBackground(SURFACE);
-            }
+            button.setBackground(SURFACE);
+            button.setOpaque(false);
         } else if (root instanceof AbstractButton button) {
             Object kind = button.getClientProperty("theme.kind");
             if (kind != null) {
                 button.repaint();
-            } else if (button.isOpaque()) {
+            } else {
                 Color bg = button.getBackground();
-                if (isThemeBackground(bg)) {
+                if (isThemeBackground(bg) || isNeutral(bg)) {
                     button.setBackground(SURFACE);
                 }
-                if (isPreviousTextColor(button.getForeground())
-                        || (isNeutral(button.getForeground())
-                        && (!isPureWhite(button.getForeground()) || !isInsideSidebar(button)))) {
+                Color fg = button.getForeground();
+                if (!isSemanticForeground(fg) && (isPreviousTextColor(fg)
+                        || hasPoorDarkContrast(fg)
+                        || (isPureWhite(fg) && !isInsideSidebar(button)))) {
                     button.setForeground(TEXT);
                 }
+                button.repaint();
             }
+        } else if (root instanceof JTree tree) {
+            tree.setBackground(SURFACE);
+            tree.setForeground(TEXT);
+            tree.setHashColor(LINE);
+        } else if (root instanceof JEditorPane || root instanceof JTextPane) {
+            JTextComponent text = (JTextComponent) root;
+            text.setBackground(SURFACE);
+            text.setForeground(TEXT);
+            text.setCaretColor(TEXT);
         }
 
         // Update containers by their previous background role, not just by a
@@ -240,7 +253,43 @@ public class Theme {
     }
 
     private static boolean isPreviousTextColor(Color color) {
-        return color != null && (color.equals(previousText) || color.equals(previousMuted));
+        return color != null && color.equals(previousText);
+    }
+
+    private static boolean isPreviousMutedColor(Color color) {
+        return color != null && color.equals(previousMuted);
+    }
+
+    // A hard-coded charcoal/black foreground becomes unreadable on dark surfaces.
+    private static boolean hasPoorDarkContrast(Color color) {
+        if (!isDark() || color == null) {
+            return false;
+        }
+        int brightness = (color.getRed() * 299 + color.getGreen() * 587
+                + color.getBlue() * 114) / 1000;
+        return brightness < 145 && !isSemanticForeground(color);
+    }
+
+    private static boolean isMutedNeutral(Color color) {
+        if (color == null || !isNeutral(color)) {
+            return false;
+        }
+        int brightness = (color.getRed() + color.getGreen() + color.getBlue()) / 3;
+        return brightness >= 70 && brightness < 205;
+    }
+
+    // Keep intentional accent/status text while normalizing ordinary text.
+    private static boolean isSemanticForeground(Color color) {
+        if (color == null) {
+            return false;
+        }
+        if (color.equals(GREEN) || color.equals(EMERALD)
+                || color.equals(RED) || color.equals(AMBER)) {
+            return true;
+        }
+        int max = Math.max(color.getRed(), Math.max(color.getGreen(), color.getBlue()));
+        int min = Math.min(color.getRed(), Math.min(color.getGreen(), color.getBlue()));
+        return max - min > 55 && max > 100;
     }
 
     private static boolean isMutedColor(Color color) {

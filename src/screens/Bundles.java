@@ -463,6 +463,8 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
             new BundleDAO().delete(current.getId());
             current = new Bundle(0, "");
             refresh();
+        } catch (SecurityException e) {
+            UiHelper.warn(this, "Only an Admin can delete bundles. Log in using an Admin account.");
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }

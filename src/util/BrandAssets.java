@@ -104,8 +104,22 @@ public final class BrandAssets {
         return source.getSubimage(left, top, cropWidth, cropHeight);
     }
 
+    /**
+     * Draws the original PharmaStock app mark: emerald rounded square
+     * with a centered white medical plus. Used by every JFrame title bar.
+     */
     public static Image windowIcon() {
-        ImageIcon icon = logo(64, 64);
-        return icon == null ? null : icon.getImage();
+        int size = 64;
+        BufferedImage output = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = output.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(new java.awt.Color(16, 185, 129));
+        g2.fillRoundRect(0, 0, size, size, 24, 24);
+        g2.setColor(java.awt.Color.WHITE);
+        int center = size / 2;
+        g2.fillRoundRect(center - 5, center - 17, 10, 34, 4, 4);
+        g2.fillRoundRect(center - 17, center - 5, 34, 10, 4, 4);
+        g2.dispose();
+        return output;
     }
 }

@@ -165,7 +165,7 @@ private void setup() {
         jComboBox1.addActionListener(e -> refresh());
 
         // Allow Admin to manually reload the latest shared-database report data.
-        javax.swing.JButton refreshButton = Theme.secondary(new javax.swing.JButton("↻ Refresh"));
+        javax.swing.JButton refreshButton = Theme.secondary(new javax.swing.JButton("Refresh"));
         refreshButton.setToolTipText("Reload report data now");
         refreshButton.addActionListener(e -> refresh());
 

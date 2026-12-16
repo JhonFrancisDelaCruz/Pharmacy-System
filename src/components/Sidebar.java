@@ -276,20 +276,31 @@ public class Sidebar extends javax.swing.JPanel {
         javax.swing.JPanel bottom = Theme.clear(new java.awt.BorderLayout(0, 6));
         bottom.add(who, java.awt.BorderLayout.NORTH);
         javax.swing.JPanel actions = Theme.clear(new java.awt.GridLayout(0, 1, 0, 5));
-        actions.add(Theme.nav(themeToggle));
+        // Only Staff/client accounts get the appearance switch; Admin keeps the original sidebar.
+        if (!isAdminUser()) {
+            actions.add(Theme.nav(themeToggle));
+        }
         actions.add(Theme.nav(jButton7));
         bottom.add(actions, java.awt.BorderLayout.SOUTH);
         box.add(bottom, java.awt.BorderLayout.CENTER);
         return box;
     }
 
-    // Updates the theme button label to match the active appearance.
+    // Determines whether the signed-in account is an Admin.
+    private boolean isAdminUser() {
+        return userRole != null && userRole.toLowerCase(java.util.Locale.ROOT).contains("admin")
+                || visibleNames.contains("User Management")
+                || visibleNames.contains("Audit Logs")
+                || visibleNames.contains("Database Backup");
+    }
+
+    // Updates the plain-text theme button label to match the active appearance.
     private void updateThemeToggle() {
         if (themeToggle == null) return;
         boolean dark = AppSettings.get().isDarkMode();
-        themeToggle.setText(dark ? "☀  Light Mode" : "☾  Dark Mode");
+        themeToggle.setText(dark ? "Light Mode" : "Dark Mode");
         themeToggle.setToolTipText(dark ? "Switch to light appearance" : "Switch to dark appearance");
-        themeToggle.putClientProperty("icon", dark ? "Sun" : "Moon");
+        themeToggle.putClientProperty("icon", null);
     }
 
     // Finds the sidebar button associated with the requested screen.

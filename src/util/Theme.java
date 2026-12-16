@@ -8,6 +8,7 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.*;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.text.JTextComponent;
 
 /** The look of the whole program: colors, fonts and styled Swing controls. */
 public class Theme {
@@ -25,6 +26,12 @@ public class Theme {
     public static Color AMBER = new Color(150, 88, 0);
 
     private static boolean dark;
+    private static Color previousPage = PAGE;
+    private static Color previousSurface = SURFACE;
+    private static Color previousLine = LINE;
+    private static Color previousText = TEXT;
+    private static Color previousMuted = MUTED;
+    private static Color previousSidebar = SIDEBAR;
 
     // Creates theme with the supplied values and prepares its required state.
     private Theme() {
@@ -40,6 +47,12 @@ public class Theme {
      * Call after AppSettings.setDarkMode so the choice is remembered.
      */
     public static void applyTheme(boolean darkMode) {
+        previousPage = PAGE;
+        previousSurface = SURFACE;
+        previousLine = LINE;
+        previousText = TEXT;
+        previousMuted = MUTED;
+        previousSidebar = SIDEBAR;
         dark = darkMode;
         if (darkMode) {
             PAGE = new Color(18, 20, 23);
@@ -97,81 +110,207 @@ public class Theme {
         if (root == null) {
             return;
         }
-        if (root instanceof JTextField f) {
-            f.setBackground(SURFACE);
-            f.setForeground(TEXT);
-            f.setCaretColor(TEXT);
-            f.setDisabledTextColor(MUTED);
-        } else if (root instanceof JTextArea a) {
-            a.setBackground(SURFACE);
-            a.setForeground(TEXT);
-            a.setCaretColor(TEXT);
-        } else if (root instanceof JTable t) {
-            t.setBackground(SURFACE);
-            t.setForeground(TEXT);
-            t.setGridColor(LINE);
-            t.setSelectionBackground(selectionFill());
-            t.setSelectionForeground(TEXT);
-            if (t.getTableHeader() != null) {
-                t.getTableHeader().setBackground(isDark() ? new Color(24, 30, 38) : SURFACE);
-                t.getTableHeader().setForeground(MUTED);
+
+        // Text inputs and editable controls.
+        if (root instanceof JTextComponent text) {
+            text.setBackground(SURFACE);
+            text.setForeground(TEXT);
+            text.setCaretColor(TEXT);
+            if (text instanceof JTextField field) {
+                field.setDisabledTextColor(MUTED);
+            }
+            if (text instanceof JTextArea area) {
+                area.setSelectionColor(selectionFill());
+                area.setSelectedTextColor(TEXT);
+            }
+        }
+
+        // Data views.
+        if (root instanceof JTable table) {
+            table.setBackground(SURFACE);
+            table.setForeground(TEXT);
+            table.setGridColor(LINE);
+            table.setSelectionBackground(selectionFill());
+            table.setSelectionForeground(TEXT);
+            table.setFillsViewportHeight(true);
+            if (table.getTableHeader() != null) {
+                table.getTableHeader().setBackground(SURFACE);
+                table.getTableHeader().setForeground(MUTED);
+                table.getTableHeader().repaint();
             }
         } else if (root instanceof JList<?> list) {
             list.setBackground(SURFACE);
             list.setForeground(TEXT);
             list.setSelectionBackground(selectionFill());
             list.setSelectionForeground(TEXT);
-        } else if (root instanceof JCheckBox cb) {
-            cb.setForeground(TEXT);
-            cb.setBackground(SURFACE);
-        } else if (root instanceof JLabel lab) {
-            // only refresh labels that look like body/muted text, not pure white sidebar labels
-            Color fg = lab.getForeground();
-            if (fg != null && fg.getRed() < 250) {
-                // keep intentionally white labels (sidebar); update dark/light body text
-                if (fg.equals(TEXT) || fg.equals(MUTED)
-                        || (fg.getRed() < 50 && fg.getGreen() < 50 && fg.getBlue() < 50)
-                        || (fg.getRed() > 200 && fg.getGreen() > 200 && fg.getBlue() > 200 && fg.getRed() < 250)) {
-                    lab.setForeground(TEXT);
+        } else if (root instanceof JComboBox<?> combo) {
+            combo.setBackground(SURFACE);
+            combo.setForeground(TEXT);
+            combo.setRenderer(new DefaultListCellRenderer() {
+                @Override
+                public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                        boolean selected, boolean focus) {
+                    super.getListCellRendererComponent(list, value, index, selected, false);
+                    setForeground(TEXT);
+                    setBackground(selected && index >= 0 ? selectionFill() : SURFACE);
+                    setBorder(new EmptyBorder(5, 8, 5, 8));
+                    return this;
+                }
+            });
+        } else if (root instanceof JSpinner spinner) {
+            spinner.setBackground(SURFACE);
+            spinner.setForeground(TEXT);
+            if (spinner.getEditor() instanceof JSpinner.DefaultEditor editor) {
+                editor.getTextField().setBackground(SURFACE);
+                editor.getTextField().setForeground(TEXT);
+                editor.getTextField().setCaretColor(TEXT);
+            }
+        } else if (root instanceof JProgressBar progress) {
+            progress.setBackground(LINE);
+            progress.setForeground(GREEN);
+        }
+
+        // Preserve semantic/status colors (red, amber, green, etc.), but replace
+        // text colors that belonged to the previous global palette.
+        if (root instanceof JLabel label) {
+            Color fg = label.getForeground();
+            if (isPreviousTextColor(fg)) {
+                label.setForeground(TEXT);
+            } else if (fg != null && isNeutral(fg)
+                    && (!isPureWhite(fg) || (!isInsideSidebar(label) && !label.isOpaque()))) {
+                label.setForeground(isMutedColor(fg) && !isPureWhite(fg) ? MUTED : TEXT);
+            }
+        } else if (root instanceof JCheckBox || root instanceof JRadioButton) {
+            AbstractButton button = (AbstractButton) root;
+            Color fg = button.getForeground();
+            if (isPreviousTextColor(fg) || (isNeutral(fg)
+                    && (!isPureWhite(fg) || !isInsideSidebar(button)))) {
+                button.setForeground(TEXT);
+            }
+            if (button.isOpaque()) {
+                button.setBackground(SURFACE);
+            }
+        } else if (root instanceof AbstractButton button) {
+            Object kind = button.getClientProperty("theme.kind");
+            if (kind != null) {
+                button.repaint();
+            } else if (button.isOpaque()) {
+                Color bg = button.getBackground();
+                if (isThemeBackground(bg)) {
+                    button.setBackground(SURFACE);
+                }
+                if (isPreviousTextColor(button.getForeground())
+                        || (isNeutral(button.getForeground())
+                        && (!isPureWhite(button.getForeground()) || !isInsideSidebar(button)))) {
+                    button.setForeground(TEXT);
                 }
             }
-        } else if (root instanceof JPanel p && p.isOpaque()) {
-            // Sidebar and other panels marked as theme.sidebar keep the sidebar palette
-            if (Boolean.TRUE.equals(p.getClientProperty("theme.sidebar"))) {
-                p.setBackground(SIDEBAR);
+        }
+
+        // Update containers by their previous background role, not just by a
+        // narrow brightness threshold. This catches panels left dark after a switch.
+        if (root instanceof JPanel panel && panel.isOpaque()) {
+            if (Boolean.TRUE.equals(panel.getClientProperty("theme.sidebar"))) {
+                panel.setBackground(SIDEBAR);
             } else {
-                Color bg = p.getBackground();
-                if (bg != null) {
-                    // page-like grays / dark pages — avoid overwriting intentional dark greens
-                    int sum = bg.getRed() + bg.getGreen() + bg.getBlue();
-                    boolean looksLikeSidebar = bg.getBlue() > bg.getRed() + 10
-                            && bg.getBlue() > bg.getGreen() - 5 && sum < 180;
-                    if (looksLikeSidebar) {
-                        p.setBackground(SIDEBAR);
-                    } else if (sum > 650 || sum < 120) {
-                        p.setBackground(PAGE);
-                    } else if (sum > 500 || (sum > 80 && sum < 200)) {
-                        p.setBackground(SURFACE);
-                    }
+                Color bg = panel.getBackground();
+                if (isThemeBackground(bg) || isNeutral(bg)) {
+                    panel.setBackground(resolvePanelBackground(bg));
                 }
             }
-        } else if (root instanceof JScrollPane sp) {
-            sp.getViewport().setBackground(SURFACE);
+        } else if (root instanceof JViewport viewport) {
+            Component view = viewport.getView();
+            viewport.setBackground(view instanceof JTable ? SURFACE : PAGE);
+        } else if (root instanceof JScrollPane scroll) {
+            scroll.setBackground(PAGE);
+            scroll.getViewport().setBackground(
+                    scroll.getViewport().getView() instanceof JTable ? SURFACE : PAGE);
+            scroll.getVerticalScrollBar().repaint();
+            scroll.getHorizontalScrollBar().repaint();
         } else if (root instanceof JTabbedPane tabs) {
             tabs.setBackground(PAGE);
             tabs.setForeground(TEXT);
-        } else if (root instanceof AbstractButton btn) {
-            Object kind = btn.getClientProperty("theme.kind");
-            if (kind != null) {
-                // primary/secondary/danger repaint from live colors
-                btn.repaint();
-            }
+        } else if (root instanceof JToolTip tip) {
+            tip.setBackground(SURFACE);
+            tip.setForeground(TEXT);
+        } else if (root instanceof JSeparator separator) {
+            separator.setForeground(LINE);
+            separator.setBackground(PAGE);
+        } else if (root instanceof JComponent component && component.isOpaque()
+                && isThemeBackground(component.getBackground())) {
+            component.setBackground(resolvePanelBackground(component.getBackground()));
         }
-        if (root instanceof Container cont) {
-            for (Component child : cont.getComponents()) {
+
+        if (root instanceof Container container) {
+            for (Component child : container.getComponents()) {
                 restyleTree(child);
             }
         }
+        if (root instanceof JComponent component) {
+            component.repaint();
+        }
+    }
+
+    private static boolean isPreviousTextColor(Color color) {
+        return color != null && (color.equals(previousText) || color.equals(previousMuted));
+    }
+
+    private static boolean isMutedColor(Color color) {
+        return color != null && (color.equals(previousMuted)
+                || (color.getRed() > 70 && color.getRed() < 190
+                && Math.abs(color.getRed() - color.getGreen()) < 18
+                && Math.abs(color.getGreen() - color.getBlue()) < 18));
+    }
+
+    private static boolean isPureWhite(Color color) {
+        return color != null && color.getRed() > 245
+                && color.getGreen() > 245 && color.getBlue() > 245;
+    }
+
+    private static boolean isInsideSidebar(Component component) {
+        Component parent = component.getParent();
+        while (parent != null) {
+            if (parent instanceof JPanel panel
+                    && (Boolean.TRUE.equals(panel.getClientProperty("theme.sidebar"))
+                    || (panel.isOpaque() && previousSidebar.equals(panel.getBackground())))) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    private static boolean isNeutral(Color color) {
+        return color != null
+                && Math.abs(color.getRed() - color.getGreen()) < 14
+                && Math.abs(color.getGreen() - color.getBlue()) < 14;
+    }
+
+    private static boolean isThemeBackground(Color color) {
+        return color != null && (color.equals(previousPage)
+                || color.equals(previousSurface) || color.equals(previousLine)
+                || color.equals(previousSidebar));
+    }
+
+    private static Color resolvePanelBackground(Color oldBackground) {
+        if (oldBackground == null) {
+            return PAGE;
+        }
+        if (oldBackground.equals(previousSidebar)) {
+            return SIDEBAR;
+        }
+        if (oldBackground.equals(previousSurface)) {
+            return SURFACE;
+        }
+        if (oldBackground.equals(previousLine)) {
+            return LINE;
+        }
+        if (oldBackground.equals(previousPage)) {
+            return PAGE;
+        }
+        int brightness = (oldBackground.getRed() + oldBackground.getGreen()
+                + oldBackground.getBlue()) / 3;
+        return brightness > 225 ? SURFACE : PAGE;
     }
 
     // Creates a font using the application's standard typeface.
@@ -953,7 +1092,7 @@ public class Theme {
                 // Handles the paint thumb operation for this utility.
                 protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
                     Graphics2D g2 = smooth(g);
-                    g2.setColor(thumbColor);
+                    g2.setColor(isDark() ? new Color(75, 85, 99) : new Color(200, 207, 214));
                     g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 6, 6);
                     g2.dispose();
                 }

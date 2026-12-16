@@ -78,7 +78,7 @@ public class UiHelper {
         table.setModel(model);
         table.setAutoCreateRowSorter(true);
         table.setRowHeight(28);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.getTableHeader().setReorderingAllowed(false);
         return model;
     }
@@ -88,6 +88,17 @@ public class UiHelper {
     public static int selectedRow(JTable table) {
         int row = table.getSelectedRow();
         return row < 0 ? -1 : table.convertRowIndexToModel(row);
+    }
+
+    /** Selected rows as model indexes, preserving correctness when the table is sorted or filtered. */
+    public static int[] selectedRows(JTable table) {
+        int[] viewRows = table.getSelectedRows();
+        int[] modelRows = new int[viewRows.length];
+        for (int i = 0; i < viewRows.length; i++) {
+            modelRows[i] = table.convertRowIndexToModel(viewRows[i]);
+        }
+        java.util.Arrays.sort(modelRows);
+        return modelRows;
     }
 
     // Handles the row operation for this utility.

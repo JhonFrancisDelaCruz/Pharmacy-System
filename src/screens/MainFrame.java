@@ -91,7 +91,7 @@ public class MainFrame extends javax.swing.JFrame {
         java.util.Map<String, JPanel> screens = new java.util.LinkedHashMap<>();
         // order matters only for the sidebar; Dashboard first
         // Simple auth: every logged-in user gets the full app (no role gate on screens).
-        String[] order = {"Dashboard", "Medicines", "Alerts", "Sales", "Suppliers", "Reports",
+        String[] order = {"Dashboard", "Medicines", "Alerts", "Sales", "Receipts", "Suppliers", "Reports",
             "Reorder", "Shelf map", "Bundles", "Settings"};
         for (String name : order) {
             if (!role.canOpen(name)) {
@@ -102,6 +102,7 @@ public class MainFrame extends javax.swing.JFrame {
                 case "Medicines" -> new MedicinesPanel();
                 case "Alerts" -> new AlertsPanel();
                 case "Sales" -> new SalesPanel(user);
+                case "Receipts" -> new ReceiptsPanel();
                 case "Suppliers" -> new SuppliersPanel();
                 case "Reports" -> new ReportsPanel();
                 case "Reorder" -> new ReorderPanel();

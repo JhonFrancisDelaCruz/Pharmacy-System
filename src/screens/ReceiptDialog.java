@@ -83,7 +83,7 @@ public final class ReceiptDialog {
         } catch (PrinterException ex) {
             JOptionPane.showMessageDialog(parent, "The sale was saved, but automatic printing failed: "
                     + ex.getMessage()
-                    + "\\nCheck that a physical printer is installed, online, and set as the Windows default printer. "
+                    + "\nCheck that a physical printer is installed, online, and set as the Windows default printer. "
                     + "You can still reprint this receipt from Receipts.",
                     "Automatic print failed", JOptionPane.ERROR_MESSAGE);
         }

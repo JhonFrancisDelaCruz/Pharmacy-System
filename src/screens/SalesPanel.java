@@ -791,6 +791,10 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
             }
             new SaleDAO().completeSale(sale, user.getId(), cash);
             UiHelper.info(this, "Sale completed. " + Change.getText());
+
+            // The sale is committed successfully, so clear only this completed cart.
+            // Normal screen refreshes still preserve unfinished sales.
+            clearCart();
             refresh();
         } catch (IllegalArgumentException e) {
             UiHelper.warn(this, e.getMessage());

@@ -144,19 +144,7 @@ public class Theme {
             list.setSelectionBackground(selectionFill());
             list.setSelectionForeground(TEXT);
         } else if (root instanceof JComboBox<?> combo) {
-            combo.setBackground(SURFACE);
-            combo.setForeground(TEXT);
-            combo.setRenderer(new DefaultListCellRenderer() {
-                @Override
-                public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                        boolean selected, boolean focus) {
-                    super.getListCellRendererComponent(list, value, index, selected, false);
-                    setForeground(TEXT);
-                    setBackground(selected && index >= 0 ? selectionFill() : SURFACE);
-                    setBorder(new EmptyBorder(5, 8, 5, 8));
-                    return this;
-                }
-            });
+            combo(combo);
         } else if (root instanceof JSpinner spinner) {
             spinner.setBackground(SURFACE);
             spinner.setForeground(TEXT);
@@ -789,40 +777,54 @@ public class Theme {
 
     // Handles the combo operation for this utility.
     public static void combo(JComboBox<?> box) {
+        if (box == null) {
+            return;
+        }
         box.setUI(new BasicComboBoxUI() {
             @Override
-
-            // Handles the create arrow button operation for this utility.
             protected JButton createArrowButton() {
                 JButton arrow = chevron(SwingConstants.SOUTH);
                 arrow.setPreferredSize(new Dimension(28, 10));
+                arrow.setOpaque(false);
+                arrow.setContentAreaFilled(false);
                 return arrow;
             }
 
             @Override
-
-            // Handles the paint current value background operation for this utility.
             public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
-                // the rounded border already draws the background
+                Graphics2D g2 = smooth(g);
+                g2.setColor(SURFACE);
+                g2.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+                g2.dispose();
             }
         });
+        box.setOpaque(true);
         box.setBackground(SURFACE);
+        box.setForeground(TEXT);
         box.setFont(font(Font.PLAIN, 13));
         box.setRenderer(new DefaultListCellRenderer() {
             @Override
-
-            // Returns the current list cell renderer component value.
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                     boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, false);
+                setOpaque(true);
                 setBorder(new EmptyBorder(5, 8, 5, 8));
                 setForeground(TEXT);
-                setBackground(selected && index >= 0 ? (isDark() ? new Color(36, 44, 54) : new Color(219, 234, 254)) : SURFACE);
+                setBackground(selected && index >= 0
+                        ? (isDark() ? new Color(36, 44, 54) : new Color(219, 234, 254))
+                        : SURFACE);
                 return this;
             }
         });
-        box.setBorder(BorderFactory.createCompoundBorder(new RoundBorder(null), new EmptyBorder(-6, -6, -6, -4)));
+        box.setBorder(BorderFactory.createCompoundBorder(
+                new RoundBorder(null), new EmptyBorder(-6, -6, -6, -4)));
         box.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (box.isEditable() && box.getEditor().getEditorComponent() instanceof JTextComponent editor) {
+            editor.setBackground(SURFACE);
+            editor.setForeground(TEXT);
+            editor.setCaretColor(TEXT);
+        }
+        box.repaint();
     }
 
     // Handles the spinner operation for this utility.

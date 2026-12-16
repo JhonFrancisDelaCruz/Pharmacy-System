@@ -128,8 +128,11 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     // Handles the add staff operation for this screen.
     private void addStaff() {
         JTextField name = new JTextField();
+        JTextField username = new JTextField();
         Theme.field(name, "Employee's full name");
+        Theme.field(username, "Create a username");
         name.setPreferredSize(new Dimension(300, 38));
+        username.setPreferredSize(new Dimension(300, 38));
         JComboBox<Role> role = new JComboBox<>(Role.staffRoles().toArray(new Role[0]));
         Theme.combo(role);
         role.setPreferredSize(new Dimension(300, 38));
@@ -149,6 +152,10 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         form.add(new JLabel("Full name"), c);
         form.add(name, c);
         c.insets = new Insets(10, 0, 4, 0);
+        form.add(new JLabel("Username"), c);
+        c.insets = new Insets(0, 0, 0, 0);
+        form.add(username, c);
+        c.insets = new Insets(10, 0, 4, 0);
         form.add(new JLabel("Role"), c);
         c.insets = new Insets(0, 0, 0, 0);
         form.add(role, c);
@@ -165,13 +172,14 @@ public class UserManagementPanel extends JPanel implements Refreshable {
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
         try {
             String fullName = Validator.required(name.getText(), "Full name");
+            String loginUsername = Validator.required(username.getText(), "Username");
             String chosenPassword = new String(password.getPassword());
             String confirmedPassword = new String(confirm.getPassword());
             if (!chosenPassword.equals(confirmedPassword)) {
                 UiHelper.warn(this, "Passwords do not match.");
                 return;
             }
-            dao.addStaff(fullName, (Role) role.getSelectedItem(), chosenPassword);
+            dao.addStaff(fullName, loginUsername, (Role) role.getSelectedItem(), chosenPassword);
             refresh();
             UiHelper.info(this, "Staff account created successfully. The staff member can sign in using the password you set.");
         } catch (IllegalArgumentException | AccountException e) {

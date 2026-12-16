@@ -694,61 +694,6 @@ public class UserDAO {
         }
     }
 
-    /**
-     * Creates staff with an optional custom temporary password. If tempPassword is null/blank,
-     * a random one is generated (same as addStaff without a password).
-     */
-    public String addStaff(String fullName, Role role, String tempPassword)
-            throws SQLException, AccountException {
-        if (role == null) {
-            throw new AccountException("Choose a role.");
-        }
-        String temp = (tempPassword == null || tempPassword.isBlank())
-                ? PasswordHasher.temporaryPassword() : tempPassword.trim();
-        if (temp.length() < 6) {
-            throw new AccountException("Temporary password must be at least 6 characters.");
-        }
-        try (Connection con = DBconnection.getConnection()) {
-            if (nameTaken(con, fullName)) {
-                throw new AccountException("An account named \"" + fullName + "\" already exists.");
-            }
-            String sql = "INSERT INTO users (username, password_hash, full_name, role, active, must_change_password) "
-                    + "VALUES (?, ?, ?, ?, 1, 1)";
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, uniqueUsername(con, fullName.replaceAll("[^A-Za-z0-9]", "").toLowerCase()));
-                ps.setString(2, PasswordHasher.hash(temp));
-                ps.setString(3, fullName);
-                ps.setString(4, role.name());
-                ps.executeUpdate();
-            }
-            return temp;
-        }
-    }
-
-    /**
-     * Resets a staff password to a chosen temporary value (or generates one if blank).
-     * Sets must_change_password so status becomes "Pending Password Reset".
-     */
-    public String resetStaffPassword(int userId, String tempPassword)
-            throws SQLException, AccountException {
-        String temp = (tempPassword == null || tempPassword.isBlank())
-                ? PasswordHasher.temporaryPassword() : tempPassword.trim();
-        if (temp.length() < 6) {
-            throw new AccountException("Temporary password must be at least 6 characters.");
-        }
-        String sql = "UPDATE users SET password_hash = ?, must_change_password = 1, failed_logins = 0, "
-                + "locked_until = NULL WHERE user_id = ?";
-        try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, PasswordHasher.hash(temp));
-            ps.setInt(2, userId);
-            if (ps.executeUpdate() != 1) {
-                throw new AccountException("That account was not found.");
-            }
-        }
-        return temp;
-    }
-
     // Handles the name taken except operation for this class.
     private static boolean nameTakenExcept(Connection con, String fullName, int exceptId)
             throws SQLException {

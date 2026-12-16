@@ -92,7 +92,7 @@ public final class BrandAssets {
         int contentHeight = bottom - top + 1;
         if (contentWidth < width * 0.35 || contentHeight < height * 0.35) return source;
 
-        int padding = Math.max(2, Math.round(Math.min(contentWidth, contentHeight) * 0.025f));
+        int padding = Math.max(1, Math.round(Math.min(contentWidth, contentHeight) * 0.006f));
         left = Math.max(0, left - padding);
         top = Math.max(0, top - padding);
         right = Math.min(width - 1, right + padding);

@@ -19,6 +19,7 @@ public class Theme {
     public static Color TEXT = new Color(30, 41, 59);
     public static Color MUTED = new Color(100, 116, 139);
     public static Color GREEN = new Color(37, 99, 235);
+    public static Color EMERALD = new Color(16, 185, 129);
     public static Color SIDEBAR = new Color(30, 41, 59);
     public static Color RED = new Color(190, 40, 40);
     public static Color AMBER = new Color(150, 88, 0);
@@ -243,9 +244,9 @@ public class Theme {
             Graphics2D g2 = smooth(g);
             boolean on = c instanceof AbstractButton b && b.isSelected();
             boolean enabled = c.isEnabled();
-            g2.setColor(on ? (enabled ? GREEN : LINE) : SURFACE);
+            g2.setColor(on ? (enabled ? EMERALD : LINE) : SURFACE);
             g2.fillRoundRect(x, y, 15, 15, 5, 5);
-            g2.setColor(on ? (enabled ? GREEN : LINE) : new Color(170, 180, 190));
+            g2.setColor(on ? (enabled ? EMERALD : LINE) : new Color(170, 180, 190));
             g2.drawRoundRect(x, y, 15, 15, 5, 5);
             if (on) {
                 g2.setColor(Color.WHITE);

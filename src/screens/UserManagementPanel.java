@@ -4,12 +4,9 @@ import dao.AccountException;
 import dao.UserDAO;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.Toolkit;
-import java.awt.datatransfer.StringSelection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,17 +18,17 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JPasswordField;
 import javax.swing.table.DefaultTableModel;
 import model.Role;
 import model.User;
-import util.PasswordHasher;
 import util.Refreshable;
 import util.Theme;
 import util.UiHelper;
 import util.Validator;
 
 /**
- * Admin only: list staff, add Pharmacist/Cashier accounts, issue temporary passwords,
+ * Admin only: create Staff accounts with Admin-chosen login credentials, reset passwords,
  * change roles, activate/deactivate. The single Admin account is never listed and cannot
  * be deleted, deactivated, or reassigned from this screen.
  */
@@ -71,8 +68,8 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         buttons.add(add);
 
         JLabel note = new JLabel(UiHelper.wrap(
-                "All staff accounts are managed here by the Admin. Staff cannot register themselves. Reset issues a temporary password; status shows as "
-                        + "<b>Pending Password Reset</b> until they change it at login.", 640));
+                "All Staff accounts are created and managed here by the Admin. Staff cannot register themselves. The Admin sets or changes each Staff password directly.",
+                640));
         note.setForeground(Theme.MUTED);
 
         Theme.page(this, new JLabel("User Management"), "Staff accounts and their roles",
@@ -131,11 +128,20 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     // Handles the add staff operation for this screen.
     private void addStaff() {
         JTextField name = new JTextField();
+        JTextField username = new JTextField();
         Theme.field(name, "Employee's full name");
+        Theme.field(username, "Create a username");
         name.setPreferredSize(new Dimension(300, 38));
+        username.setPreferredSize(new Dimension(300, 38));
         JComboBox<Role> role = new JComboBox<>(Role.staffRoles().toArray(new Role[0]));
         Theme.combo(role);
         role.setPreferredSize(new Dimension(300, 38));
+        JPasswordField password = new JPasswordField();
+        JPasswordField confirm = new JPasswordField();
+        Theme.field(password, "Create a password");
+        Theme.field(confirm, "Confirm password");
+        password.setPreferredSize(new Dimension(300, 38));
+        confirm.setPreferredSize(new Dimension(300, 38));
 
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -146,19 +152,36 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         form.add(new JLabel("Full name"), c);
         form.add(name, c);
         c.insets = new Insets(10, 0, 4, 0);
+        form.add(new JLabel("Username"), c);
+        c.insets = new Insets(0, 0, 0, 0);
+        form.add(username, c);
+        c.insets = new Insets(10, 0, 4, 0);
         form.add(new JLabel("Role"), c);
         c.insets = new Insets(0, 0, 0, 0);
         form.add(role, c);
-        c.insets = new Insets(12, 0, 0, 0);
-        form.add(new JLabel("A temporary password will be generated automatically."), c);
+        c.insets = new Insets(10, 0, 4, 0);
+        form.add(new JLabel("Password"), c);
+        c.insets = new Insets(0, 0, 0, 0);
+        form.add(password, c);
+        c.insets = new Insets(10, 0, 4, 0);
+        form.add(new JLabel("Confirm password"), c);
+        c.insets = new Insets(0, 0, 0, 0);
+        form.add(confirm, c);
 
         if (JOptionPane.showConfirmDialog(this, form, "Add Staff",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
         try {
             String fullName = Validator.required(name.getText(), "Full name");
-            String temp = dao.addStaff(fullName, (Role) role.getSelectedItem());
-            showTemporaryPassword(fullName, temp);
+            String loginUsername = Validator.required(username.getText(), "Username");
+            String chosenPassword = new String(password.getPassword());
+            String confirmedPassword = new String(confirm.getPassword());
+            if (!chosenPassword.equals(confirmedPassword)) {
+                UiHelper.warn(this, "Passwords do not match.");
+                return;
+            }
+            dao.addStaff(fullName, loginUsername, (Role) role.getSelectedItem(), chosenPassword);
             refresh();
+            UiHelper.info(this, "Staff account created successfully. The staff member can sign in using the password you set.");
         } catch (IllegalArgumentException | AccountException e) {
             UiHelper.warn(this, e.getMessage());
         } catch (SQLException e) {
@@ -185,20 +208,17 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
     }
 
-    // Handles the reset password operation for this screen.
+    // Lets the Admin set a Staff member's password directly.
     private void resetPassword() {
         User user = selected();
-        if (user == null) {
-            return;
-        }
-        JTextField tempPass = new JTextField(PasswordHasher.temporaryPassword());
-        Theme.field(tempPass, "New temporary password");
-        tempPass.setPreferredSize(new Dimension(220, 38));
-        JButton generate = Theme.secondary(new JButton("Generate"));
-        generate.addActionListener(e -> tempPass.setText(PasswordHasher.temporaryPassword()));
-        JPanel passRow = Theme.clear(new java.awt.BorderLayout(8, 0));
-        passRow.add(tempPass, BorderLayout.CENTER);
-        passRow.add(generate, BorderLayout.EAST);
+        if (user == null) return;
+
+        JPasswordField password = new JPasswordField();
+        JPasswordField confirm = new JPasswordField();
+        Theme.field(password, "New password");
+        Theme.field(confirm, "Confirm new password");
+        password.setPreferredSize(new Dimension(260, 38));
+        confirm.setPreferredSize(new Dimension(260, 38));
 
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -206,22 +226,26 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
         c.insets = new Insets(0, 0, 8, 0);
-        form.add(new JLabel("<html>Reset password for <b>" + escape(user.getFullName())
-                + "</b>?<br>Their current password will stop working."
-                + (user.isActive() ? "" : "<br>This account is inactive — activate it so they can sign in.")
-                + "</html>"), c);
-        form.add(new JLabel("New temporary password"), c);
+        form.add(new JLabel("Set a new password for " + escape(user.getFullName())), c);
+        form.add(new JLabel("New password"), c);
+        form.add(password, c);
+        form.add(new JLabel("Confirm new password"), c);
         c.insets = new Insets(0, 0, 0, 0);
-        form.add(passRow, c);
+        form.add(confirm, c);
 
-        if (JOptionPane.showConfirmDialog(this, form, "Reset Password",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+        if (JOptionPane.showConfirmDialog(this, form, "Change Staff Password",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+
+        String newPassword = new String(password.getPassword());
+        String confirmedPassword = new String(confirm.getPassword());
+        if (!newPassword.equals(confirmedPassword)) {
+            UiHelper.warn(this, "Passwords do not match.");
             return;
         }
         try {
-            String temp = dao.resetStaffPassword(user.getId(), tempPass.getText());
-            showTemporaryPassword(user.getFullName(), temp);
+            dao.resetStaffPassword(user.getId(), newPassword);
             refresh();
+            UiHelper.info(this, "Staff password updated successfully.");
         } catch (AccountException e) {
             UiHelper.warn(this, e.getMessage());
         } catch (SQLException e) {
@@ -289,28 +313,6 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }
-    }
-
-    // Displays the requested information to the user.
-    private void showTemporaryPassword(String name, String temp) {
-        JTextField field = new JTextField(temp);
-        field.setEditable(false);
-        field.setHorizontalAlignment(JTextField.CENTER);
-        field.setFont(Theme.font(Font.BOLD, 22));
-        Theme.field(field, null);
-        JButton copy = Theme.secondary(new JButton("Copy password"));
-        copy.addActionListener(e -> {
-            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(temp), null);
-            copy.setText("Copied");
-        });
-        JPanel body = new JPanel(new BorderLayout(0, 10));
-        body.add(new JLabel("<html><b>Temporary password for " + escape(name) + "</b><br>"
-                + "Give it to the employee privately. It is shown only once;<br>"
-                + "they must choose their own password at first login.<br>"
-                + "Status will show as <b>Pending Password Reset</b>.</html>"), BorderLayout.NORTH);
-        body.add(field, BorderLayout.CENTER);
-        body.add(copy, BorderLayout.SOUTH);
-        JOptionPane.showMessageDialog(this, body, "Temporary password", JOptionPane.PLAIN_MESSAGE);
     }
 
     // Handles the escape operation for this screen.

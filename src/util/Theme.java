@@ -13,13 +13,13 @@ import javax.swing.table.DefaultTableCellRenderer;
 public class Theme {
 
     // mutable so Dark Mode can swap the palette without recreating every control
-    public static Color PAGE = new Color(244, 246, 248);
+    public static Color PAGE = new Color(248, 250, 252);
     public static Color SURFACE = Color.WHITE;
-    public static Color LINE = new Color(223, 228, 233);
-    public static Color TEXT = new Color(28, 37, 46);
-    public static Color MUTED = new Color(98, 110, 123);
-    public static Color GREEN = new Color(184, 107, 69);
-    public static Color SIDEBAR = new Color(58, 43, 37);
+    public static Color LINE = new Color(226, 232, 240);
+    public static Color TEXT = new Color(30, 41, 59);
+    public static Color MUTED = new Color(100, 116, 139);
+    public static Color GREEN = new Color(37, 99, 235);
+    public static Color SIDEBAR = new Color(30, 41, 59);
     public static Color RED = new Color(190, 40, 40);
     public static Color AMBER = new Color(150, 88, 0);
 
@@ -41,23 +41,23 @@ public class Theme {
     public static void applyTheme(boolean darkMode) {
         dark = darkMode;
         if (darkMode) {
-            PAGE = new Color(18, 22, 28);
-            SURFACE = new Color(28, 34, 42);
-            LINE = new Color(48, 56, 68);
-            TEXT = new Color(232, 236, 241);
-            MUTED = new Color(150, 160, 175);
-            GREEN = new Color(224, 158, 119);
-            SIDEBAR = new Color(35, 28, 25);
+            PAGE = new Color(18, 20, 23);
+            SURFACE = new Color(26, 29, 34);
+            LINE = new Color(48, 55, 65);
+            TEXT = new Color(248, 250, 252);
+            MUTED = new Color(148, 163, 184);
+            GREEN = new Color(14, 165, 233);
+            SIDEBAR = new Color(26, 29, 34);
             RED = new Color(230, 90, 90);
             AMBER = new Color(230, 170, 60);
         } else {
-            PAGE = new Color(244, 246, 248);
+            PAGE = new Color(248, 250, 252);
             SURFACE = Color.WHITE;
-            LINE = new Color(223, 228, 233);
-            TEXT = new Color(28, 37, 46);
-            MUTED = new Color(98, 110, 123);
-            GREEN = new Color(184, 107, 69);
-            SIDEBAR = new Color(58, 43, 37);
+            LINE = new Color(226, 232, 240);
+            TEXT = new Color(30, 41, 59);
+            MUTED = new Color(100, 116, 139);
+            GREEN = new Color(37, 99, 235);
+            SIDEBAR = new Color(30, 41, 59);
             RED = new Color(190, 40, 40);
             AMBER = new Color(150, 88, 0);
         }
@@ -68,12 +68,12 @@ public class Theme {
     /** Soft selection / hover fills that work in light and dark mode. */
 
     public static Color selectionFill() {
-        return isDark() ? new Color(83, 55, 43) : new Color(247, 231, 220);
+        return isDark() ? new Color(14, 58, 78) : new Color(219, 234, 254);
     }
 
     // Returns the hover background color for the active theme.
     public static Color hoverFill() {
-        return isDark() ? new Color(36, 44, 54) : new Color(246, 248, 249);
+        return isDark() ? new Color(36, 44, 54) : new Color(241, 245, 249);
     }
 
     /** Re-apply UIManager colors and restyle open windows for the current palette. */
@@ -677,7 +677,7 @@ public class Theme {
                 super.getListCellRendererComponent(list, value, index, selected, false);
                 setBorder(new EmptyBorder(5, 8, 5, 8));
                 setForeground(TEXT);
-                setBackground(selected && index >= 0 ? new Color(220, 241, 232) : SURFACE);
+                setBackground(selected && index >= 0 ? (isDark() ? new Color(36, 44, 54) : new Color(219, 234, 254)) : SURFACE);
                 return this;
             }
         });

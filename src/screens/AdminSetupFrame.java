@@ -41,6 +41,7 @@ public class AdminSetupFrame extends JFrame {
 
     public AdminSetupFrame() {
         setTitle("PharmaStock - Admin setup");
+        setIconImage(util.BrandAssets.windowIcon());
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         pinPanel = new RecoveryPinPanel(
                 RecoveryPin.generate(),
@@ -86,6 +87,10 @@ public class AdminSetupFrame extends JFrame {
         hero.setPreferredSize(new Dimension(390, 650));
 
         JPanel heroWords = Theme.clear(new java.awt.GridLayout(0, 1, 0, 8));
+        javax.swing.ImageIcon logoIcon = util.BrandAssets.logo(76, 76);
+        if (logoIcon != null) {
+            heroWords.add(new JLabel(logoIcon));
+        }
         JLabel brand = new JLabel("PHARMASTOCK");
         brand.setFont(Theme.font(Font.BOLD, 15));
         brand.setForeground(new Color(205, 245, 222));

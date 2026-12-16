@@ -195,18 +195,42 @@ private void setup() {
         refresh();
     }
 
-    // Removes the selected record while enforcing the applicable rules.
+    // Deletes selected suppliers that are not referenced by stock records.
     private void delete() {
-        Supplier supplier = selected();
-        if (supplier == null || !UiHelper.confirm(this, "Delete " + supplier.getName() + "?")) {
+        int[] selectedRows = UiHelper.selectedRows(jTable1);
+        if (selectedRows.length == 0) {
+            UiHelper.warn(this, "Select one or more suppliers first. Hold Ctrl to select separate rows, or Shift to select a range.");
             return;
         }
+        List<Supplier> selectedSuppliers = new ArrayList<>();
+        for (int row : selectedRows) {
+            if (row >= 0 && row < suppliers.size()) selectedSuppliers.add(suppliers.get(row));
+        }
+        if (selectedSuppliers.isEmpty()) return;
+        if (!UiHelper.confirm(this, "Delete " + selectedSuppliers.size()
+                + " selected supplier(s)? Suppliers linked to stock records will be kept.")) {
+            return;
+        }
+        int deleted = 0;
+        int linked = 0;
         try {
-            new SupplierDAO().delete(supplier.getId());
-            UiHelper.info(this, "Supplier deleted.");
+            SupplierDAO dao = new SupplierDAO();
+            for (Supplier supplier : selectedSuppliers) {
+                try {
+                    dao.delete(supplier.getId());
+                    deleted++;
+                } catch (SQLIntegrityConstraintViolationException e) {
+                    linked++;
+                }
+            }
+            String message = deleted + " supplier(s) deleted.";
+            if (linked > 0) {
+                message += "\n" + linked + " supplier(s) were kept because existing stock records refer to them.";
+            }
+            UiHelper.info(this, message);
             refresh();
-        } catch (SQLIntegrityConstraintViolationException e) {
-            UiHelper.warn(this, "This supplier has stock records, so it cannot be deleted.");
+        } catch (SecurityException e) {
+            UiHelper.warn(this, "Only an Admin can delete suppliers. Log in using an Admin account.");
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }

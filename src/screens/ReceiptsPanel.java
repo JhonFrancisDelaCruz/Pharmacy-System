@@ -26,7 +26,7 @@ public class ReceiptsPanel extends JPanel implements Refreshable {
     private java.util.List<Receipt> receipts = java.util.List.of();
 
     public ReceiptsPanel() {
-        table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        table.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         JScrollPane scroll = new JScrollPane(table);
         JButton view = Theme.primary(new JButton("View / Print receipt"));
         view.addActionListener(e -> viewSelected());

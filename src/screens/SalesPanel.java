@@ -391,6 +391,12 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         // Theme.page creates some labels and nested panels dynamically.
         // Restyle the complete hierarchy after restoring screen-specific controls.
         Theme.restyleTree(this);
+        if (jScrollPane1 != null) {
+            jScrollPane1.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+            jScrollPane1.setOpaque(false);
+            jScrollPane1.getViewport().setOpaque(true);
+            jScrollPane1.getViewport().setBackground(Theme.SURFACE);
+        }
         if (matches != null) {
             matches.setBackground(Theme.SURFACE);
             matches.setForeground(Theme.TEXT);

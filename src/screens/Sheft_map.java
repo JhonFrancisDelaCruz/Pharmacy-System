@@ -921,6 +921,23 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         }
 
         Theme.restyleTree(this);
+
+        // restyleTree also visits scroll panes; reapply the intended card surface
+        // after the recursive pass so the shelf canvas never flashes white.
+        if (gridScroll != null) {
+            gridScroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+            gridScroll.setOpaque(false);
+            gridScroll.getViewport().setOpaque(true);
+            gridScroll.getViewport().setBackground(Theme.SURFACE);
+            gridHolder.setOpaque(false);
+        }
+        if (shelfListScroll != null) {
+            shelfListScroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+            shelfListScroll.setOpaque(false);
+            shelfListScroll.getViewport().setOpaque(true);
+            shelfListScroll.getViewport().setBackground(Theme.SURFACE);
+        }
+
         // Custom-painted shelf cells read the live palette; refresh their text too.
         for (Cell cell : cells.values()) {
             cell.updateLabels();

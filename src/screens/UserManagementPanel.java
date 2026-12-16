@@ -28,7 +28,7 @@ import util.UiHelper;
 import util.Validator;
 
 /**
- * Admin only: list staff, add Pharmacist/Cashier accounts, issue temporary passwords,
+ * Admin only: create Staff accounts with Admin-chosen login credentials, reset passwords,
  * change roles, activate/deactivate. The single Admin account is never listed and cannot
  * be deleted, deactivated, or reassigned from this screen.
  */
@@ -68,8 +68,8 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         buttons.add(add);
 
         JLabel note = new JLabel(UiHelper.wrap(
-                "All Staff accounts are created and managed here by the Admin. Staff cannot register themselves. The Admin sets or changes each Staff password directly."
-                       , 640));
+                "All Staff accounts are created and managed here by the Admin. Staff cannot register themselves. The Admin sets or changes each Staff password directly.",
+                640));
         note.setForeground(Theme.MUTED);
 
         Theme.page(this, new JLabel("User Management"), "Staff accounts and their roles",

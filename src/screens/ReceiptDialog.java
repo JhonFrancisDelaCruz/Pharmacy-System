@@ -71,6 +71,9 @@ public final class ReceiptDialog {
         final int width = 32; // compact layout suitable for common 58 mm receipt paper
         StringBuilder out = new StringBuilder();
 
+        out.append(center("RECEIPT #" + receipt.getSaleId(), width)).append("\n");
+        out.append(center(String.valueOf(receipt.getSaleDate()), width)).append("\n");
+        out.append(center("Cashier: " + receipt.getCashier(), width)).append("\n");
         out.append(line(width, '-')).append("\n");
         out.append(String.format("%-18s %4s %8s%n", "ITEM", "QTY", "AMOUNT"));
         out.append(line(width, '-')).append("\n");
@@ -86,13 +89,10 @@ public final class ReceiptDialog {
         }
 
         out.append(line(width, '-')).append("\n");
-        out.append(String.format("%-21s %11s%n", "TOTAL", money(receipt.getTotal())));
+        out.append(String.format("%-20s %11s%n", "TOTAL", money(receipt.getTotal())));
         out.append(String.format("%-21s %11s%n", "CASH", money(receipt.getCash())));
         out.append(String.format("%-21s %11s%n", "CHANGE", money(receipt.getChange())));
         out.append(line(width, '=')).append("\n");
-        out.append(center("RECEIPT #" + receipt.getSaleId(), width)).append("\n");
-        out.append(center(String.valueOf(receipt.getSaleDate()), width)).append("\n");
-        out.append(center("Cashier: " + receipt.getCashier(), width)).append("\n");
         out.append("\n").append(center("Thank you for your purchase!", width)).append("\n");
         out.append(center("Please keep this receipt.", width)).append("\n");
         return out.toString();

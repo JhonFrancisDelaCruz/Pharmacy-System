@@ -47,9 +47,9 @@ public class RecoveryPinPanel extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(232, 245, 238));
+                g2.setColor(Theme.SURFACE);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
-                g2.setColor(Theme.GREEN);
+                g2.setColor(Theme.LINE);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
                 g2.dispose();
             }
@@ -66,7 +66,7 @@ public class RecoveryPinPanel extends JPanel {
         JLabel warning = new JLabel(UiHelper.wrap("This PIN is the <b>only</b> way to recover the Admin password. "
                 + "It is shown now and cannot be viewed again.", 360));
         warning.setForeground(Theme.MUTED);
-        JButton save = Theme.secondary(new JButton("Save PIN as .TXT"));
+        JButton save = Theme.secondary(new JButton("Save Recovery PIN (.txt)"));
         save.addActionListener(e -> savePin());
         JPanel middle = Theme.clear(new BorderLayout(0, 8));
         middle.add(warning, BorderLayout.NORTH);

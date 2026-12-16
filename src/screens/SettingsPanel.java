@@ -35,7 +35,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
     private JTextField storeContact;
     private JSpinner lowStock;
     private JSpinner nearExpiry;
-    private JCheckBox darkMode;
+    private JCheckBox darkMode;\n    private JCheckBox autoPrintReceipt;
 
     // Creates settings panel with the supplied values and prepares its required state.
     public SettingsPanel(User user) {
@@ -112,7 +112,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         Theme.spinner(lowStock);
         Theme.spinner(nearExpiry);
         lowStock.setPreferredSize(new Dimension(100, 34));
-        nearExpiry.setPreferredSize(new Dimension(100, 34));
+        nearExpiry.setPreferredSize(new Dimension(100, 34));\n\n        autoPrintReceipt = new JCheckBox("Automatically print receipt after each completed sale");\n        autoPrintReceipt.setSelected(settings.isAutoPrintReceipt());\n        autoPrintReceipt.setOpaque(false);\n        autoPrintReceipt.setForeground(Theme.TEXT);
 
         JPanel card = Theme.card(new GridBagLayout());
         card.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 22, 20, 22));
@@ -176,7 +176,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         settings.setStoreAddress(storeAddress.getText());
         settings.setStoreContact(storeContact.getText());
         settings.setLowStockThreshold((Integer) lowStock.getValue());
-        settings.setNearExpiryDays((Integer) nearExpiry.getValue());
+        settings.setNearExpiryDays((Integer) nearExpiry.getValue());\n        settings.setAutoPrintReceipt(autoPrintReceipt.isSelected());
         if (darkMode != null) {
             Theme.applyTheme(darkMode.isSelected());
             settings.setDarkMode(darkMode.isSelected());

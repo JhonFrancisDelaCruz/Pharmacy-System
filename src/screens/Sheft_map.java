@@ -1280,6 +1280,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
             } else {
                 UiHelper.warn(this, "Shelf " + chosenShelf + " still has medicines on it. Move them to another shelf first.");
             }
+        } catch (SecurityException e) {
+            UiHelper.warn(this, "Only an Admin can remove shelves. Log in using an Admin account.");
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }

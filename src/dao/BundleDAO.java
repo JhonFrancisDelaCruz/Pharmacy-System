@@ -91,10 +91,29 @@ public class BundleDAO {
     // Removes the selected  while enforcing the applicable rules.
     public void delete(int bundleId) throws SQLException {
         util.Session.requireAdmin();
-        try (Connection con = DBconnection.getConnection();
-                PreparedStatement ps = con.prepareStatement("DELETE FROM bundles WHERE bundle_id = ?")) {
-            ps.setInt(1, bundleId);
-            ps.executeUpdate();
+        try (Connection con = DBconnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                // Remove dependent rows first so deletion works without ON DELETE CASCADE.
+                try (PreparedStatement items = con.prepareStatement(
+                        "DELETE FROM bundle_items WHERE bundle_id = ?")) {
+                    items.setInt(1, bundleId);
+                    items.executeUpdate();
+                }
+                try (PreparedStatement bundle = con.prepareStatement(
+                        "DELETE FROM bundles WHERE bundle_id = ?")) {
+                    bundle.setInt(1, bundleId);
+                    int deleted = bundle.executeUpdate();
+                    if (deleted == 0) {
+                        con.rollback();
+                        return;
+                    }
+                }
+                con.commit();
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
         }
     }
 }

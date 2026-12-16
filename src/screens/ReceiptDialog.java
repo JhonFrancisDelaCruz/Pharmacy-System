@@ -3,6 +3,7 @@ package screens;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Font;
+import java.awt.Insets;
 import java.awt.Window;
 import java.awt.print.PrinterException;
 import javax.swing.JButton;
@@ -31,7 +32,8 @@ public final class ReceiptDialog {
                 JDialog.ModalityType.APPLICATION_MODAL);
         JTextArea preview = new JTextArea(format(receipt));
         preview.setEditable(false);
-        preview.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        preview.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+        preview.setMargin(new Insets(12, 12, 12, 12));
         preview.setBackground(Theme.SURFACE);
         preview.setForeground(Theme.TEXT);
         preview.setCaretPosition(0);
@@ -59,52 +61,69 @@ public final class ReceiptDialog {
         dialog.setLayout(new BorderLayout(10, 10));
         dialog.add(new JScrollPane(preview), BorderLayout.CENTER);
         dialog.add(actions, BorderLayout.SOUTH);
-        dialog.setSize(430, 620);
+        dialog.setSize(370, 570);
+        dialog.setMinimumSize(new java.awt.Dimension(340, 480));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
     }
 
     public static String format(Receipt receipt) {
+        final int width = 32; // compact layout suitable for common 58 mm receipt paper
         StringBuilder out = new StringBuilder();
-        String store = AppSettings.get().getStoreName();
-        out.append(center(store)).append("\n");
-        String address = AppSettings.get().getStoreAddress();
-        String contact = AppSettings.get().getStoreContact();
-        if (!address.isBlank()) out.append(center(address)).append("\n");
-        if (!contact.isBlank()) out.append(center(contact)).append("\n");
-        out.append("========================================\n");
-        out.append("RECEIPT #: ").append(receipt.getSaleId()).append("\n");
-        out.append("Date: ").append(receipt.getSaleDate()).append("\n");
-        out.append("Cashier: ").append(receipt.getCashier()).append("\n");
-        out.append("----------------------------------------\n");
-        out.append(String.format("%-22s %4s %10s%n", "ITEM", "QTY", "AMOUNT"));
-        out.append("----------------------------------------\n");
+
+        out.append(line(width, '-')).append("\n");
+        out.append(String.format("%-18s %4s %8s%n", "ITEM", "QTY", "AMOUNT"));
+        out.append(line(width, '-')).append("\n");
+
         for (Receipt.Line item : receipt.getItems()) {
-            String name = item.getMedicine();
-            if (name.length() > 22) name = name.substring(0, 22);
-            out.append(String.format("%-22s %4d %10s%n", name, item.getQuantity(),
-                    "₱" + item.getAmount().setScale(2, java.math.RoundingMode.HALF_UP)));
-            out.append("  Batch: ").append(item.getBatch())
-                    .append("  @ ₱").append(item.getUnitPrice().setScale(2,
-                            java.math.RoundingMode.HALF_UP)).append("\n");
+            String name = item.getMedicine() == null ? "" : item.getMedicine();
+            appendWrapped(out, name, 18);
+            out.append(String.format("%-18s %4d %8s%n", "", item.getQuantity(),
+                    money(item.getAmount())));
+            String batch = "Batch: " + (item.getBatch() == null ? "" : item.getBatch())
+                    + " | Unit: " + money(item.getUnitPrice());
+            appendWrapped(out, batch, width);
         }
-        out.append("----------------------------------------\n");
-        out.append(String.format("%-27s %12s%n", "TOTAL", money(receipt.getTotal())));
-        out.append(String.format("%-27s %12s%n", "CASH", money(receipt.getCash())));
-        out.append(String.format("%-27s %12s%n", "CHANGE", money(receipt.getChange())));
-        out.append("========================================\n");
-        out.append(center("Thank you for your purchase!")).append("\n");
-        out.append(center("Please keep this receipt.")).append("\n");
+
+        out.append(line(width, '-')).append("\n");
+        out.append(String.format("%-21s %11s%n", "TOTAL", money(receipt.getTotal())));
+        out.append(String.format("%-21s %11s%n", "CASH", money(receipt.getCash())));
+        out.append(String.format("%-21s %11s%n", "CHANGE", money(receipt.getChange())));
+        out.append(line(width, '=')).append("\n");
+        out.append(center("RECEIPT #" + receipt.getSaleId(), width)).append("\n");
+        out.append(center(String.valueOf(receipt.getSaleDate()), width)).append("\n");
+        out.append(center("Cashier: " + receipt.getCashier(), width)).append("\n");
+        out.append("\n").append(center("Thank you for your purchase!", width)).append("\n");
+        out.append(center("Please keep this receipt.", width)).append("\n");
         return out.toString();
+    }
+
+    private static String line(int width, char ch) {
+        return String.valueOf(ch).repeat(width);
+    }
+
+    private static void appendWrapped(StringBuilder out, String value, int width) {
+        if (value == null || value.isBlank()) {
+            out.append("\n");
+            return;
+        }
+        String remaining = value.trim();
+        while (remaining.length() > width) {
+            int split = remaining.lastIndexOf(' ', width);
+            if (split <= 0) split = width;
+            out.append(remaining, 0, split).append("\n");
+            remaining = remaining.substring(split).trim();
+        }
+        out.append(remaining).append("\n");
     }
 
     private static String money(java.math.BigDecimal value) {
         return "₱" + value.setScale(2, java.math.RoundingMode.HALF_UP);
     }
 
-    private static String center(String value) {
+    private static String center(String value, int width) {
         if (value == null) return "";
-        if (value.length() >= 40) return value;
-        return " ".repeat((40 - value.length()) / 2) + value;
+        if (value.length() >= width) return value;
+        return " ".repeat((width - value.length()) / 2) + value;
     }
 }

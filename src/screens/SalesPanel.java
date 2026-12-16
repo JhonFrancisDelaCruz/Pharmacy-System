@@ -317,6 +317,15 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         setBackground(Theme.PAGE);
         setOpaque(true);
 
+        // Reinstall the custom control renderers after every palette change.
+        Theme.combo(matches);
+        Theme.combo(discountBox);
+        Theme.spinner(quantity);
+        Theme.primary(addToCart);
+        Theme.primary(CompleteSale);
+        Theme.danger(removeConflict);
+        Theme.danger(logMissed);
+
         if (jLabel2 != null) {
             jLabel2.setForeground(Theme.TEXT);
         }
@@ -372,11 +381,32 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
             NewSaleTable.repaint();
         }
         if (jScrollPane1 != null) {
-            jScrollPane1.getViewport().setBackground(Theme.SURFACE);
             jScrollPane1.setBackground(Theme.SURFACE);
+            jScrollPane1.getViewport().setBackground(Theme.SURFACE);
+            jScrollPane1.getViewport().setOpaque(true);
+            Theme.scroll(jScrollPane1);
+            jScrollPane1.getViewport().setBackground(Theme.SURFACE);
         }
 
+        // Theme.page creates some labels and nested panels dynamically.
+        // Restyle the complete hierarchy after restoring screen-specific controls.
         Theme.restyleTree(this);
+        if (matches != null) {
+            matches.setBackground(Theme.SURFACE);
+            matches.setForeground(Theme.TEXT);
+        }
+        if (discountBox != null) {
+            discountBox.setBackground(Theme.SURFACE);
+            discountBox.setForeground(Theme.TEXT);
+        }
+        if (quantity != null) {
+            quantity.setBackground(Theme.SURFACE);
+            quantity.setForeground(Theme.TEXT);
+            if (quantity.getEditor() instanceof JSpinner.DefaultEditor editor) {
+                editor.getTextField().setBackground(Theme.SURFACE);
+                editor.getTextField().setForeground(Theme.TEXT);
+            }
+        }
         revalidate();
         repaint();
     }

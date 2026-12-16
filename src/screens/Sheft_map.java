@@ -791,6 +791,8 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
     private final java.util.Map<String, Cell> cells = new java.util.LinkedHashMap<>();
     private List<ShelfDAO.Shelf> shelves = new ArrayList<>();
     private final JPanel gridHolder = Theme.clear(new BorderLayout());
+    private JScrollPane gridScroll;
+    private JScrollPane shelfListScroll;
     private String chosenShelf = null;
     private final javax.swing.JTextField finder = new javax.swing.JTextField();
     private final JComboBox<Product> matches = new JComboBox<>();
@@ -812,8 +814,11 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         jButton1.addActionListener(e -> saveLocation());
         matches.addActionListener(e -> showFound());
 
-        JScrollPane gridScroll = new JScrollPane(gridHolder);
+        gridScroll = new JScrollPane(gridHolder);
+        gridHolder.setOpaque(false);
         Theme.scroll(gridScroll);
+        gridScroll.setBackground(Theme.SURFACE);
+        gridScroll.getViewport().setOpaque(true);
         gridScroll.getViewport().setBackground(Theme.SURFACE);
         JPanel gridCard = Theme.card(new BorderLayout());
         gridCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -852,9 +857,9 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         javax.swing.JList<String> list = new javax.swing.JList<>(shelfList);
         JPanel onShelf = Theme.card(new BorderLayout(0, 6));
         onShelf.add(shelfTitle, BorderLayout.NORTH);
-        JScrollPane listScroll = new JScrollPane(list);
-        Theme.list(list, listScroll);
-        onShelf.add(listScroll);
+        shelfListScroll = new JScrollPane(list);
+        Theme.list(list, shelfListScroll);
+        onShelf.add(shelfListScroll);
 
         JPanel top = Theme.clear(new GridBagLayout());
         GridBagConstraints stack = new GridBagConstraints();
@@ -879,6 +884,50 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
         remove.addActionListener(e -> removeShelf());
         Theme.page(this, jLabel1, "Every shelf has a name like A1, A2 or B3. Find a medicine or set where it goes",
                 UiHelper.row(remove, add), body, null);
+
+        applyShelfTheme();
+        util.AppSettings.get().addListener(this::applyShelfTheme);
+    }
+
+    /** Refresh every shelf-map control when Light/Dark Mode changes. */
+    private void applyShelfTheme() {
+        setOpaque(true);
+        setBackground(Theme.PAGE);
+        finder.setBackground(Theme.SURFACE);
+        finder.setForeground(Theme.TEXT);
+        finder.setCaretColor(Theme.TEXT);
+        Theme.combo(matches);
+        Theme.combo(shelfBox);
+        Theme.primary(jButton1);
+
+        jLabel1.setForeground(Theme.TEXT);
+        foundName.setForeground(Theme.TEXT);
+        foundCategory.setForeground(Theme.MUTED);
+        foundWhere.setForeground(Theme.GREEN);
+        foundStock.setForeground(Theme.MUTED);
+        shelfTitle.setForeground(Theme.MUTED);
+
+        if (gridScroll != null) {
+            Theme.scroll(gridScroll);
+            gridScroll.setBackground(Theme.SURFACE);
+            gridScroll.getViewport().setOpaque(true);
+            gridScroll.getViewport().setBackground(Theme.SURFACE);
+        }
+        if (shelfListScroll != null) {
+            Theme.list((javax.swing.JList<?>) shelfListScroll.getViewport().getView(), shelfListScroll);
+            shelfListScroll.setBackground(Theme.SURFACE);
+            shelfListScroll.getViewport().setOpaque(true);
+            shelfListScroll.getViewport().setBackground(Theme.SURFACE);
+        }
+
+        Theme.restyleTree(this);
+        // Custom-painted shelf cells read the live palette; refresh their text too.
+        for (Cell cell : cells.values()) {
+            cell.updateLabels();
+            cell.repaint();
+        }
+        revalidate();
+        repaint();
     }
 
     // Handles the heading operation for this screen.

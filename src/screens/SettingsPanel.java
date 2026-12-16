@@ -136,6 +136,10 @@ public class SettingsPanel extends JPanel implements Refreshable {
         card.add(lowStock, c);
         card.add(label("Near-expiry warning (days before expiry)"), c);
         card.add(nearExpiry, c);
+        card.add(gap(12), c);
+        card.add(section("Receipt printing"), c);
+        card.add(autoPrintReceipt, c);
+        card.add(label("When enabled, completed sales print directly to the Windows default printer without opening the receipt preview."), c);
         return wrap(card);
     }
 

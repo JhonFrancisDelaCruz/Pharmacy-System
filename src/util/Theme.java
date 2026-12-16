@@ -8,6 +8,7 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.*;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.text.JTextComponent;
 
 /** The look of the whole program: colors, fonts and styled Swing controls. */
 public class Theme {
@@ -1075,7 +1076,7 @@ public class Theme {
                 // Handles the paint thumb operation for this utility.
                 protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
                     Graphics2D g2 = smooth(g);
-                    g2.setColor(thumbColor);
+                    g2.setColor(isDark() ? new Color(75, 85, 99) : new Color(200, 207, 214));
                     g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 6, 6);
                     g2.dispose();
                 }

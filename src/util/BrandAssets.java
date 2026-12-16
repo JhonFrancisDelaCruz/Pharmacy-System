@@ -56,7 +56,7 @@ public final class BrandAssets {
         int height = source.getHeight();
         if (width < 8 || height < 8) return source;
 
-        int[][] corners = {
+        int[] corners = {
             source.getRGB(0, 0), source.getRGB(width - 1, 0),
             source.getRGB(0, height - 1), source.getRGB(width - 1, height - 1)
         };

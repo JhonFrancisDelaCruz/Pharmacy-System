@@ -40,11 +40,13 @@ public class LoginFrame extends JFrame {
     // Load the pharmacy image from src/components/imgs.
     private final java.awt.Image loginImage = loadLoginImage();
 
+    // Loads the required data from its configured source.
     private static java.awt.Image loadLoginImage() {
         java.net.URL url = LoginFrame.class.getResource("/components/imgs/medicines.jpeg");
         return url == null ? null : new javax.swing.ImageIcon(url).getImage();
     }
 
+    // Creates login frame with the supplied values and prepares its required state.
     public LoginFrame() {
         setTitle("PharmaStock - Login");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -53,9 +55,12 @@ public class LoginFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    // Configures the required controls and prepares the screen.
     private void build() {
         JPanel hero = new JPanel(new GridBagLayout()) {
             @Override
+
+            // Draws the custom component using its current state.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 if (loginImage != null && loginImage.getWidth(this) > 0 && loginImage.getHeight(this) > 0) {
@@ -138,6 +143,7 @@ public class LoginFrame extends JFrame {
         SwingFocus.later(usernameField);
     }
 
+    // Handles the login operation for this screen.
     private void login() {
         String username = usernameField.getText() == null ? "" : usernameField.getText().trim();
         String typed = new String(password.getPassword());
@@ -177,6 +183,7 @@ public class LoginFrame extends JFrame {
         }
     }
 
+    // Reloads the latest data and refreshes the displayed controls.
     private void refreshServerStatus() {
         new javax.swing.SwingWorker<Boolean, Void>() {
             @Override protected Boolean doInBackground() {
@@ -196,6 +203,7 @@ public class LoginFrame extends JFrame {
         }.execute();
     }
 
+    // Displays the requested information to the user.
     private void openApp(User user) throws SQLException {
         if (user.mustChangePassword()) {
             if (!ForcePasswordChangeDialog.show(this, user)) {
@@ -211,6 +219,7 @@ public class LoginFrame extends JFrame {
     }
 
     /** Staff password resets are Admin-managed; Admin recovery requires the saved Recovery PIN. */
+
     private void forgotPassword() {
         int choice = javax.swing.JOptionPane.showConfirmDialog(this,
                 "<html><b>Staff accounts</b><br>"
@@ -235,6 +244,7 @@ public class LoginFrame extends JFrame {
     }
 
     private static final class SwingFocus {
+        // Schedules focus on a component after Swing finishes the current UI update.
         static void later(java.awt.Component component) {
             javax.swing.SwingUtilities.invokeLater(component::requestFocusInWindow);
         }

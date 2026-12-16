@@ -38,6 +38,7 @@ public class SaleDAO {
         }
     }
 
+    // Adds the supplied record to the database.
     private int insertSale(Connection con, int userId, BigDecimal total, BigDecimal cash) throws SQLException {
         String sql = "INSERT INTO sales (user_id, total, cash) VALUES (?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -52,6 +53,7 @@ public class SaleDAO {
         }
     }
 
+    // Handles the deduct operation for this class.
     private void deduct(Connection con, int saleId, SaleItem item, BigDecimal paidEach) throws SQLException {
         String select = "SELECT batch_id, quantity, expiry_date FROM batches "
                 + "WHERE product_id = ? AND quantity > 0 ORDER BY expiry_date IS NULL, expiry_date FOR UPDATE";
@@ -76,6 +78,7 @@ public class SaleDAO {
         }
     }
 
+    // Handles the sell from batch operation for this class.
     private void sellFromBatch(Connection con, int saleId, int batchId, int quantity, BigDecimal price)
             throws SQLException {
         try (PreparedStatement item = con.prepareStatement(
@@ -93,15 +96,18 @@ public class SaleDAO {
         }
     }
 
+    // Handles the total sales operation for this class.
     public BigDecimal totalSales(YearMonth month) throws SQLException {
         return sum("SELECT COALESCE(SUM(total), 0) FROM sales WHERE sale_date >= ? AND sale_date < ?", month);
     }
 
+    // Handles the expired loss operation for this class.
     public BigDecimal expiredLoss(YearMonth month) throws SQLException {
         return sum("SELECT COALESCE(SUM(loss), 0) FROM disposals WHERE disposed_at >= ? AND disposed_at < ?", month);
     }
 
     /** Rows of {medicine, units sold, sales amount}, best seller first. */
+
     public List<Object[]> bestSellers(YearMonth month) throws SQLException {
         String sql = "SELECT p.name, SUM(i.quantity), SUM(i.quantity * i.price) FROM sale_items i "
                 + "JOIN sales s ON s.sale_id = i.sale_id JOIN batches b ON b.batch_id = i.batch_id "
@@ -121,6 +127,7 @@ public class SaleDAO {
         return rows;
     }
 
+    // Handles the sum operation for this class.
     private BigDecimal sum(String sql, YearMonth month) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql)) {
@@ -132,6 +139,7 @@ public class SaleDAO {
         }
     }
 
+    // Handles the range operation for this class.
     private void range(PreparedStatement ps, YearMonth month) throws SQLException {
         ps.setTimestamp(1, Timestamp.valueOf(month.atDay(1).atStartOfDay()));
         ps.setTimestamp(2, Timestamp.valueOf(month.plusMonths(1).atDay(1).atStartOfDay()));

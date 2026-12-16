@@ -39,15 +39,18 @@ public class ReorderDAO {
         public String reason;
         public BigDecimal unitCost;
 
+        // Handles the cost operation for this class.
         public BigDecimal cost() {
             return unitCost.multiply(BigDecimal.valueOf(quantity));
         }
 
+        // Returns whether can order is true.
         public boolean canOrder() {
             return quantity > 0 && supplierId != 0;
         }
     }
 
+    // Handles the suggestions operation for this class.
     public List<Suggestion> suggestions() throws SQLException {
         List<Product> products = new ProductDAO().search("");
         Map<Integer, Integer> sold = sums("SELECT b.product_id, SUM(i.quantity) FROM sale_items i "
@@ -112,6 +115,7 @@ public class ReorderDAO {
     }
 
     /** Saves one purchase order per supplier. Returns how many orders were made. */
+
     public int createOrders(List<Suggestion> chosen) throws SQLException {
         Map<Integer, List<Suggestion>> bySupplier = new LinkedHashMap<>();
         for (Suggestion s : chosen) {
@@ -160,6 +164,7 @@ public class ReorderDAO {
     }
 
     /** Supplier of the newest batch of each product: {id, name}. */
+
     private Map<Integer, Object[]> suppliers() throws SQLException {
         String sql = "SELECT b.product_id, s.supplier_id, s.name FROM batches b "
                 + "JOIN suppliers s ON s.supplier_id = b.supplier_id "
@@ -175,6 +180,7 @@ public class ReorderDAO {
         return map;
     }
 
+    // Handles the sums operation for this class.
     private Map<Integer, Integer> sums(String sql, LocalDate since) throws SQLException {
         Map<Integer, Integer> map = new HashMap<>();
         try (Connection con = DBconnection.getConnection();

@@ -11,6 +11,7 @@ import model.Supplier;
 
 public class SupplierDAO {
 
+    // Handles the search operation for this class.
     public List<Supplier> search(String keyword) throws SQLException {
         String sql = "SELECT supplier_id, name, contact_person, phone, address FROM suppliers "
                 + "WHERE name LIKE ? OR contact_person LIKE ? ORDER BY supplier_id";
@@ -20,6 +21,7 @@ public class SupplierDAO {
             ps.setString(1, "%" + keyword.trim() + "%");
             ps.setString(2, "%" + keyword.trim() + "%");
             try (ResultSet rs = ps.executeQuery()) {
+                // Creates while with the supplied values and prepares its required state.
                 while (rs.next()) {
                     list.add(new Supplier(rs.getInt(1), rs.getString(2), rs.getString(3),
                             rs.getString(4), rs.getString(5)));
@@ -30,6 +32,7 @@ public class SupplierDAO {
     }
 
     /** Inserts when the id is 0, otherwise updates. */
+
     public void save(Supplier s) throws SQLException {
         String sql = s.getId() == 0
                 ? "INSERT INTO suppliers (name, contact_person, phone, address) VALUES (?, ?, ?, ?)"
@@ -47,6 +50,7 @@ public class SupplierDAO {
         }
     }
 
+    // Removes the selected record while enforcing the applicable rules.
     public void delete(int id) throws SQLException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection();

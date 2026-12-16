@@ -37,10 +37,12 @@ public class SettingsPanel extends JPanel implements Refreshable {
     private JSpinner nearExpiry;
     private JCheckBox darkMode;
 
+    // Creates settings panel with the supplied values and prepares its required state.
     public SettingsPanel(User user) {
         build();
     }
 
+    // Configures the required controls and prepares the screen.
     private void build() {
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(Theme.font(Font.PLAIN, 13));
@@ -58,6 +60,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
                 actions, tabs, null);
     }
 
+    // Handles the discount tab operation for this screen.
     private JPanel discountTab() {
         seniorPct = new JSpinner(new SpinnerNumberModel(settings.getSeniorDiscountPercent(), 0, 100, 1));
         pwdPct = new JSpinner(new SpinnerNumberModel(settings.getPwdDiscountPercent(), 0, 100, 1));
@@ -92,6 +95,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return wrap(card);
     }
 
+    // Handles the general tab operation for this screen.
     private JPanel generalTab() {
         storeName = new JTextField(settings.getStoreName());
         storeAddress = new JTextField(settings.getStoreAddress());
@@ -129,6 +133,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return wrap(card);
     }
 
+    // Handles the appearance tab operation for this screen.
     private JPanel appearanceTab() {
         darkMode = new JCheckBox("Enable dark mode");
         darkMode.setSelected(settings.isDarkMode());
@@ -161,6 +166,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return wrap(card);
     }
 
+    // Saves the supplied values to the configured data store.
     private void saveAll() {
         settings.setSeniorDiscountPercent((Integer) seniorPct.getValue());
         settings.setPwdDiscountPercent((Integer) pwdPct.getValue());
@@ -180,8 +186,11 @@ public class SettingsPanel extends JPanel implements Refreshable {
     }
 
     @Override
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() { }
 
+    // Handles the wrap operation for this screen.
     private static JPanel wrap(JPanel card) {
         JPanel outer = Theme.clear(new BorderLayout());
         outer.setBackground(Theme.PAGE);
@@ -195,6 +204,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return outer;
     }
 
+    // Handles the gbc operation for this screen.
     private static GridBagConstraints gbc() {
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -205,6 +215,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return c;
     }
 
+    // Handles the section operation for this screen.
     private static JLabel section(String text) {
         JLabel l = new JLabel(text);
         l.setFont(Theme.font(Font.BOLD, 15));
@@ -212,6 +223,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return l;
     }
 
+    // Handles the label operation for this screen.
     private static JLabel label(String text) {
         JLabel l = new JLabel(text);
         l.setForeground(Theme.MUTED);
@@ -219,6 +231,7 @@ public class SettingsPanel extends JPanel implements Refreshable {
         return l;
     }
 
+    // Handles the gap operation for this screen.
     private static JPanel gap(int h) {
         JPanel p = Theme.clear(new FlowLayout());
         p.setPreferredSize(new Dimension(10, h));

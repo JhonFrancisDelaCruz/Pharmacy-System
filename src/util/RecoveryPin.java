@@ -13,25 +13,30 @@ public class RecoveryPin {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    // Creates recovery pin with the supplied values and prepares its required state.
     private RecoveryPin() {
     }
 
     /** A new random PIN such as 4829-7310. */
+
     public static String generate() {
         String digits = String.format("%08d", RANDOM.nextInt(100_000_000));
         return digits.substring(0, 4) + "-" + digits.substring(4);
     }
 
     /** Keeps only the digits, so "4829 7310" and "4829-7310" mean the same PIN. */
+
     public static String normalize(String typed) {
         return typed == null ? "" : typed.replaceAll("[^0-9]", "");
     }
 
+    // Returns whether is valid is true.
     public static boolean isValid(String typed) {
         return normalize(typed).length() == 8;
     }
 
     /** Writes the .txt file the Admin keeps. */
+
     public static void saveTo(Path file, String adminName, String pin) throws IOException {
         String when = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         String text = "PharmaStock - Admin Recovery PIN\r\n"

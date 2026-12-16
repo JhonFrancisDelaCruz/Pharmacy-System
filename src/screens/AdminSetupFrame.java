@@ -34,6 +34,7 @@ public class AdminSetupFrame extends JFrame {
     private final JButton complete = new JButton("Complete Setup");
     private final RecoveryPinPanel pinPanel;
 
+    // Creates admin setup frame with the supplied values and prepares its required state.
     public AdminSetupFrame() {
         setTitle("PharmaStock - First-time setup");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -46,9 +47,12 @@ public class AdminSetupFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    // Configures the required controls and prepares the screen.
     private void build() {
         JPanel hero = new JPanel(new GridBagLayout()) {
             @Override
+
+            // Draws the custom component using its current state.
             protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 g2.setPaint(new java.awt.GradientPaint(0, 0, Theme.SIDEBAR, getWidth(), getHeight(), Theme.GREEN));
@@ -117,6 +121,7 @@ public class AdminSetupFrame extends JFrame {
         add(right, BorderLayout.CENTER);
     }
 
+    // Handles the complete setup operation for this screen.
     private void completeSetup() {
         if (!pinPanel.getCheckbox().isSelected()) {
             return;   // button is disabled anyway; this is a second guard

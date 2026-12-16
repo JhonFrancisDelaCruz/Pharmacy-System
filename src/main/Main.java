@@ -9,7 +9,11 @@ import util.AppSettings;
 import util.Theme;
 /** Entry point for the host and client laptops. */
 public class Main {
+        // Starts the desktop application on Swing's event-dispatch thread.
+
     public static void main(String[] args){Theme.applyTheme(AppSettings.get().isDarkMode());java.awt.EventQueue.invokeLater(Main::start);}
+
+    // Handles the start operation for this class.
     private static void start(){
         MySqlBootstrap.startIfInstalled();
         while(true)try{

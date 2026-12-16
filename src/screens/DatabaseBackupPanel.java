@@ -16,6 +16,7 @@ import util.UiHelper;
 
 /** Admin-only database export and restore controls. */
 public class DatabaseBackupPanel extends JPanel implements Refreshable {
+    // Creates database backup panel with the supplied values and prepares its required state.
     public DatabaseBackupPanel() {
         Session.requireAdmin();
         setLayout(new BorderLayout(0, 14));
@@ -45,6 +46,7 @@ public class DatabaseBackupPanel extends JPanel implements Refreshable {
         add(body, BorderLayout.CENTER);
     }
 
+    // Handles the backup operation for this screen.
     private void backup() {
         Session.requireAdmin();
         JFileChooser chooser = new JFileChooser();
@@ -61,6 +63,7 @@ public class DatabaseBackupPanel extends JPanel implements Refreshable {
         }
     }
 
+    // Handles the restore operation for this screen.
     private void restore() {
         Session.requireAdmin();
         if (!UiHelper.confirm(this, "Restoring will replace existing database tables and data. Continue only if you have a backup.")) return;

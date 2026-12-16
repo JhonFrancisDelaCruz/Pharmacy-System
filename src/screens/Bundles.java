@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package screens;
 
 import dao.BundleDAO;
@@ -25,6 +21,7 @@ import util.UiHelper;
 
 public class Bundles extends javax.swing.JPanel implements util.Refreshable {
 
+    // Creates bundles with the supplied values and prepares its required state.
     public Bundles() {
         initComponents();
         setup();
@@ -32,6 +29,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    // Builds the form controls managed by the NetBeans Swing Form Editor.
     private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
@@ -197,6 +195,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
                 false, false, false, true, false
             };
 
+            // Returns whether is cell editable is true.
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
@@ -267,13 +266,13 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-
     private DefaultTableModel model;
     private List<Bundle> bundles = new ArrayList<>();
     private Bundle current = new Bundle(0, "");
     private final JTextField nameField = new JTextField();
     private final JPanel cards = UiHelper.row();
 
+    // Updates p with the supplied value.
     private void setup() {
         model = UiHelper.setupTable(jTable1, "Medicine", "Qty", "Price", "Subtotal");
         jTable1.setAutoCreateRowSorter(false);
@@ -313,6 +312,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
 
     private final JButton newButton = new JButton("New bundle");
 
+    // Handles the new bundle button operation for this screen.
     private JButton newBundleButton() {
         newButton.addActionListener(e -> {
             current = new Bundle(0, "");
@@ -322,6 +322,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         return newButton;
     }
 
+    // Reloads the latest data and refreshes the displayed controls.
     @Override
     public void refresh() {
         try {
@@ -342,6 +343,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
     }
 
     /** One selectable card for each saved bundle. */
+
     private void showCards() {
         cards.removeAll();
         ButtonGroup group = new ButtonGroup();
@@ -363,12 +365,14 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         cards.repaint();
     }
 
+    // Displays the requested information to the user.
     private void showCurrent() {
         nameField.setText(current.getName());
         showItems();
     }
 
     /** Refreshes only the item table, so a name that is being typed is kept. */
+
     private void showItems() {
         model.setRowCount(0);
         for (Bundle.Item item : current.getItems()) {
@@ -377,6 +381,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
+    // Handles the add item operation for this screen.
     private void addItem() {
         try {
             JComboBox<Product> products = new JComboBox<>(new ProductDAO().search("").toArray(new Product[0]));
@@ -409,6 +414,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
+    // Removes the selected record while enforcing the applicable rules.
     private void removeItem() {
         int row = jTable1.getSelectedRow();
         if (row < 0) {
@@ -419,6 +425,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         showItems();
     }
 
+    // Saves the supplied values to the configured data store.
     private void save() {
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
@@ -443,6 +450,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
+    // Removes the selected record while enforcing the applicable rules.
     private void deleteBundle() {
         if (current.getId() == 0) {
             UiHelper.warn(this, "Choose a saved bundle first.");

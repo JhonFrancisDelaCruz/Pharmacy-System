@@ -17,6 +17,7 @@ public class InteractionDAO {
         public final int second;
         public final String warning;
 
+        // Creates conflict with the supplied values and prepares its required state.
         Conflict(int first, int second, String warning) {
             this.first = first;
             this.second = second;
@@ -25,6 +26,7 @@ public class InteractionDAO {
     }
 
     /** Checks every pair of medicine names against the drug_interactions table. */
+
     public List<Conflict> check(List<String> names) throws SQLException {
         List<Conflict> found = new ArrayList<>();
         if (names.size() < 2) {

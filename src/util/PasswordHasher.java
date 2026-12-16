@@ -20,9 +20,11 @@ public class PasswordHasher {
     // no 0/O, 1/l/I so a temporary password is easy to read out loud or copy by hand
     private static final String TEMP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
 
+    // Creates password hasher with the supplied values and prepares its required state.
     private PasswordHasher() {
     }
 
+    // Returns whether hash is true.
     public static String hash(String secret) {
         byte[] salt = new byte[SALT_BYTES];
         RANDOM.nextBytes(salt);
@@ -32,6 +34,7 @@ public class PasswordHasher {
     }
 
     /** False for a wrong secret, and also for old or malformed hashes. */
+
     public static boolean verify(String secret, String stored) {
         if (secret == null || stored == null) {
             return false;
@@ -50,6 +53,7 @@ public class PasswordHasher {
     }
 
     /** A random 10-character password for a new or reset staff account. */
+
     public static String temporaryPassword() {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < 10; i++) {
@@ -58,6 +62,7 @@ public class PasswordHasher {
         return text.toString();
     }
 
+    // Handles the derive operation for this utility.
     private static byte[] derive(String secret, byte[] salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(secret.toCharArray(), salt, iterations, KEY_BITS);
         try {

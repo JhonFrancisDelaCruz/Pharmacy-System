@@ -47,6 +47,7 @@ public class AdminRecoveryDialog extends JDialog {
     private String newPassword;     // chosen in step 2
     private RecoveryPinPanel newPinPanel;
 
+    // Creates admin recovery dialog with the supplied values and prepares its required state.
     public AdminRecoveryDialog(JFrame owner, User admin) {
         super(owner, "Admin password recovery", true);
         this.admin = admin;
@@ -57,6 +58,7 @@ public class AdminRecoveryDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
+    // Configures the required controls and prepares the screen.
     private void build() {
         step.setForeground(Theme.MUTED);
         step.setFont(Theme.font(Font.BOLD, 11));
@@ -74,6 +76,7 @@ public class AdminRecoveryDialog extends JDialog {
         goTo("pin", 1);
     }
 
+    // Handles the go to operation for this screen.
     private void goTo(String card, int number) {
         step.setText("STEP " + number + " OF 3");
         cards.show(stack, card);
@@ -104,6 +107,7 @@ public class AdminRecoveryDialog extends JDialog {
         return form(new Object[][]{{heading, 0}, {note, 6}, {pinField, 18}, {verifyButton, 18}, {cancel, 8}});
     }
 
+    // Handles the verify pin operation for this screen.
     private void verifyPin() {
         if (!RecoveryPin.isValid(pinField.getText())) {
             UiHelper.warn(this, "The Recovery PIN is 8 digits, for example 4829-7310.");
@@ -147,6 +151,7 @@ public class AdminRecoveryDialog extends JDialog {
             {new JLabel("Confirm new password"), 10}, {confirm, 5}, {continueButton, 18}, {cancelButton(), 8}});
     }
 
+    // Handles the choose password operation for this screen.
     private void choosePassword() {
         try {
             newPassword = Validator.newPassword(new String(password.getPassword()), new String(confirm.getPassword()));
@@ -177,6 +182,7 @@ public class AdminRecoveryDialog extends JDialog {
         return form(new Object[][]{{heading, 0}, {note, 6}, {pinHolder, 14}, {save, 18}, {cancelButton(), 8}});
     }
 
+    // Saves the supplied values to the configured data store.
     private void saveAll() {
         if (newPinPanel == null || !newPinPanel.getCheckbox().isSelected()) {
             return;
@@ -203,12 +209,14 @@ public class AdminRecoveryDialog extends JDialog {
         return label;
     }
 
+    // Returns whether cancel button is true.
     private JButton cancelButton() {
         JButton cancel = Theme.secondary(new JButton("Cancel"));
         cancel.addActionListener(e -> dispose());
         return cancel;
     }
 
+    // Handles the form operation for this screen.
     private JPanel form(Object[][] rows) {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);

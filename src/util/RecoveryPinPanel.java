@@ -31,6 +31,7 @@ public class RecoveryPinPanel extends JPanel {
     private final java.util.function.Supplier<String> adminName;
     private final JCheckBox acknowledged;
 
+    // Creates recovery pin panel with the supplied values and prepares its required state.
     public RecoveryPinPanel(String pin, java.util.function.Supplier<String> adminName, String checkboxText) {
         this.pin = pin;
         this.adminName = adminName;
@@ -41,6 +42,7 @@ public class RecoveryPinPanel extends JPanel {
         number.setFont(Theme.font(java.awt.Font.BOLD, 40));
         number.setForeground(Theme.GREEN);
         JPanel box = new JPanel(new BorderLayout()) {
+            // Draws the custom component using the active theme.
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -79,19 +81,23 @@ public class RecoveryPinPanel extends JPanel {
         add(acknowledged, BorderLayout.SOUTH);
     }
 
+    // Returns the current checkbox value.
     public JCheckBox getCheckbox() {
         return acknowledged;
     }
 
+    // Returns the current pin value.
     public String getPin() {
         return pin;
     }
 
+    // Returns the current maximum size value.
     @Override
     public Dimension getMaximumSize() {
         return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
+    // Saves the supplied values to the configured data store.
     private void savePin() {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Save Recovery PIN");

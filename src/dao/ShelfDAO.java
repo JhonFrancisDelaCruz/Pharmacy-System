@@ -18,19 +18,26 @@ public class ShelfDAO {
         private final String rack;
         private final int number;
 
+        // Creates shelf with the supplied values and prepares its required state.
         public Shelf(String rack, int number) {
             this.rack = rack;
             this.number = number;
         }
 
+        // Returns the current rack value.
         public String getRack() { return rack; }
+
+        // Returns the current number value.
         public int getNumber() { return number; }
 
+        // Returns the current code value.
         public String getCode() {
             return rack + number;
         }
 
         @Override
+
+        // Handles the to string operation for this class.
         public String toString() {
             return getCode();
         }
@@ -39,6 +46,7 @@ public class ShelfDAO {
     private static boolean ready;
 
     /** Creates the shelves table the first time it is needed, so older databases keep working. */
+
     private static synchronized void prepare(Connection con) throws SQLException {
         if (ready) {
             return;
@@ -61,6 +69,7 @@ public class ShelfDAO {
         ready = true;
     }
 
+    // Finds matching records using the supplied search criteria.
     public List<Shelf> findAll() throws SQLException {
         List<Shelf> list = new ArrayList<>();
         try (Connection con = DBconnection.getConnection()) {
@@ -76,6 +85,7 @@ public class ShelfDAO {
     }
 
     /** Adds a shelf. Returns false when it already exists. */
+
     public boolean add(String rack, int number) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             prepare(con);
@@ -89,6 +99,7 @@ public class ShelfDAO {
     }
 
     /** Removes a shelf that has no medicine on it. Returns false when medicines are still there. */
+
     public boolean remove(String rack, int number) throws SQLException {
         util.Session.requireAdmin();
         try (Connection con = DBconnection.getConnection()) {

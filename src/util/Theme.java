@@ -25,9 +25,11 @@ public class Theme {
 
     private static boolean dark;
 
+    // Creates theme with the supplied values and prepares its required state.
     private Theme() {
     }
 
+    // Returns whether the dark theme is currently active.
     public static boolean isDark() {
         return dark;
     }
@@ -64,15 +66,18 @@ public class Theme {
     }
 
     /** Soft selection / hover fills that work in light and dark mode. */
+
     public static Color selectionFill() {
         return isDark() ? new Color(83, 55, 43) : new Color(247, 231, 220);
     }
 
+    // Returns the hover background color for the active theme.
     public static Color hoverFill() {
         return isDark() ? new Color(36, 44, 54) : new Color(246, 248, 249);
     }
 
     /** Re-apply UIManager colors and restyle open windows for the current palette. */
+
     public static void refreshOpenWindows() {
         for (Window w : Window.getWindows()) {
             if (w == null || !w.isDisplayable()) {
@@ -86,6 +91,7 @@ public class Theme {
     }
 
     /** Push current Theme colors onto common Swing controls. */
+
     public static void restyleTree(Component root) {
         if (root == null) {
             return;
@@ -167,11 +173,13 @@ public class Theme {
         }
     }
 
+    // Creates a font using the application's standard typeface.
     public static Font font(int style, int size) {
         return new Font("Segoe UI", style, size);
     }
 
     /** Call once before any window is created. */
+
     public static void install() {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
@@ -229,6 +237,8 @@ public class Theme {
     private static class CheckIcon implements Icon {
 
         @Override
+
+        // Draws the checkbox icon according to its selected and enabled states.
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = smooth(g);
             boolean on = c instanceof AbstractButton b && b.isSelected();
@@ -246,11 +256,15 @@ public class Theme {
         }
 
         @Override
+
+        // Returns the checkbox icon's drawing width.
         public int getIconWidth() {
             return 17;
         }
 
         @Override
+
+        // Returns the checkbox icon's drawing height.
         public int getIconHeight() {
             return 17;
         }
@@ -262,10 +276,12 @@ public class Theme {
         return style(b, "primary");
     }
 
+    // Styles a button as a secondary action.
     public static JButton secondary(JButton b) {
         return style(b, "secondary");
     }
 
+    // Styles a button as a destructive action.
     public static JButton danger(JButton b) {
         return style(b, "danger");
     }
@@ -278,6 +294,8 @@ public class Theme {
         b.putClientProperty("theme.kind", kind);
         b.setUI(new BasicButtonUI() {
             @Override
+
+            // Draws the component using its current state and theme colors.
             public void paint(Graphics g, JComponent c) {
                 String k = String.valueOf(c.getClientProperty("theme.kind"));
                 Color fill;
@@ -314,9 +332,12 @@ public class Theme {
     }
 
     /** A button that looks like a text link. */
+
     public static JButton link(JButton b) {
         b.setUI(new BasicButtonUI() {
             @Override
+
+            // Draws the component using its current state and theme colors.
             public void paint(Graphics g, JComponent c) {
                 c.setForeground(GREEN);
                 super.paint(g, c);
@@ -337,6 +358,8 @@ public class Theme {
     public static JButton nav(JButton b) {
         b.setUI(new BasicButtonUI() {
             @Override
+
+            // Draws the component using its current state and theme colors.
             public void paint(Graphics g, JComponent c) {
                 boolean selected = Boolean.TRUE.equals(c.getClientProperty("selected"));
                 boolean hover = ((AbstractButton) c).getModel().isRollover();
@@ -363,9 +386,12 @@ public class Theme {
     }
 
     /** A toggle button drawn as a selectable chip or card (used for bundle cards). */
+
     public static void chip(AbstractButton b) {
         b.setUI(new BasicToggleButtonUI() {
             @Override
+
+            // Draws the component using its current state and theme colors.
             public void paint(Graphics g, JComponent c) {
                 boolean on = ((AbstractButton) c).isSelected();
                 boolean hover = ((AbstractButton) c).getModel().isRollover();
@@ -388,6 +414,7 @@ public class Theme {
         b.setBorder(new EmptyBorder(6, 12, 6, 12));
     }
 
+    // Removes the default button background and focus decoration.
     private static void flat(JButton b) {
         b.setOpaque(false);
         b.setContentAreaFilled(false);
@@ -404,16 +431,20 @@ public class Theme {
         private final String hint;
         private final boolean clearable;
 
+        // Creates round border with the supplied values and prepares its required state.
         RoundBorder(String hint) {
             this(hint, false);
         }
 
+        // Creates round border with the supplied values and prepares its required state.
         RoundBorder(String hint, boolean clearable) {
             this.hint = hint;
             this.clearable = clearable;
         }
 
         @Override
+
+        // Draws the rounded border and optional field hint.
         public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {
             Graphics2D g2 = smooth(g);
             Shape round = new RoundRectangle2D.Float(x + .5f, y + .5f, w - 1, h - 1, 10, 10);
@@ -443,17 +474,22 @@ public class Theme {
         }
 
         @Override
+
+        // Returns the space required around the custom border.
         public Insets getBorderInsets(Component c, Insets i) {
             i.set(8, 12, 8, clearable ? 32 : 12);
             return i;
         }
 
         @Override
+
+        // Returns the space required around the custom border.
         public Insets getBorderInsets(Component c) {
             return new Insets(8, 12, 8, clearable ? 32 : 12);
         }
     }
 
+    // Handles the field operation for this utility.
     public static void field(JTextField f, String hint) {
         f.setBorder(new RoundBorder(hint));
         f.setBackground(SURFACE);
@@ -461,6 +497,8 @@ public class Theme {
         f.setCaretColor(TEXT);
         f.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
+
+            // Handles the focus gained operation for this utility.
             public void focusGained(java.awt.event.FocusEvent e) {
                 f.setBackground(SURFACE);
                 f.setForeground(TEXT);
@@ -468,6 +506,8 @@ public class Theme {
                 f.repaint();
             }
             @Override
+
+            // Handles the focus lost operation for this utility.
             public void focusLost(java.awt.event.FocusEvent e) {
                 f.setBackground(SURFACE);
                 f.setForeground(TEXT);
@@ -477,9 +517,12 @@ public class Theme {
     }
 
     /** A small down-arrow button that has no border of its own. */
+
     private static JButton chevron(int direction) {
         JButton arrow = new JButton() {
             @Override
+
+            // Draws the custom component using the active theme.
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = smooth(g);
                 int cx = getWidth() / 2;
@@ -511,12 +554,19 @@ public class Theme {
         delay.setRepeats(false);
         f.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
+
+            // Handles the insert update operation for this utility.
             public void insertUpdate(javax.swing.event.DocumentEvent e) { change(); }
             @Override
+
+            // Removes the selected record while enforcing the applicable rules.
             public void removeUpdate(javax.swing.event.DocumentEvent e) { change(); }
             @Override
+
+            // Handles the changed update operation for this utility.
             public void changedUpdate(javax.swing.event.DocumentEvent e) { change(); }
 
+            // Handles the change operation for this utility.
             private void change() {
                 f.repaint();
                 delay.restart();
@@ -525,12 +575,16 @@ public class Theme {
         f.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearSearch");
         f.getActionMap().put("clearSearch", new AbstractAction() {
             @Override
+
+            // Handles the action performed operation for this utility.
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 f.setText("");
             }
         });
         f.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
             @Override
+
+            // Handles the mouse moved operation for this utility.
             public void mouseMoved(java.awt.event.MouseEvent e) {
                 boolean overX = !f.getText().isEmpty() && e.getX() > f.getWidth() - 30;
                 f.setCursor(Cursor.getPredefinedCursor(overX ? Cursor.HAND_CURSOR : Cursor.TEXT_CURSOR));
@@ -538,6 +592,8 @@ public class Theme {
         });
         f.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
+
+            // Handles the mouse pressed operation for this utility.
             public void mousePressed(java.awt.event.MouseEvent e) {
                 if (!f.getText().isEmpty() && e.getX() > f.getWidth() - 30) {
                     f.setText("");
@@ -549,12 +605,14 @@ public class Theme {
     }
 
     /** Splits what was typed into lower-case words. */
+
     public static String[] words(String typed) {
         String trimmed = typed == null ? "" : typed.trim().toLowerCase();
         return trimmed.isEmpty() ? new String[0] : trimmed.split("\\s+");
     }
 
     /** True when every typed word appears somewhere in the text (any order). */
+
     public static boolean matchesAll(String text, String typed) {
         String low = text.toLowerCase();
         for (String word : words(typed)) {
@@ -575,6 +633,8 @@ public class Theme {
                 String typed = f.getText();
                 sorter.setRowFilter(words(typed).length == 0 ? null : new RowFilter<Object, Object>() {
                     @Override
+
+                    // Handles the include operation for this utility.
                     public boolean include(Entry<?, ?> row) {
                         StringBuilder all = new StringBuilder();
                         for (int i = 0; i < row.getValueCount(); i++) {
@@ -587,9 +647,12 @@ public class Theme {
         });
     }
 
+    // Handles the combo operation for this utility.
     public static void combo(JComboBox<?> box) {
         box.setUI(new BasicComboBoxUI() {
             @Override
+
+            // Handles the create arrow button operation for this utility.
             protected JButton createArrowButton() {
                 JButton arrow = chevron(SwingConstants.SOUTH);
                 arrow.setPreferredSize(new Dimension(28, 10));
@@ -597,6 +660,8 @@ public class Theme {
             }
 
             @Override
+
+            // Handles the paint current value background operation for this utility.
             public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
                 // the rounded border already draws the background
             }
@@ -605,6 +670,8 @@ public class Theme {
         box.setFont(font(Font.PLAIN, 13));
         box.setRenderer(new DefaultListCellRenderer() {
             @Override
+
+            // Returns the current list cell renderer component value.
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                     boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, false);
@@ -618,9 +685,12 @@ public class Theme {
         box.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
+    // Handles the spinner operation for this utility.
     public static void spinner(JSpinner spinner) {
         spinner.setUI(new BasicSpinnerUI() {
             @Override
+
+            // Handles the create next button operation for this utility.
             protected Component createNextButton() {
                 JButton b = chevron(SwingConstants.NORTH);
                 b.setName("Spinner.nextButton");
@@ -629,6 +699,8 @@ public class Theme {
             }
 
             @Override
+
+            // Handles the create previous button operation for this utility.
             protected Component createPreviousButton() {
                 JButton b = chevron(SwingConstants.SOUTH);
                 b.setName("Spinner.previousButton");
@@ -647,6 +719,7 @@ public class Theme {
     }
 
     /** A text area with the same rounded outline as the text fields. */
+
     public static void area(JTextArea area, JScrollPane scroll) {
         area.setFont(font(Font.PLAIN, 13));
         area.setForeground(TEXT);
@@ -657,6 +730,7 @@ public class Theme {
     }
 
     /** A plain list inside a scroll pane, styled like the tables. */
+
     public static void list(JList<?> list, JScrollPane scroll) {
         list.setFont(font(Font.PLAIN, 13));
         list.setForeground(TEXT);
@@ -673,9 +747,12 @@ public class Theme {
     // ---------- layout ----------
 
     /** A white rounded box. */
+
     public static JPanel card(LayoutManager layout) {
         JPanel card = new JPanel(layout) {
             @Override
+
+            // Draws the custom component using the active theme.
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = smooth(g);
                 g2.setColor(SURFACE);
@@ -690,6 +767,7 @@ public class Theme {
         return card;
     }
 
+    // Creates a transparent panel with the requested layout.
     public static JPanel clear(LayoutManager layout) {
         JPanel panel = new JPanel(layout);
         panel.setOpaque(false);
@@ -697,6 +775,7 @@ public class Theme {
     }
 
     /** Standard page: heading at the top, content under it, optional footer. */
+
     public static void page(JPanel root, JLabel title, String subtitle, JComponent actions,
             JComponent body, JComponent footer) {
         root.removeAll();
@@ -728,6 +807,7 @@ public class Theme {
     }
 
     /** Puts a table inside a card with a clean modern style. */
+
     public static JPanel table(JTable table, JScrollPane scroll) {
         table.setRowHeight(34);
         table.setShowVerticalLines(false);
@@ -741,6 +821,8 @@ public class Theme {
 
         DefaultTableCellRenderer cells = new DefaultTableCellRenderer() {
             @Override
+
+            // Returns the current table cell renderer component value.
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
                     boolean focus, int row, int column) {
                 super.getTableCellRendererComponent(t, value, selected, false, row, column);
@@ -768,6 +850,8 @@ public class Theme {
         table.getTableHeader().setPreferredSize(new Dimension(0, 34));
         table.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
+
+            // Returns the current table cell renderer component value.
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
                     boolean focus, int row, int column) {
                 super.getTableCellRendererComponent(t, value, false, false, row, column);
@@ -812,6 +896,7 @@ public class Theme {
         });
     }
 
+    // Measures table headers and cell contents to set suitable column widths.
     private static void measureColumns(JTable table) {
         javax.swing.table.TableColumnModel columns = table.getColumnModel();
         int rows = Math.min(table.getRowCount(), 60);
@@ -831,6 +916,7 @@ public class Theme {
     }
 
     /** Slim, rounded scroll bars (up/down and left/right) with no border around the pane. */
+
     public static void scroll(JScrollPane scroll) {
         scroll.setBorder(new EmptyBorder(0, 0, 0, 0));
         scroll.getViewport().setBackground(scroll.getViewport().getView() instanceof JTable ? SURFACE : PAGE);
@@ -841,25 +927,37 @@ public class Theme {
             bar.setOpaque(false);
             bar.setUI(new BasicScrollBarUI() {
                 @Override
+
+                // Configures the required controls and prepares the screen.
                 protected void configureScrollBarColors() {
                     thumbColor = new Color(200, 207, 214);
                     trackColor = new Color(0, 0, 0, 0);
                 }
                 @Override
+
+                // Handles the create decrease button operation for this utility.
                 protected JButton createDecreaseButton(int o) { return none(); }
                 @Override
+
+                // Handles the create increase button operation for this utility.
                 protected JButton createIncreaseButton(int o) { return none(); }
                 @Override
+
+                // Handles the paint track operation for this utility.
                 protected void paintTrack(Graphics g, JComponent c, Rectangle r) {
                     // transparent track
                 }
                 @Override
+
+                // Handles the paint thumb operation for this utility.
                 protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
                     Graphics2D g2 = smooth(g);
                     g2.setColor(thumbColor);
                     g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 6, 6);
                     g2.dispose();
                 }
+
+                // Creates an empty button to hide a scrollbar arrow.
                 private JButton none() {
                     JButton b = new JButton();
                     b.setPreferredSize(new Dimension(0, 0));
@@ -870,6 +968,7 @@ public class Theme {
     }
 
     /** A summary box: small title with a large number. */
+
     public static JPanel stat(JLabel title, JLabel value, Color color) {
         title.setFont(font(Font.BOLD, 12));
         title.setForeground(MUTED);
@@ -886,16 +985,19 @@ public class Theme {
         return card;
     }
 
+    // Creates a graphics context with antialiasing enabled.
     private static Graphics2D smooth(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         return g2;
     }
 
+    // Returns a slightly darker version of the supplied color.
     private static Color shade(Color c) {
         return new Color((int) (c.getRed() * .93), (int) (c.getGreen() * .93), (int) (c.getBlue() * .93));
     }
 
+    // Finds the opaque background behind the supplied component.
     private static Color background(Component c) {
         // find the color behind a control, skipping see-through panels
         while (c != null && !c.isOpaque()) {

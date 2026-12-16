@@ -16,11 +16,13 @@ public class AuditDAO {
                         String details, Timestamp at) {
     }
 
+    // Creates audit dao with the supplied values and prepares its required state.
     public AuditDAO() {
         ensureTable();
     }
 
     /** Create audit_log if the database does not have it yet. */
+
     private void ensureTable() {
         String sql = """
                 CREATE TABLE IF NOT EXISTS audit_log (
@@ -43,11 +45,13 @@ public class AuditDAO {
     }
 
     /** Log an action for the current session user. */
+
     public void log(String action, String details) {
         log(Session.getUserId(), Session.getUsername(), action, details);
     }
 
     /** Log an action for a specific user id/name. */
+
     public void log(int userId, String username, String action, String details) {
         String sql = "INSERT INTO audit_log (user_id, username, action, details) VALUES (?,?,?,?)";
         try (Connection c = DBconnection.getConnection();
@@ -68,6 +72,7 @@ public class AuditDAO {
     }
 
     /** Deletes only selected audit records; restricted to Admin users. */
+
     public int deleteByIds(List<Integer> ids) throws SQLException {
         Session.requireAdmin();
         if (ids == null || ids.isEmpty()) return 0;
@@ -81,6 +86,7 @@ public class AuditDAO {
     }
 
     /** Newest-first list for the Admin audit screen. */
+
     public List<Entry> listRecent(int limit) throws SQLException {
         Session.requireAdmin();
         String sql = """

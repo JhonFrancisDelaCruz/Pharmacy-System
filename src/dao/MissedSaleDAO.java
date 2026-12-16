@@ -15,6 +15,7 @@ import java.util.List;
 public class MissedSaleDAO {
 
     /** productId may be 0 when the medicine is not in the system at all. */
+
     public void log(int productId, String medicineName, int quantity) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(
@@ -30,6 +31,7 @@ public class MissedSaleDAO {
         }
     }
 
+    // Handles the count operation for this class.
     public int count(YearMonth month) throws SQLException {
         try (Connection con = DBconnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(
@@ -43,6 +45,7 @@ public class MissedSaleDAO {
     }
 
     /** Rows of {medicine, times asked, suggestion}, most asked first. */
+
     public List<Object[]> top(YearMonth month) throws SQLException {
         String sql = "SELECT medicine_name, COUNT(*) FROM missed_sales WHERE noted_at >= ? AND noted_at < ? "
                 + "GROUP BY medicine_name ORDER BY COUNT(*) DESC, medicine_name LIMIT 10";
@@ -60,6 +63,7 @@ public class MissedSaleDAO {
         return rows;
     }
 
+    // Handles the range operation for this class.
     private void range(PreparedStatement ps, YearMonth month) throws SQLException {
         ps.setTimestamp(1, Timestamp.valueOf(month.atDay(1).atStartOfDay()));
         ps.setTimestamp(2, Timestamp.valueOf(month.plusMonths(1).atDay(1).atStartOfDay()));

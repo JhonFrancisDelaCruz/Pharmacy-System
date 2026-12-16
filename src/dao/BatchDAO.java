@@ -18,6 +18,7 @@ public class BatchDAO {
             + "b.quantity, b.expiry_date, p.name FROM batches b JOIN products p ON p.product_id = b.product_id ";
 
     /** Batches that still have stock, earliest expiry first. */
+
     public List<Batch> findInStock() throws SQLException {
         String sql = SELECT + "WHERE p.active = 1 AND b.quantity > 0 "
                 + "ORDER BY b.expiry_date IS NULL, b.expiry_date";
@@ -28,6 +29,7 @@ public class BatchDAO {
     }
 
     /** Every batch of one product, earliest expiry first. */
+
     public List<Batch> findByProduct(int productId) throws SQLException {
         String sql = SELECT + "WHERE b.product_id = ? ORDER BY b.quantity = 0, b.expiry_date IS NULL, b.expiry_date";
         try (Connection con = DBconnection.getConnection();
@@ -37,12 +39,14 @@ public class BatchDAO {
         }
     }
 
+    // Adds the supplied record to the database.
     public void insert(Batch batch) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {
             insert(con, batch);
         }
     }
 
+    // Inserts a batch using the caller's connection so it can share a larger transaction.
     void insert(Connection con, Batch b) throws SQLException {
         String sql = "INSERT INTO batches (supplier_id, batch_number, quantity, expiry_date, product_id) "
                 + "VALUES (?, ?, ?, ?, ?)";
@@ -53,6 +57,7 @@ public class BatchDAO {
         }
     }
 
+    // Updates the existing record using the supplied values.
     public void update(Batch b) throws SQLException {
         String sql = "UPDATE batches SET supplier_id = ?, batch_number = ?, quantity = ?, expiry_date = ? "
                 + "WHERE batch_id = ?";
@@ -65,6 +70,7 @@ public class BatchDAO {
     }
 
     /** Removes an expired batch from stock and records the loss at selling price. */
+
     public void dispose(int batchId) throws SQLException {
         String record = "INSERT INTO disposals (batch_id, quantity, loss) "
                 + "SELECT b.batch_id, b.quantity, b.quantity * p.price FROM batches b "
@@ -88,6 +94,7 @@ public class BatchDAO {
         }
     }
 
+    // Copies model fields into the prepared SQL statement.
     private void fill(PreparedStatement ps, Batch b) throws SQLException {
         ps.setInt(1, b.getSupplierId());
         ps.setString(2, b.getBatchNumber());
@@ -99,6 +106,7 @@ public class BatchDAO {
         }
     }
 
+    // Maps database results into the corresponding model objects.
     private List<Batch> read(PreparedStatement ps) throws SQLException {
         List<Batch> list = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {

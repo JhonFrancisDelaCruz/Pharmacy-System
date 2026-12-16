@@ -43,6 +43,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private final List<User> rows = new ArrayList<>();
     private final JButton toggle = Theme.secondary(new JButton("Deactivate"));
 
+    // Creates user management panel with the supplied values and prepares its required state.
     public UserManagementPanel() {
         model = UiHelper.setupTable(table, "Name", "Role", "Status");
         JScrollPane scroll = new JScrollPane(table);
@@ -79,6 +80,8 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     }
 
     @Override
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         try {
             rows.clear();
@@ -97,6 +100,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         updateToggleText();
     }
 
+    // Handles the status label operation for this screen.
     private static String statusLabel(User user) {
         if (!user.isActive()) {
             return "Inactive";
@@ -107,6 +111,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         return "Active";
     }
 
+    // Handles the selected operation for this screen.
     private User selected() {
         int row = UiHelper.selectedRow(table);
         if (row < 0 || row >= rows.size()) {
@@ -116,12 +121,14 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         return rows.get(row);
     }
 
+    // Handles the update toggle text operation for this screen.
     private void updateToggleText() {
         int row = UiHelper.selectedRow(table);
         toggle.setText(row >= 0 && row < rows.size() && !rows.get(row).isActive()
                 ? "Activate" : "Deactivate");
     }
 
+    // Handles the add staff operation for this screen.
     private void addStaff() {
         JTextField name = new JTextField();
         Theme.field(name, "Employee's full name");
@@ -159,6 +166,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
     }
 
+    // Handles the edit name operation for this screen.
     private void editName() {
         User user = selected();
         if (user == null) return;
@@ -177,6 +185,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
     }
 
+    // Handles the reset password operation for this screen.
     private void resetPassword() {
         User user = selected();
         if (user == null) {
@@ -220,6 +229,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
     }
 
+    // Handles the change role operation for this screen.
     private void changeRole() {
         User user = selected();
         if (user == null) {
@@ -245,6 +255,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     }
 
     /** Deletes only the selected Staff account after explicit confirmation. */
+
     private void deleteStaff() {
         User user = selected();
         if (user == null) return;
@@ -264,6 +275,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
     }
 
+    // Handles the toggle active operation for this screen.
     private void toggleActive() {
         User user = selected();
         if (user == null) {
@@ -279,6 +291,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
     }
 
+    // Displays the requested information to the user.
     private void showTemporaryPassword(String name, String temp) {
         JTextField field = new JTextField(temp);
         field.setEditable(false);
@@ -300,6 +313,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         JOptionPane.showMessageDialog(this, body, "Temporary password", JOptionPane.PLAIN_MESSAGE);
     }
 
+    // Handles the escape operation for this screen.
     private static String escape(String s) {
         return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;");
     }

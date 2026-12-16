@@ -8,8 +8,10 @@ import java.sql.Statement;
 
 /** Safe one-time migration from the older Pharmacist/Cashier role column. */
 public final class DatabaseMigrator {
+    // Creates database migrator with the supplied values and prepares its required state.
     private DatabaseMigrator() {}
 
+    // Handles the migrate roles operation for this class.
     public static void migrateRoles() throws SQLException {
         try (Connection c = DBconnection.getConnection(); Statement s = c.createStatement()) {
             if (!roleIsVarchar(c)) {
@@ -38,6 +40,7 @@ public final class DatabaseMigrator {
         }
     }
 
+    // Handles the role is varchar operation for this class.
     private static boolean roleIsVarchar(Connection c) throws SQLException {
         try (PreparedStatement p = c.prepareStatement(
                 "SELECT DATA_TYPE FROM information_schema.columns WHERE table_schema=DATABASE() "
@@ -47,6 +50,7 @@ public final class DatabaseMigrator {
         }
     }
 
+    // Handles the column exists operation for this class.
     private static boolean columnExists(Connection c, String name) throws SQLException {
         try (PreparedStatement p = c.prepareStatement(
                 "SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() "
@@ -56,6 +60,7 @@ public final class DatabaseMigrator {
         }
     }
 
+    // Handles the index exists operation for this class.
     private static boolean indexExists(Connection c, String name) throws SQLException {
         try (PreparedStatement p = c.prepareStatement(
                 "SELECT 1 FROM information_schema.statistics WHERE table_schema=DATABASE() "

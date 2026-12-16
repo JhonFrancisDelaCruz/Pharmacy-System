@@ -34,12 +34,16 @@ public class ForcePasswordChangeDialog extends JDialog {
     private final JCheckBox showPassword = new JCheckBox("Show passwords");
     private boolean changed;
 
+    // Creates force password change dialog with the supplied values and prepares its required state.
     private ForcePasswordChangeDialog(JFrame owner, User user) {
         super(owner, "Change your password", true);
         this.user = user;
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);   // no way around it with the X
+        // Prevents the dialog from being dismissed before the required password change.
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
+
+            // Handles the window closing operation for this screen.
             public void windowClosing(java.awt.event.WindowEvent e) {
                 dispose();
             }
@@ -51,12 +55,14 @@ public class ForcePasswordChangeDialog extends JDialog {
     }
 
     /** Returns true only if the password was changed. False means: go back to the login screen. */
+
     public static boolean show(JFrame owner, User user) {
         ForcePasswordChangeDialog dialog = new ForcePasswordChangeDialog(owner, user);
         dialog.setVisible(true);
         return dialog.changed;
     }
 
+    // Configures the required controls and prepares the screen.
     private void build() {
         JLabel heading = new JLabel("Create your own password");
         heading.setFont(Theme.font(Font.BOLD, 22));
@@ -101,6 +107,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         getRootPane().setDefaultButton(save);
     }
 
+    // Saves the supplied values to the configured data store.
     private void save() {
         try {
             String newPassword = Validator.newPassword(new String(password.getPassword()), new String(confirm.getPassword()));
@@ -115,6 +122,7 @@ public class ForcePasswordChangeDialog extends JDialog {
         }
     }
 
+    // Handles the escape operation for this screen.
     private static String escape(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }

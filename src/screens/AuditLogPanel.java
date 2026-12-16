@@ -25,12 +25,15 @@ public class AuditLogPanel extends JPanel implements Refreshable {
     private final DefaultTableModel model = new DefaultTableModel(
             new String[]{"ID", "When", "User", "Action", "Details"}, 0) {
         @Override
+
+        // Returns whether is cell editable is true.
         public boolean isCellEditable(int row, int column) {
             return false;
         }
     };
     private final JTable table = new JTable(model);
 
+    // Creates audit log panel with the supplied values and prepares its required state.
     public AuditLogPanel() {
         setLayout(new BorderLayout(0, 12));
         setBackground(Theme.PAGE);
@@ -71,6 +74,7 @@ public class AuditLogPanel extends JPanel implements Refreshable {
         table.getColumnModel().getColumn(0).setPreferredWidth(0);
     }
 
+    // Handles the select all rows operation for this screen.
     private void selectAllRows() {
         if (table.getSelectedRowCount() == table.getRowCount()) {
             table.clearSelection();
@@ -79,6 +83,7 @@ public class AuditLogPanel extends JPanel implements Refreshable {
         if (table.getRowCount() > 0) table.setRowSelectionInterval(0, table.getRowCount() - 1);
     }
 
+    // Removes the selected record while enforcing the applicable rules.
     private void deleteSelected() {
         int[] selected = table.getSelectedRows();
         if (selected.length == 0) {
@@ -106,6 +111,8 @@ public class AuditLogPanel extends JPanel implements Refreshable {
     }
 
     @Override
+
+    // Reloads the latest data and refreshes the displayed controls.
     public void refresh() {
         model.setRowCount(0);
         try {

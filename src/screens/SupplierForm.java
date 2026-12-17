@@ -101,12 +101,16 @@ public class SupplierForm extends javax.swing.JDialog {
         String[] labels = {"Supplier name", "Contact person", "Phone", "Address"};
         JTextField[] inputs = {name, contact, phone, address};
         for (int i = 0; i < inputs.length; i++) {
-            fields.add(new JLabel(labels[i]));
+            JLabel label = new JLabel(labels[i]);
+            label.setFont(Theme.font(java.awt.Font.BOLD, 13));
+            fields.add(label);
+            Theme.field(inputs[i], null);
+            inputs[i].setFont(Theme.font(java.awt.Font.PLAIN, 14));
+            inputs[i].setMargin(new java.awt.Insets(8, 12, 8, 12));
+            inputs[i].setPreferredSize(new java.awt.Dimension(440, 46));
             fields.add(inputs[i]);
         }
-        for (JTextField input : inputs) {
-            Theme.field(input, null);
-        }
+        fields.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 2, 4, 2));
         Theme.primary(save);
         save.addActionListener(e -> save());
         JPanel buttons = UiHelper.row(save, UiHelper.button("Clear", () -> {
@@ -116,12 +120,15 @@ public class SupplierForm extends javax.swing.JDialog {
         }), UiHelper.button("Cancel", this::dispose));
 
         JPanel body = new JPanel(new BorderLayout(0, 12));
-        body.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        body.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 28, 22, 28));
         body.add(fields, BorderLayout.CENTER);
         body.add(buttons, BorderLayout.SOUTH);
         setContentPane(body);
         getRootPane().setDefaultButton(save);
-        pack();
+        setSize(600, 500);
+        setMinimumSize(new java.awt.Dimension(560, 460));
+        setResizable(true);
+        setLocationRelativeTo(getOwner());
     }
 
     /** Fills the form with an existing supplier. */

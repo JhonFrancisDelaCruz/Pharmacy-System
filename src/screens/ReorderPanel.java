@@ -177,6 +177,7 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
     private String supplierFilter = null; // null = all suppliers
     private final JPanel supplierRow = UiHelper.row();
     private final Set<Integer> selectedIds = new java.util.LinkedHashSet<>(); // product ids selected for order
+    private boolean restoringSelection; // prevents table refresh from clearing saved selections
 
     // Updates p with the supplied value.
     private void setup() {
@@ -197,13 +198,12 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
             jTable1.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
         jTable1.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                // keep selected product ids so filter changes can restore selection
+            if (!e.getValueIsAdjusting() && !restoringSelection) {
+                // Keep selected product ids so filter changes can restore selection.
                 selectedIds.clear();
                 for (int viewRow : jTable1.getSelectedRows()) {
-                    int row = viewRow;
-                    if (row >= 0 && row < shown.size() && shown.get(row).canOrder()) {
-                        selectedIds.add(shown.get(row).productId);
+                    if (viewRow >= 0 && viewRow < shown.size() && shown.get(viewRow).canOrder()) {
+                        selectedIds.add(shown.get(viewRow).productId);
                     }
                 }
                 showTotals();
@@ -299,12 +299,17 @@ public class ReorderPanel extends javax.swing.JPanel implements util.Refreshable
                     String.format("%.1f", s.perWeek), s.missedAsks, s.quantity, s.supplierName, s.reason});
             }
         }
-        // restore row selection from selectedIds (and highlight immediately)
-        jTable1.clearSelection();
-        for (int i = 0; i < shown.size(); i++) {
-            if (shown.get(i).canOrder() && selectedIds.contains(shown.get(i).productId)) {
-                jTable1.addRowSelectionInterval(i, i);
+        // Restore row selection without letting clearSelection erase selectedIds.
+        restoringSelection = true;
+        try {
+            jTable1.clearSelection();
+            for (int i = 0; i < shown.size(); i++) {
+                if (shown.get(i).canOrder() && selectedIds.contains(shown.get(i).productId)) {
+                    jTable1.addRowSelectionInterval(i, i);
+                }
             }
+        } finally {
+            restoringSelection = false;
         }
         showTotals();
     }

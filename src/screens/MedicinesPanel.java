@@ -238,8 +238,13 @@ private void setup() {
             return;
         }
         List<Product> selectedProducts = new ArrayList<>();
+        List<Integer> selectedProductIds = new ArrayList<>();
         for (int row : selectedRows) {
-            if (row >= 0 && row < products.size()) selectedProducts.add(products.get(row));
+            if (row >= 0 && row < products.size()) {
+                Product product = products.get(row);
+                selectedProducts.add(product);
+                selectedProductIds.add(product.getId());
+            }
         }
         if (selectedProducts.isEmpty()) return;
         String names = selectedProducts.size() == 1
@@ -249,8 +254,7 @@ private void setup() {
             return;
         }
         try {
-            ProductDAO dao = new ProductDAO();
-            for (Product product : selectedProducts) dao.delete(product.getId());
+            new ProductDAO().deleteMany(selectedProductIds);
             UiHelper.info(this, selectedProducts.size() + " medicine(s) removed from active inventory.");
             refresh();
         } catch (SecurityException e) {

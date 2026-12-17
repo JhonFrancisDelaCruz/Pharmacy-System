@@ -281,6 +281,18 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         jTable1.getColumnModel().getColumn(0).setPreferredWidth(260);
         Theme.field(nameField, "Bundle name, for example Fever kit");
         nameField.setPreferredSize(new java.awt.Dimension(300, 38));
+        // Keep the unsaved draft synchronized while the user types. A screen refresh
+        // must never replace the draft and clear the name field.
+        nameField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void syncName() {
+                if (current.getId() == 0) {
+                    current.setName(nameField.getText());
+                }
+            }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { syncName(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { syncName(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { syncName(); }
+        });
         Theme.field(bundleSearchField, "Search bundles by name...");
         bundleSearchField.setPreferredSize(new java.awt.Dimension(210, 36));
         bundleSearchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -347,7 +359,9 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
                 same = b;
             }
         }
-        current = same != null ? same : current.getId() == 0 ? new Bundle(0, "")
+        // Keep an unsaved bundle draft intact. Replacing it here would erase
+        // the name and medicines whenever another part of the app refreshes this page.
+        current = same != null ? same : current.getId() == 0 ? current
                 : bundles.isEmpty() ? new Bundle(0, "") : bundles.get(0);
         showCards();
         showCurrent();

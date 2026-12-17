@@ -140,14 +140,16 @@ public class MainFrame extends javax.swing.JFrame {
         sidebar.setUser(user.getFullName(), role.getLabel());
         String home = role.getHomeScreen();
         JPanel[] activeScreen = {screens.get(home)};
-        javax.swing.Timer liveRefreshTimer = new javax.swing.Timer(5000, event -> {
+        javax.swing.Timer liveRefreshTimer = new javax.swing.Timer(10000, event -> {
+            // Only refresh the Dashboard automatically. Refreshing interactive tables
+            // replaces their rows and clears the user's selection while they are working.
             JPanel active = activeScreen[0];
-            if (active instanceof Refreshable refreshable) {
+            JPanel dashboard = screens.get("Dashboard");
+            if (active == dashboard && dashboard instanceof Refreshable refreshable) {
                 refreshable.refresh();
             }
 
-            // Keep the Admin report current even while another screen is open.
-            // If Reports is already active, it was refreshed above.
+            // Keep Reports current in the background, but never interrupt it while open.
             JPanel reports = screens.get("Reports");
             if (reports != null && reports != active && reports instanceof Refreshable refreshable) {
                 refreshable.refresh();

@@ -381,24 +381,81 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
-    // Handles the add item operation for this screen.
+    // Adds a medicine through a searchable picker so users do not need to scroll a long dropdown.
     private void addItem() {
         try {
-            JComboBox<Product> products = new JComboBox<>(new ProductDAO().search("").toArray(new Product[0]));
-            Theme.combo(products);
-            JSpinner qty = new JSpinner(new SpinnerNumberModel(1, 1, 1000, 1));
-            Theme.spinner(qty);
-            JPanel form = new JPanel(new java.awt.GridLayout(0, 1, 0, 8));
-            form.add(new javax.swing.JLabel("Medicine"));
-            form.add(products);
-            form.add(new javax.swing.JLabel("Quantity in the bundle"));
-            form.add(qty);
-            if (javax.swing.JOptionPane.showConfirmDialog(this, form, "Add item",
-                    javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE)
-                    != javax.swing.JOptionPane.OK_OPTION || products.getSelectedItem() == null) {
+            List<Product> allProducts = new ProductDAO().search("");
+            if (allProducts.isEmpty()) {
+                UiHelper.warn(this, "There are no active medicines to add. Add a medicine first.");
                 return;
             }
-            Product product = (Product) products.getSelectedItem();
+
+            javax.swing.JTextField searchField = new javax.swing.JTextField();
+            javax.swing.DefaultListModel<Product> listModel = new javax.swing.DefaultListModel<>();
+            javax.swing.JList<Product> productList = new javax.swing.JList<>(listModel);
+            productList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+            productList.setVisibleRowCount(9);
+            productList.setCellRenderer((list, product, index, selected, focus) -> {
+                javax.swing.JLabel label = new javax.swing.JLabel(
+                        "<html><b>" + product.getName() + "</b> &nbsp; · &nbsp; "
+                        + product.getCategory() + "<br><span style='color:#777'>Stock: "
+                        + product.getStock() + " &nbsp; | &nbsp; Price: ₱"
+                        + product.getPrice() + "</span></html>");
+                label.setOpaque(true);
+                label.setBorder(javax.swing.BorderFactory.createEmptyBorder(7, 9, 7, 9));
+                label.setBackground(selected ? list.getSelectionBackground() : list.getBackground());
+                label.setForeground(selected ? list.getSelectionForeground() : list.getForeground());
+                return label;
+            });
+
+            Runnable filterProducts = () -> {
+                String keyword = searchField.getText().trim().toLowerCase();
+                listModel.clear();
+                for (Product product : allProducts) {
+                    if (keyword.isEmpty()
+                            || product.getName().toLowerCase().contains(keyword)
+                            || product.getCategory().toLowerCase().contains(keyword)) {
+                        listModel.addElement(product);
+                    }
+                }
+                if (!listModel.isEmpty()) {
+                    productList.setSelectedIndex(0);
+                }
+            };
+            searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { filterProducts.run(); }
+                @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { filterProducts.run(); }
+                @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { filterProducts.run(); }
+            });
+            filterProducts.run();
+
+            JSpinner qty = new JSpinner(new SpinnerNumberModel(1, 1, 1000, 1));
+            Theme.spinner(qty);
+            JPanel form = new JPanel(new java.awt.BorderLayout(0, 8));
+            JPanel searchPanel = new JPanel(new java.awt.BorderLayout(0, 4));
+            searchPanel.add(new javax.swing.JLabel("Search by medicine name or category"), java.awt.BorderLayout.NORTH);
+            searchPanel.add(searchField, java.awt.BorderLayout.CENTER);
+            form.add(searchPanel, java.awt.BorderLayout.NORTH);
+            form.add(new javax.swing.JScrollPane(productList), java.awt.BorderLayout.CENTER);
+            JPanel quantityPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+            quantityPanel.add(new javax.swing.JLabel("Quantity in this bundle:"));
+            quantityPanel.add(qty);
+            form.add(quantityPanel, java.awt.BorderLayout.SOUTH);
+            form.setPreferredSize(new java.awt.Dimension(460, 390));
+
+            searchField.requestFocusInWindow();
+            int choice = javax.swing.JOptionPane.showConfirmDialog(this, form,
+                    "Add medicine to bundle", javax.swing.JOptionPane.OK_CANCEL_OPTION,
+                    javax.swing.JOptionPane.PLAIN_MESSAGE);
+            if (choice != javax.swing.JOptionPane.OK_OPTION) {
+                return;
+            }
+            Product product = productList.getSelectedValue();
+            if (product == null) {
+                UiHelper.warn(this, "Select a medicine from the list.");
+                return;
+            }
+
             int amount = (Integer) qty.getValue();
             for (Bundle.Item item : current.getItems()) {
                 if (item.getProduct().getId() == product.getId()) {

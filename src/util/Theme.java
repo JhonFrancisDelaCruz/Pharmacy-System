@@ -474,7 +474,7 @@ public class Theme {
                     && windowEvent.getID() == java.awt.event.WindowEvent.WINDOW_OPENED) {
                 Window window = windowEvent.getWindow();
                 SwingUtilities.invokeLater(() -> {
-                    if (window instanceof Dialog dialog) {
+                    if (window instanceof JDialog dialog) {
                         dialog.getContentPane().setBackground(SURFACE);
                         dialog.getRootPane().setBackground(SURFACE);
                     }

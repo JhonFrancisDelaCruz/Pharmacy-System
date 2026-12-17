@@ -397,6 +397,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
     // Displays the requested information to the user.
     private void showCurrent() {
         nameField.setText(current.getName());
+        jButton3.setText(current.getId() == 0 ? "Save new bundle" : "Update bundle");
         showItems();
     }
 
@@ -523,12 +524,27 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
             return;
         }
         current.setName(name);
+        boolean updating = current.getId() != 0;
         try {
             new BundleDAO().save(current);
-            UiHelper.info(this, "Bundle saved. You can create another bundle now.");
-            current = new Bundle(0, "");
-            refresh();
-            nameField.requestFocusInWindow();
+            if (updating) {
+                int savedId = current.getId();
+                UiHelper.info(this, "Bundle updated successfully.");
+                refresh();
+                for (Bundle saved : bundles) {
+                    if (saved.getId() == savedId) {
+                        current = saved;
+                        break;
+                    }
+                }
+                showCards();
+                showCurrent();
+            } else {
+                UiHelper.info(this, "Bundle saved. You can create another bundle now.");
+                current = new Bundle(0, "");
+                refresh();
+                nameField.requestFocusInWindow();
+            }
         } catch (SQLException e) {
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
                 UiHelper.warn(this, "A bundle named \"" + name + "\" already exists.");

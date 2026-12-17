@@ -521,15 +521,13 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
         try {
             current.setName(nameField.getText().trim());
-            int savedId = current.getId();
             new BundleDAO().save(current);
-            for (Bundle saved : new BundleDAO().findAll()) {
-                if (saved.getId() == savedId) {
-                    current = saved;
+            for (int i = 0; i < bundles.size(); i++) {
+                if (bundles.get(i).getId() == current.getId()) {
+                    bundles.set(i, current);
                     break;
                 }
             }
-            bundles = new BundleDAO().findAll();
             showCards();
             showItems();
             return true;

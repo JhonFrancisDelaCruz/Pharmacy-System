@@ -347,7 +347,8 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
                 same = b;
             }
         }
-        current = same != null ? same : bundles.isEmpty() ? new Bundle(0, "") : bundles.get(0);
+        current = same != null ? same : current.getId() == 0 ? new Bundle(0, "")
+                : bundles.isEmpty() ? new Bundle(0, "") : bundles.get(0);
         showCards();
         showCurrent();
     }
@@ -510,8 +511,10 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         current.setName(name);
         try {
             new BundleDAO().save(current);
-            UiHelper.info(this, "Bundle saved.");
+            UiHelper.info(this, "Bundle saved. You can create another bundle now.");
+            current = new Bundle(0, "");
             refresh();
+            nameField.requestFocusInWindow();
         } catch (SQLException e) {
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
                 UiHelper.warn(this, "A bundle named \"" + name + "\" already exists.");

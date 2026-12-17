@@ -501,15 +501,47 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         }
     }
 
-    // Removes the selected record while enforcing the applicable rules.
+    // Removes the selected medicine and immediately persists the change for saved bundles.
     private void removeItem() {
-        int row = jTable1.getSelectedRow();
-        if (row < 0) {
+        int selectedRow = jTable1.getSelectedRow();
+        if (selectedRow < 0) {
             UiHelper.warn(this, "Select an item in the table first.");
             return;
         }
-        current.getItems().remove(row);
+
+        int row = jTable1.convertRowIndexToModel(selectedRow);
+        if (row < 0 || row >= current.getItems().size()) {
+            UiHelper.warn(this, "The selected item could not be found. Please select it again.");
+            return;
+        }
+
+        Bundle.Item removedItem = current.getItems().remove(row);
         showItems();
+
+        // A saved bundle must persist removals immediately; otherwise reloading
+        // the bundle can show the old database item again.
+        if (current.getId() != 0) {
+            try {
+                current.setName(nameField.getText().trim());
+                new BundleDAO().save(current);
+                int savedId = current.getId();
+                refresh();
+                for (Bundle saved : bundles) {
+                    if (saved.getId() == savedId) {
+                        current = saved;
+                        break;
+                    }
+                }
+                showCards();
+                showCurrent();
+                UiHelper.info(this, removedItem.getProduct().getName() + " was removed from the bundle.");
+            } catch (SQLException e) {
+                // Restore the item in the editor when the database save fails.
+                current.getItems().add(Math.min(row, current.getItems().size()), removedItem);
+                showItems();
+                UiHelper.error(this, e);
+            }
+        }
     }
 
     // Saves the supplied values to the configured data store.

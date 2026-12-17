@@ -60,6 +60,7 @@ public class BatchDAO {
                     ps.setString(2, batch.getBatchNumber().trim());
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
+                            int existingBatchId = rs.getInt(1);
                             Date storedExpiry = rs.getDate(3);
                             LocalDate storedDate = storedExpiry == null ? null : storedExpiry.toLocalDate();
                             if (rs.getInt(2) != batch.getSupplierId()
@@ -69,7 +70,7 @@ public class BatchDAO {
                             try (PreparedStatement update = con.prepareStatement(
                                     "UPDATE batches SET quantity = quantity + ? WHERE batch_id = ?")) {
                                 update.setInt(1, batch.getQuantity());
-                                update.setInt(2, rs.getInt(1));
+                                update.setInt(2, existingBatchId);
                                 if (update.executeUpdate() != 1) {
                                     throw new SQLException("The existing batch could not be updated.");
                                 }

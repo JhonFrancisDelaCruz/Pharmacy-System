@@ -150,10 +150,18 @@ private void setup() {
         body.add(Theme.table(jTable1, jScrollPane1));
         jTable1.getColumnModel().getColumn(1).setPreferredWidth(220);
         Theme.page(this, jLabel1, "Add, update and remove medicines",
-                UiHelper.row(UiHelper.button("Show on shelf map", this::showOnMap), jButton2, jButton3, jButton1), body, null);
+                UiHelper.row(UiHelper.button("Show on shelf map", this::showOnMap),
+                        UiHelper.button("Fast Add Stock", this::fastAddStock), jButton2, jButton3, jButton1), body, null);
 
         jButton2.addActionListener(e -> edit());
         jButton3.addActionListener(e -> delete());
+    }
+
+    private void fastAddStock() {
+        FastAddStockDialog dialog = new FastAddStockDialog(
+                (JFrame) SwingUtilities.getWindowAncestor(this));
+        dialog.setVisible(true);
+        refresh();
     }
 
     // Reloads the latest data and refreshes the displayed controls.

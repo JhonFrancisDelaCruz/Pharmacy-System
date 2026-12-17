@@ -32,6 +32,7 @@ public class Theme {
     private static Color previousText = TEXT;
     private static Color previousMuted = MUTED;
     private static Color previousSidebar = SIDEBAR;
+    private static boolean windowStylerInstalled;
 
     // Creates theme with the supplied values and prepares its required state.
     private Theme() {
@@ -405,6 +406,7 @@ public class Theme {
         } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
             // keep the default look and feel
         }
+        installWindowStyler();
         for (String key : new String[]{"Label", "Button", "TextField", "PasswordField", "ComboBox", "Table",
             "TableHeader", "Spinner", "FormattedTextField", "CheckBox", "List"}) {
             UIManager.put(key + ".font", font(Font.PLAIN, 13));
@@ -449,7 +451,40 @@ public class Theme {
         UIManager.put("TabbedPane.background", PAGE);
         UIManager.put("TabbedPane.foreground", TEXT);
         UIManager.put("OptionPane.background", SURFACE);
+        UIManager.put("OptionPane.foreground", TEXT);
         UIManager.put("OptionPane.messageForeground", TEXT);
+        UIManager.put("OptionPane.messageFont", font(Font.PLAIN, 13));
+        UIManager.put("OptionPane.buttonFont", font(Font.BOLD, 12));
+        UIManager.put("OptionPane.buttonBackground", SURFACE);
+        UIManager.put("OptionPane.buttonForeground", TEXT);
+        UIManager.put("OptionPane.messageAreaBorder", BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        UIManager.put("OptionPane.buttonAreaBorder", BorderFactory.createEmptyBorder(10, 8, 4, 8));
+        UIManager.put("OptionPane.border", BorderFactory.createLineBorder(LINE));
+        UIManager.put("Dialog.background", SURFACE);
+        UIManager.put("RootPane.background", SURFACE);
+        UIManager.put("Button.font", font(Font.BOLD, 12));
+    }
+
+    /** Apply the active palette to every modal and modeless dialog when it opens. */
+    private static void installWindowStyler() {
+        if (windowStylerInstalled) return;
+        windowStylerInstalled = true;
+        Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+            if (event instanceof java.awt.event.WindowEvent windowEvent
+                    && windowEvent.getID() == java.awt.event.WindowEvent.WINDOW_OPENED) {
+                Window window = windowEvent.getWindow();
+                SwingUtilities.invokeLater(() -> {
+                    if (window instanceof Dialog dialog) {
+                        dialog.getContentPane().setBackground(SURFACE);
+                        dialog.getRootPane().setBackground(SURFACE);
+                    }
+                    restyleTree(window);
+                    window.invalidate();
+                    window.validate();
+                    window.repaint();
+                });
+            }
+        }, java.awt.AWTEvent.WINDOW_EVENT_MASK);
     }
 
     /** A rounded check box that matches the rest of the theme. */

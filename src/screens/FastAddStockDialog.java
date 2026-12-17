@@ -1,0 +1,174 @@
+package screens;
+
+import dao.BatchDAO;
+import dao.ProductDAO;
+import dao.SupplierDAO;
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
+import model.Batch;
+import model.Product;
+import model.Supplier;
+import util.Theme;
+import util.UiHelper;
+
+/** Quick receiving form for adding stock to an existing medicine. */
+public class FastAddStockDialog extends JDialog {
+
+    private final JComboBox<Product> medicine = new JComboBox<>();
+    private final JComboBox<Supplier> supplier = new JComboBox<>();
+    private final JTextField batchNumber = new JTextField();
+    private final JTextField quantity = new JTextField();
+    private final JSpinner expiry = new JSpinner(new SpinnerDateModel());
+    private final JCheckBox noExpiry = new JCheckBox("No expiry (non-medicine only)");
+    private final List<Product> products = new ArrayList<>();
+    private final List<Supplier> suppliers = new ArrayList<>();
+
+    public FastAddStockDialog(java.awt.Frame parent) {
+        super(parent, "Fast Add Stock", true);
+        buildUi();
+        loadOptions();
+    }
+
+    private void buildUi() {
+        expiry.setEditor(new JSpinner.DateEditor(expiry, "yyyy-MM-dd"));
+        JPanel fields = new JPanel(new GridLayout(0, 2, 10, 10));
+        fields.setBackground(Theme.SURFACE);
+        fields.add(new JLabel("Medicine"));
+        fields.add(medicine);
+        fields.add(new JLabel("Supplier"));
+        fields.add(supplier);
+        fields.add(new JLabel("Batch number"));
+        fields.add(batchNumber);
+        fields.add(new JLabel("Quantity to add"));
+        fields.add(quantity);
+        fields.add(new JLabel("Expiry date"));
+        fields.add(expiry);
+        fields.add(new JLabel(""));
+        fields.add(noExpiry);
+
+        Theme.combo(medicine);
+        Theme.combo(supplier);
+        Theme.field(batchNumber, "Enter batch number");
+        Theme.field(quantity, "Enter quantity");
+        Theme.spinner(expiry);
+
+        JButton cancel = Theme.secondary(new JButton("Cancel"));
+        JButton save = Theme.primary(new JButton("Add Stock"));
+        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        actions.add(cancel);
+        actions.add(save);
+
+        JPanel content = new JPanel(new BorderLayout(0, 16));
+        content.setBackground(Theme.SURFACE);
+        content.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 22, 18, 22));
+        JLabel heading = new JLabel("Receive stock for an existing medicine");
+        heading.setFont(Theme.font(java.awt.Font.BOLD, 20));
+        content.add(heading, BorderLayout.NORTH);
+        content.add(fields, BorderLayout.CENTER);
+        content.add(actions, BorderLayout.SOUTH);
+        setContentPane(content);
+
+        medicine.addActionListener(e -> updateExpiryOption());
+        noExpiry.addActionListener(e -> expiry.setEnabled(!noExpiry.isSelected()));
+        cancel.addActionListener(e -> dispose());
+        save.addActionListener(e -> saveStock());
+
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(540, 360);
+        setResizable(false);
+        setLocationRelativeTo(getOwner());
+    }
+
+    private void loadOptions() {
+        try {
+            products.clear();
+            products.addAll(new ProductDAO().search(""));
+            medicine.removeAllItems();
+            for (Product product : products) {
+                medicine.addItem(product);
+            }
+
+            suppliers.clear();
+            suppliers.addAll(new SupplierDAO().search(""));
+            supplier.removeAllItems();
+            for (Supplier item : suppliers) {
+                supplier.addItem(item);
+            }
+            if (products.isEmpty()) {
+                UiHelper.warn(this, "There are no active medicines. Add a medicine first.");
+                dispose();
+            } else if (suppliers.isEmpty()) {
+                UiHelper.warn(this, "Add a supplier first in the Suppliers screen.");
+                dispose();
+            }
+            updateExpiryOption();
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+            dispose();
+        }
+    }
+
+    private void updateExpiryOption() {
+        Product selected = (Product) medicine.getSelectedItem();
+        boolean optional = selected != null && !selected.requiresExpiry();
+        noExpiry.setEnabled(optional);
+        if (!optional) {
+            noExpiry.setSelected(false);
+        }
+        expiry.setEnabled(!noExpiry.isSelected());
+    }
+
+    private void saveStock() {
+        try {
+            Product selectedProduct = (Product) medicine.getSelectedItem();
+            Supplier selectedSupplier = (Supplier) supplier.getSelectedItem();
+            if (selectedProduct == null || selectedSupplier == null) {
+                UiHelper.warn(this, "Select a medicine and supplier.");
+                return;
+            }
+
+            String number = util.Validator.required(batchNumber.getText(), "Batch number");
+            int amount = util.Validator.wholeNumber(quantity.getText(), "Quantity");
+            if (amount <= 0) {
+                UiHelper.warn(this, "Quantity must be at least 1.");
+                return;
+            }
+
+            LocalDate expiryDate = noExpiry.isSelected() ? null
+                    : ((Date) expiry.getValue()).toInstant()
+                            .atZone(ZoneId.systemDefault()).toLocalDate();
+            if (!selectedProduct.canSell(expiryDate, LocalDate.now())) {
+                UiHelper.warn(this, selectedProduct.requiresExpiry()
+                        ? "A medicine must have a valid, non-expired expiry date."
+                        : "The expiry date cannot be in the past.");
+                return;
+            }
+
+            Batch incoming = new Batch(0, selectedProduct.getId(), selectedSupplier.getId(),
+                    number, amount, expiryDate);
+            new BatchDAO().receiveStock(incoming);
+            UiHelper.info(this, amount + " unit(s) added to " + selectedProduct.getName() + ".");
+            dispose();
+        } catch (IllegalArgumentException e) {
+            UiHelper.warn(this, e.getMessage());
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+}

@@ -39,6 +39,55 @@ public class BatchDAO {
         }
     }
 
+    /**
+     * Receives stock for an existing medicine. If the same batch already exists,
+     * add to its quantity instead of overwriting it or creating a duplicate.
+     */
+    public void receiveStock(Batch batch) throws SQLException {
+        if (batch == null || batch.getProductId() <= 0 || batch.getSupplierId() <= 0
+                || batch.getQuantity() <= 0 || batch.getBatchNumber() == null
+                || batch.getBatchNumber().isBlank()) {
+            throw new SQLException("Medicine, supplier, batch number, and a positive quantity are required.");
+        }
+
+        try (Connection con = DBconnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                String find = "SELECT batch_id, supplier_id, expiry_date FROM batches "
+                        + "WHERE product_id = ? AND batch_number = ? FOR UPDATE";
+                try (PreparedStatement ps = con.prepareStatement(find)) {
+                    ps.setInt(1, batch.getProductId());
+                    ps.setString(2, batch.getBatchNumber().trim());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            int existingBatchId = rs.getInt(1);
+                            Date storedExpiry = rs.getDate(3);
+                            LocalDate storedDate = storedExpiry == null ? null : storedExpiry.toLocalDate();
+                            if (rs.getInt(2) != batch.getSupplierId()
+                                    || !java.util.Objects.equals(storedDate, batch.getExpiryDate())) {
+                                throw new SQLException("This batch number already exists with a different supplier or expiry date. Check the existing batch details.");
+                            }
+                            try (PreparedStatement update = con.prepareStatement(
+                                    "UPDATE batches SET quantity = quantity + ? WHERE batch_id = ?")) {
+                                update.setInt(1, batch.getQuantity());
+                                update.setInt(2, existingBatchId);
+                                if (update.executeUpdate() != 1) {
+                                    throw new SQLException("The existing batch could not be updated.");
+                                }
+                            }
+                        } else {
+                            insert(con, batch);
+                        }
+                    }
+                }
+                con.commit();
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        }
+    }
+
     // Adds the supplied record to the database.
     public void insert(Batch batch) throws SQLException {
         try (Connection con = DBconnection.getConnection()) {

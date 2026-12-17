@@ -277,6 +277,7 @@ private void setup() {
             } else if (inputs[i] instanceof javax.swing.JComboBox<?> combo) {
                 combo.setFont(Theme.font(java.awt.Font.PLAIN, 14));
             }
+            cell.add(inputs[i], BorderLayout.CENTER);
             grid.add(cell);
         }
         expiry.setPreferredSize(new java.awt.Dimension(320, 46));

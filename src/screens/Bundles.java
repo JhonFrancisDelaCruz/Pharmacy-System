@@ -489,15 +489,51 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
             int amount = (Integer) qty.getValue();
             for (Bundle.Item item : current.getItems()) {
                 if (item.getProduct().getId() == product.getId()) {
-                    item.setQuantity(item.getQuantity() + amount);
+                    int previousQuantity = item.getQuantity();
+                    item.setQuantity(previousQuantity + amount);
                     showItems();
+                    if (!persistAddedItem()) {
+                        item.setQuantity(previousQuantity);
+                        showItems();
+                    }
                     return;
                 }
             }
-            current.getItems().add(new Bundle.Item(product, amount));
+
+            Bundle.Item addedItem = new Bundle.Item(product, amount);
+            current.getItems().add(addedItem);
             showItems();
+            if (!persistAddedItem()) {
+                current.getItems().remove(addedItem);
+                showItems();
+            }
         } catch (SQLException e) {
             UiHelper.error(this, e);
+        }
+    }
+
+    // Saves an addition immediately for an existing bundle so a later screen refresh
+    // cannot reload the old database contents and make the new medicine disappear.
+    // New bundles remain drafts until the user clicks Save new bundle.
+    private boolean persistAddedItem() {
+        if (current.getId() == 0) {
+            return true;
+        }
+        try {
+            current.setName(nameField.getText().trim());
+            new BundleDAO().save(current);
+            for (int i = 0; i < bundles.size(); i++) {
+                if (bundles.get(i).getId() == current.getId()) {
+                    bundles.set(i, current);
+                    break;
+                }
+            }
+            showCards();
+            showItems();
+            return true;
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+            return false;
         }
     }
 

@@ -125,18 +125,36 @@ public class ProductDAO {
         }
     }
 
-    /** Hides the product and empties its stock. Past sales stay in the reports. */
-
+    /** Hides one product and empties its stock. Past sales stay in the reports. */
     public void delete(int productId) throws SQLException {
+        deleteMany(java.util.List.of(productId));
+    }
+
+    /**
+     * Hides several products and clears their stock in one transaction.
+     * Either every selected product is updated, or none of them is.
+     */
+    public void deleteMany(List<Integer> productIds) throws SQLException {
         util.Session.requireAdmin();
+        if (productIds == null || productIds.isEmpty()) {
+            return;
+        }
+
+        java.util.Set<Integer> uniqueIds = new java.util.LinkedHashSet<>(productIds);
         try (Connection con = DBconnection.getConnection()) {
             con.setAutoCommit(false);
-            try (PreparedStatement product = con.prepareStatement("UPDATE products SET active = 0 WHERE product_id = ?");
-                    PreparedStatement stock = con.prepareStatement("UPDATE batches SET quantity = 0 WHERE product_id = ?")) {
-                product.setInt(1, productId);
-                product.executeUpdate();
-                stock.setInt(1, productId);
-                stock.executeUpdate();
+            try (PreparedStatement product = con.prepareStatement(
+                        "UPDATE products SET active = 0 WHERE product_id = ? AND active = 1");
+                    PreparedStatement stock = con.prepareStatement(
+                        "UPDATE batches SET quantity = 0 WHERE product_id = ?")) {
+                for (int productId : uniqueIds) {
+                    product.setInt(1, productId);
+                    if (product.executeUpdate() != 1) {
+                        throw new SQLException("A selected medicine no longer exists or is already inactive. Refresh the table and try again.");
+                    }
+                    stock.setInt(1, productId);
+                    stock.executeUpdate();
+                }
                 con.commit();
             } catch (SQLException e) {
                 con.rollback();

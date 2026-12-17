@@ -181,6 +181,7 @@ public class Theme {
             button.setBackground(SURFACE);
             button.setOpaque(false);
         } else if (root instanceof AbstractButton button) {
+            installButtonContrastListener(button);
             Object kind = button.getClientProperty("theme.kind");
             if (kind != null) {
                 button.repaint();
@@ -259,6 +260,38 @@ public class Theme {
         if (root instanceof JComponent component) {
             component.repaint();
         }
+    }
+
+    // Keep button text readable when the pointer hovers, the button is pressed,
+    // or keyboard focus changes. Some Swing look-and-feels reset foreground colors
+    // during these state transitions, so reapply the active theme color each time.
+    private static void installButtonContrastListener(AbstractButton button) {
+        if (Boolean.TRUE.equals(button.getClientProperty("theme.contrastListener"))) {
+            return;
+        }
+        button.putClientProperty("theme.contrastListener", Boolean.TRUE);
+        button.getModel().addChangeListener(e -> button.setForeground(buttonTextColor(button)));
+        button.setForeground(buttonTextColor(button));
+    }
+
+    private static Color buttonTextColor(AbstractButton button) {
+        Object kind = button.getClientProperty("theme.kind");
+        if ("primary".equals(kind) || "nav".equals(kind)) {
+            return Color.WHITE;
+        }
+        if ("danger".equals(kind)) {
+            return RED;
+        }
+        if ("link".equals(kind)) {
+            return GREEN;
+        }
+        if ("chip".equals(kind)) {
+            return TEXT;
+        }
+        if (button instanceof JCheckBox || button instanceof JRadioButton) {
+            return TEXT;
+        }
+        return isInsideSidebar(button) ? Color.WHITE : TEXT;
     }
 
     private static boolean isPreviousTextColor(Color color) {

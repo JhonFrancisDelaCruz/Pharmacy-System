@@ -50,46 +50,24 @@ public class FastAddStockDialog extends JDialog {
     private void buildUi() {
         JSpinner.DateEditor expiryEditor = new JSpinner.DateEditor(expiry, "yyyy-MM-dd");
         expiry.setEditor(expiryEditor);
-        expiry.setPreferredSize(new Dimension(300, 46));
-        expiryEditor.getTextField().setColumns(14);
-        expiryEditor.getTextField().setFont(Theme.font(java.awt.Font.PLAIN, 14));
 
-        // Give every input a consistent, comfortable height and width.
-        Dimension inputSize = new Dimension(340, 46);
+        // Larger controls with enough room for long medicine and supplier names.
+        Dimension inputSize = new Dimension(430, 52);
         medicine.setPreferredSize(inputSize);
         supplier.setPreferredSize(inputSize);
         batchNumber.setPreferredSize(inputSize);
         quantity.setPreferredSize(inputSize);
-        batchNumber.setFont(Theme.font(java.awt.Font.PLAIN, 14));
-        quantity.setFont(Theme.font(java.awt.Font.PLAIN, 14));
-        medicine.setFont(Theme.font(java.awt.Font.PLAIN, 14));
-        supplier.setFont(Theme.font(java.awt.Font.PLAIN, 14));
-        batchNumber.setMargin(new java.awt.Insets(8, 12, 8, 12));
-        quantity.setMargin(new java.awt.Insets(8, 12, 8, 12));
+        expiry.setPreferredSize(inputSize);
 
-        JPanel fields = new JPanel(new GridLayout(0, 2, 18, 18));
-        fields.setBackground(Theme.SURFACE);
-        fields.setBorder(BorderFactory.createEmptyBorder(12, 4, 12, 4));
-
-        JLabel medicineLabel = new JLabel("Medicine");
-        JLabel supplierLabel = new JLabel("Supplier");
-        JLabel batchLabel = new JLabel("Batch number");
-        JLabel quantityLabel = new JLabel("Quantity to add");
-        JLabel expiryLabel = new JLabel("Expiry date");
-        JLabel spacer = new JLabel("");
-
-        fields.add(medicineLabel);
-        fields.add(medicine);
-        fields.add(supplierLabel);
-        fields.add(supplier);
-        fields.add(batchLabel);
-        fields.add(batchNumber);
-        fields.add(quantityLabel);
-        fields.add(quantity);
-        fields.add(expiryLabel);
-        fields.add(expiry);
-        fields.add(spacer);
-        fields.add(noExpiry);
+        java.awt.Font inputFont = Theme.font(java.awt.Font.PLAIN, 15);
+        medicine.setFont(inputFont);
+        supplier.setFont(inputFont);
+        batchNumber.setFont(inputFont);
+        quantity.setFont(inputFont);
+        expiryEditor.getTextField().setFont(inputFont);
+        expiryEditor.getTextField().setColumns(16);
+        batchNumber.setMargin(new java.awt.Insets(10, 14, 10, 14));
+        quantity.setMargin(new java.awt.Insets(10, 14, 10, 14));
 
         Theme.combo(medicine);
         Theme.combo(supplier);
@@ -97,18 +75,34 @@ public class FastAddStockDialog extends JDialog {
         Theme.field(quantity, "Enter quantity");
         Theme.spinner(expiry);
 
+        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 8));
+        expiryGroup.add(expiry, BorderLayout.CENTER);
+        noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 13));
+        expiryGroup.add(noExpiry, BorderLayout.SOUTH);
+
+        JPanel fields = new JPanel(new GridLayout(0, 2, 22, 20));
+        fields.setBackground(Theme.SURFACE);
+        fields.setBorder(BorderFactory.createEmptyBorder(10, 2, 10, 2));
+        fields.add(fieldGroup("Medicine", medicine));
+        fields.add(fieldGroup("Supplier", supplier));
+        fields.add(fieldGroup("Batch number", batchNumber));
+        fields.add(fieldGroup("Quantity to add", quantity));
+        fields.add(fieldGroup("Expiry date", expiryGroup));
+
         JButton cancel = Theme.secondary(new JButton("Cancel"));
         JButton save = Theme.primary(new JButton("Add Stock"));
+        cancel.setPreferredSize(new Dimension(120, 44));
+        save.setPreferredSize(new Dimension(150, 44));
         JPanel actions = Theme.clear(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         actions.add(cancel);
         actions.add(save);
 
-        JPanel content = new JPanel(new BorderLayout(0, 18));
+        JPanel content = new JPanel(new BorderLayout(0, 22));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(24, 28, 22, 28));
+        content.setBorder(BorderFactory.createEmptyBorder(28, 32, 26, 32));
 
         JLabel heading = new JLabel("Receive stock for an existing medicine");
-        heading.setFont(Theme.font(java.awt.Font.BOLD, 20));
+        heading.setFont(Theme.font(java.awt.Font.BOLD, 21));
         content.add(heading, BorderLayout.NORTH);
         content.add(fields, BorderLayout.CENTER);
         content.add(actions, BorderLayout.SOUTH);
@@ -120,10 +114,21 @@ public class FastAddStockDialog extends JDialog {
         save.addActionListener(e -> saveStock());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(760, 560);
-        setMinimumSize(new Dimension(720, 520));
+        setSize(980, 650);
+        setMinimumSize(new Dimension(900, 600));
         setResizable(true);
         setLocationRelativeTo(getOwner());
+    }
+
+    /** Creates a labelled input group with the label above the control. */
+    private JPanel fieldGroup(String labelText, java.awt.Component input) {
+        JPanel group = Theme.clear(new BorderLayout(0, 8));
+        JLabel label = new JLabel(labelText);
+        label.setFont(Theme.font(java.awt.Font.BOLD, 14));
+        label.setForeground(Theme.TEXT);
+        group.add(label, BorderLayout.NORTH);
+        group.add(input, BorderLayout.CENTER);
+        return group;
     }
 
     private void loadOptions() {

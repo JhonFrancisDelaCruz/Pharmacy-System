@@ -267,12 +267,22 @@ private void setup() {
         javax.swing.JComponent[] inputs = {MedicineName, Category, SellingPrice, RecorderLevel,
             BatchNumber, Quantity, expiryPanel, Supplier};
         for (int i = 0; i < inputs.length; i++) {
-            JPanel cell = Theme.clear(new BorderLayout(0, 5));
+            JPanel cell = Theme.clear(new BorderLayout(0, 7));
+            labels[i].setFont(Theme.font(java.awt.Font.BOLD, 13));
             cell.add(labels[i], BorderLayout.NORTH);
-            inputs[i].setPreferredSize(new java.awt.Dimension(220, 38));
-            cell.add(inputs[i]);
+            inputs[i].setPreferredSize(new java.awt.Dimension(320, 46));
+            if (inputs[i] instanceof javax.swing.JTextField field) {
+                field.setFont(Theme.font(java.awt.Font.PLAIN, 14));
+                field.setMargin(new java.awt.Insets(8, 12, 8, 12));
+            } else if (inputs[i] instanceof javax.swing.JComboBox<?> combo) {
+                combo.setFont(Theme.font(java.awt.Font.PLAIN, 14));
+            }
+            cell.add(inputs[i], BorderLayout.CENTER);
             grid.add(cell);
         }
+        expiry.setPreferredSize(new java.awt.Dimension(320, 46));
+        ((JSpinner.DateEditor) expiry.getEditor()).getTextField()
+                .setFont(Theme.font(java.awt.Font.PLAIN, 14));
 
         jLabel1.setFont(Theme.font(java.awt.Font.BOLD, 22));
         jLabel2.setForeground(Theme.MUTED);
@@ -309,7 +319,10 @@ private void setup() {
         for (model.Supplier s : suppliers) {
             Supplier.addItem(s.getName());
         }
-        pack();
+        setSize(820, 600);
+        setMinimumSize(new java.awt.Dimension(760, 560));
+        setResizable(true);
+        setLocationRelativeTo(getOwner());
     }
 
     // Handles the update expiry option operation for this screen.

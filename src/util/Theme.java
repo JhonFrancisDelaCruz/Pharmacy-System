@@ -181,6 +181,7 @@ public class Theme {
             button.setBackground(SURFACE);
             button.setOpaque(false);
         } else if (root instanceof AbstractButton button) {
+            installButtonContrastListener(button);
             Object kind = button.getClientProperty("theme.kind");
             if (kind != null) {
                 button.repaint();
@@ -241,6 +242,16 @@ public class Theme {
             component.setBackground(resolvePanelBackground(component.getBackground()));
         }
 
+        // Final contrast safety net: custom panels and less-common Swing controls
+        // may have a hard-coded black/charcoal foreground instead of the palette.
+        // Normalize those colors in dark mode while preserving semantic/status colors
+        // and the intentionally styled sidebar.
+        if (isDark() && !isInsideSidebar(root)
+                && !isSemanticForeground(root.getForeground())
+                && hasPoorDarkContrast(root.getForeground())) {
+            root.setForeground(TEXT);
+        }
+
         if (root instanceof Container container) {
             for (Component child : container.getComponents()) {
                 restyleTree(child);
@@ -249,6 +260,38 @@ public class Theme {
         if (root instanceof JComponent component) {
             component.repaint();
         }
+    }
+
+    // Keep button text readable when the pointer hovers, the button is pressed,
+    // or keyboard focus changes. Some Swing look-and-feels reset foreground colors
+    // during these state transitions, so reapply the active theme color each time.
+    private static void installButtonContrastListener(AbstractButton button) {
+        if (Boolean.TRUE.equals(button.getClientProperty("theme.contrastListener"))) {
+            return;
+        }
+        button.putClientProperty("theme.contrastListener", Boolean.TRUE);
+        button.getModel().addChangeListener(e -> button.setForeground(buttonTextColor(button)));
+        button.setForeground(buttonTextColor(button));
+    }
+
+    private static Color buttonTextColor(AbstractButton button) {
+        Object kind = button.getClientProperty("theme.kind");
+        if ("primary".equals(kind) || "nav".equals(kind)) {
+            return Color.WHITE;
+        }
+        if ("danger".equals(kind)) {
+            return RED;
+        }
+        if ("link".equals(kind)) {
+            return GREEN;
+        }
+        if ("chip".equals(kind)) {
+            return TEXT;
+        }
+        if (button instanceof JCheckBox || button instanceof JRadioButton) {
+            return TEXT;
+        }
+        return isInsideSidebar(button) ? Color.WHITE : TEXT;
     }
 
     private static boolean isPreviousTextColor(Color color) {
@@ -510,6 +553,7 @@ public class Theme {
     /** A button that looks like a text link. */
 
     public static JButton link(JButton b) {
+        b.putClientProperty("theme.kind", "link");
         b.setUI(new BasicButtonUI() {
             @Override
 
@@ -532,6 +576,7 @@ public class Theme {
      * client property "icon" says otherwise.
      */
     public static JButton nav(JButton b) {
+        b.putClientProperty("theme.kind", "nav");
         b.setUI(new BasicButtonUI() {
             @Override
 
@@ -564,6 +609,7 @@ public class Theme {
     /** A toggle button drawn as a selectable chip or card (used for bundle cards). */
 
     public static void chip(AbstractButton b) {
+        b.putClientProperty("theme.kind", "chip");
         b.setUI(new BasicToggleButtonUI() {
             @Override
 

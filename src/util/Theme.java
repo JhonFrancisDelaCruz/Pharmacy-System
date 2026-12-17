@@ -553,6 +553,7 @@ public class Theme {
     /** A button that looks like a text link. */
 
     public static JButton link(JButton b) {
+        b.putClientProperty("theme.kind", "link");
         b.setUI(new BasicButtonUI() {
             @Override
 
@@ -575,6 +576,7 @@ public class Theme {
      * client property "icon" says otherwise.
      */
     public static JButton nav(JButton b) {
+        b.putClientProperty("theme.kind", "nav");
         b.setUI(new BasicButtonUI() {
             @Override
 
@@ -607,6 +609,7 @@ public class Theme {
     /** A toggle button drawn as a selectable chip or card (used for bundle cards). */
 
     public static void chip(AbstractButton b) {
+        b.putClientProperty("theme.kind", "chip");
         b.setUI(new BasicToggleButtonUI() {
             @Override
 

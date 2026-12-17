@@ -241,6 +241,16 @@ public class Theme {
             component.setBackground(resolvePanelBackground(component.getBackground()));
         }
 
+        // Final contrast safety net: custom panels and less-common Swing controls
+        // may have a hard-coded black/charcoal foreground instead of the palette.
+        // Normalize those colors in dark mode while preserving semantic/status colors
+        // and the intentionally styled sidebar.
+        if (isDark() && !isInsideSidebar(root)
+                && !isSemanticForeground(root.getForeground())
+                && hasPoorDarkContrast(root.getForeground())) {
+            root.setForeground(TEXT);
+        }
+
         if (root instanceof Container container) {
             for (Component child : container.getComponents()) {
                 restyleTree(child);

@@ -270,6 +270,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
     private List<Bundle> bundles = new ArrayList<>();
     private Bundle current = new Bundle(0, "");
     private final JTextField nameField = new JTextField();
+    private final JTextField bundleSearchField = new JTextField();
     private final JPanel cards = UiHelper.row();
 
     // Updates p with the supplied value.
@@ -280,6 +281,13 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         jTable1.getColumnModel().getColumn(0).setPreferredWidth(260);
         Theme.field(nameField, "Bundle name, for example Fever kit");
         nameField.setPreferredSize(new java.awt.Dimension(300, 38));
+        Theme.field(bundleSearchField, "Search bundles by name...");
+        bundleSearchField.setPreferredSize(new java.awt.Dimension(210, 36));
+        bundleSearchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { showCards(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { showCards(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { showCards(); }
+        });
         Theme.primary(newBundleButton());
         Theme.secondary(jButton1).setText("Add item");
         Theme.danger(jButton2).setText("Delete bundle");
@@ -290,7 +298,8 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
         jButton3.addActionListener(e -> save());
 
         JPanel cardBar = Theme.clear(new java.awt.BorderLayout(12, 0));
-        cardBar.add(cards);
+        cardBar.add(bundleSearchField, java.awt.BorderLayout.WEST);
+        cardBar.add(cards, java.awt.BorderLayout.CENTER);
         cardBar.add(newButton, java.awt.BorderLayout.EAST);
 
         JPanel editor = Theme.clear(new java.awt.BorderLayout(0, 12));
@@ -318,6 +327,7 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
             current = new Bundle(0, "");
             showCurrent();
             showCards();
+            nameField.requestFocusInWindow();
         });
         return newButton;
     }
@@ -347,7 +357,11 @@ public class Bundles extends javax.swing.JPanel implements util.Refreshable {
     private void showCards() {
         cards.removeAll();
         ButtonGroup group = new ButtonGroup();
+        String keyword = bundleSearchField.getText().trim().toLowerCase();
         for (Bundle b : bundles) {
+            if (!b.getName().toLowerCase().contains(keyword)) {
+                continue;
+            }
             JToggleButton card = new JToggleButton("<html><b>" + b.getName() + "</b><br>"
                     + b.getItems().size() + " items · ₱" + b.getTotal().setScale(2) + "</html>");
             Theme.chip(card);

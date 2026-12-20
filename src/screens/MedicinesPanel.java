@@ -151,7 +151,7 @@ private void setup() {
         jTable1.getColumnModel().getColumn(1).setPreferredWidth(220);
         Theme.page(this, jLabel1, "Add, update and remove medicines",
                 UiHelper.row(UiHelper.button("Show on shelf map", this::showOnMap),
-                        UiHelper.button("Fast Add Stock", this::fastAddStock), jButton2, jButton3, jButton1), body, null);
+                        UiHelper.button("Add Stock", this::fastAddStock), jButton2, jButton3, jButton1), body, null);
 
         jButton2.addActionListener(e -> edit());
         jButton3.addActionListener(e -> delete());
@@ -201,12 +201,18 @@ private void setup() {
 
     // Handles the selected operation for this screen.
     private Product selected() {
-        int row = UiHelper.selectedRow(jTable1);
-        if (row < 0) {
+        int viewRow = UiHelper.selectedRow(jTable1);
+        if (viewRow < 0) {
             UiHelper.warn(this, "Select a medicine in the table first.");
             return null;
         }
-        return products.get(row);
+        // Search applies a view filter/sorter, so map the visible row back
+        // to the model row before reading the matching product.
+        int modelRow = jTable1.convertRowIndexToModel(viewRow);
+        if (modelRow < 0 || modelRow >= products.size()) {
+            return null;
+        }
+        return products.get(modelRow);
     }
 
     // Handles the edit operation for this screen.

@@ -100,6 +100,7 @@ public class LoginFrame extends JFrame {
 
         JLabel welcome = new JLabel("Welcome back");
         welcome.setFont(Theme.font(Font.BOLD, 24));
+        welcome.setForeground(Color.WHITE);
 
         Theme.field(usernameField, "Username");
         Theme.field(password, null);
@@ -113,17 +114,24 @@ public class LoginFrame extends JFrame {
         JButton forgot = Theme.link(new JButton("Forgot Password?"));
         forgot.addActionListener(e -> forgotPassword());
 
-        JPanel form = Theme.card(new GridBagLayout());
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(true);
+        form.setBackground(Theme.SIDEBAR);
         form.setBorder(javax.swing.BorderFactory.createEmptyBorder(30, 32, 28, 32));
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
         c.weightx = 1;
         c.fill = GridBagConstraints.HORIZONTAL;
+        JLabel usernameLabel = new JLabel("Username");
+        JLabel passwordLabel = new JLabel("Password");
+        usernameLabel.setForeground(Color.WHITE);
+        passwordLabel.setForeground(Color.WHITE);
+        hint.setForeground(new Color(226, 232, 240));
         Object[][] rows = {
             {welcome, 0},
             {serverStatus, 8},
-            {new JLabel("Username"), 16}, {usernameField, 6},
-            {new JLabel("Password"), 14}, {password, 6},
+            {usernameLabel, 16}, {usernameField, 6},
+            {passwordLabel, 14}, {password, 6},
             {hint, 6}, {login, 10}, {forgot, 12}
         };
         for (Object[] row : rows) {

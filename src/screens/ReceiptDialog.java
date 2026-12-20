@@ -160,9 +160,9 @@ public final class ReceiptDialog {
         }
 
         out.append(line(RECEIPT_WIDTH, '-')).append("\n");
-        out.append(String.format("%-20s %12s%n", "TOTAL", money(receipt.getTotal())));
-        out.append(String.format("%-20s %12s%n", "CASH", money(receipt.getCash())));
-        out.append(String.format("%-20s %12s%n", "CHANGE", money(receipt.getChange())));
+        out.append(String.format("%-19s %12s%n", "TOTAL", money(receipt.getTotal())));
+        out.append(String.format("%-19s %12s%n", "CASH", money(receipt.getCash())));
+        out.append(String.format("%-19s %12s%n", "CHANGE", money(receipt.getChange())));
         out.append(line(RECEIPT_WIDTH, '=')).append("\n");
         out.append("\n").append(center("Thank you for your purchase!", RECEIPT_WIDTH)).append("\n");
         out.append(center("Please keep this receipt.", RECEIPT_WIDTH)).append("\n");

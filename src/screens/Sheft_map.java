@@ -926,6 +926,23 @@ public class Sheft_map extends javax.swing.JPanel implements util.Refreshable {
 
         Theme.restyleTree(this);
 
+        // Reapply the shelf screen's live palette after the recursive pass.
+        // The generic tree restyler also touches custom cards and scroll panes.
+        setBackground(Theme.PAGE);
+        finder.setOpaque(true);
+        finder.setBackground(Theme.SURFACE);
+        finder.setForeground(Theme.TEXT);
+        finder.setCaretColor(Theme.TEXT);
+        Theme.combo(matches);
+        Theme.combo(shelfBox);
+        Theme.primary(jButton1);
+        jLabel1.setForeground(Theme.TEXT);
+        foundName.setForeground(Theme.TEXT);
+        foundCategory.setForeground(Theme.MUTED);
+        foundWhere.setForeground(Theme.GREEN);
+        foundStock.setForeground(Theme.MUTED);
+        shelfTitle.setForeground(Theme.MUTED);
+
         // restyleTree also visits scroll panes; reapply the intended card surface
         // after the recursive pass so the shelf canvas never flashes white.
         if (gridScroll != null) {

@@ -155,17 +155,22 @@ public class Icons {
                 g2.draw(new Line2D.Float(12, 6, 15, 9));
                 g2.draw(new Line2D.Float(12, 12, 15, 9));
             }
-            case "Settings" -> { // gear
-                g2.draw(new Ellipse2D.Float(6.5f, 6.5f, 5, 5));
+            case "Settings" -> { // balanced cog with a clear center
+                // Draw eight evenly spaced teeth around a circular gear body.
+                g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_ROUND));
+                g2.draw(new Ellipse2D.Float(3.7f, 3.7f, 10.6f, 10.6f));
                 for (int i = 0; i < 8; i++) {
                     double a = Math.toRadians(i * 45);
-                    float cx = 9, cy = 9;
-                    float x1 = cx + (float) (Math.cos(a) * 5.5);
-                    float y1 = cy + (float) (Math.sin(a) * 5.5);
-                    float x2 = cx + (float) (Math.cos(a) * 7.8);
-                    float y2 = cy + (float) (Math.sin(a) * 7.8);
+                    float cx = 9f, cy = 9f;
+                    float inner = 6.0f, outer = 8.0f;
+                    float x1 = cx + (float) (Math.cos(a) * inner);
+                    float y1 = cy + (float) (Math.sin(a) * inner);
+                    float x2 = cx + (float) (Math.cos(a) * outer);
+                    float y2 = cy + (float) (Math.sin(a) * outer);
                     g2.draw(new Line2D.Float(x1, y1, x2, y2));
                 }
+                g2.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.draw(new Ellipse2D.Float(6.5f, 6.5f, 5, 5));
             }
             default -> g2.draw(new Ellipse2D.Float(3, 3, 12, 12));
         }

@@ -211,15 +211,6 @@ public class MainFrame extends javax.swing.JFrame {
             });
         }
 
-        // Keep the Exit action in the sidebar; minimizing is handled by the normal window controls
-        // when the app is running in windowed mode (F11 toggles windowed/fullscreen).
-        sidebar.setWindowActions(() -> {
-            if (util.UiHelper.confirm(this, "Exit PharmaStock?")) {
-                new dao.AuditDAO().log("LOGOUT", "Application closed");
-                System.exit(0);
-            }
-        });
-
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         setMinimumSize(new java.awt.Dimension(900, 600));

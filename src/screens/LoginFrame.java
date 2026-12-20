@@ -84,15 +84,17 @@ public class LoginFrame extends JFrame {
                 g2.dispose();
             }
         };
-        JPanel words = Theme.clear(new java.awt.GridLayout(0, 1, 0, 4));
+        JPanel words = Theme.clear(new java.awt.GridLayout(0, 1, 0, 7));
+        // Keep the white branding text white when the global theme is refreshed.
+        words.putClientProperty("theme.sidebar", Boolean.TRUE);
         for (String line : new String[]{"Pharmacy Expiry", "and Stock Alert", "System"}) {
             JLabel label = new JLabel(line);
-            label.setFont(Theme.font(Font.BOLD, 30));
+            label.setFont(Theme.font(Font.BOLD, 34));
             label.setForeground(java.awt.Color.WHITE);
             words.add(label);
         }
         JLabel tag = new JLabel("Know what is expiring and what to restock.");
-        tag.setFont(Theme.font(Font.PLAIN, 14));
+        tag.setFont(Theme.font(Font.PLAIN, 15));
         tag.setForeground(java.awt.Color.WHITE);
         words.add(tag);
         hero.add(words);
@@ -100,7 +102,6 @@ public class LoginFrame extends JFrame {
 
         JLabel welcome = new JLabel("Welcome back");
         welcome.setFont(Theme.font(Font.BOLD, 24));
-        welcome.setForeground(Color.WHITE);
 
         Theme.field(usernameField, "Username");
         Theme.field(password, null);
@@ -114,9 +115,7 @@ public class LoginFrame extends JFrame {
         JButton forgot = Theme.link(new JButton("Forgot Password?"));
         forgot.addActionListener(e -> forgotPassword());
 
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(true);
-        form.setBackground(Theme.SIDEBAR);
+        JPanel form = Theme.card(new GridBagLayout());
         form.setBorder(javax.swing.BorderFactory.createEmptyBorder(30, 32, 28, 32));
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -124,9 +123,6 @@ public class LoginFrame extends JFrame {
         c.fill = GridBagConstraints.HORIZONTAL;
         JLabel usernameLabel = new JLabel("Username");
         JLabel passwordLabel = new JLabel("Password");
-        usernameLabel.setForeground(Color.WHITE);
-        passwordLabel.setForeground(Color.WHITE);
-        hint.setForeground(new Color(226, 232, 240));
         Object[][] rows = {
             {welcome, 0},
             {serverStatus, 8},

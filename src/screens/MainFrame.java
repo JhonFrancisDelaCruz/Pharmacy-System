@@ -199,10 +199,11 @@ public class MainFrame extends javax.swing.JFrame {
             });
         }
 
+        add(createWindowBar(), BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         setMinimumSize(new java.awt.Dimension(900, 600));
-        setBounds(borderlessFullscreen ? screenBounds() : windowedBounds);
+        setBounds(screenBounds());
         cards.show(content, home);
         ((Refreshable) screens.get(home)).refresh();
         // The timer is stopped on logout only. F11 re-creates the native window (dispose + show),
@@ -211,6 +212,38 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
 
+
+    /** Custom title strip: provides Exit while keeping the native Minimize button hidden. */
+    private javax.swing.JComponent createWindowBar() {
+        javax.swing.JPanel bar = new javax.swing.JPanel(new BorderLayout());
+        bar.setBackground(util.Theme.SIDEBAR);
+        bar.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 8));
+        javax.swing.JLabel title = new javax.swing.JLabel("PharmaStock");
+        title.setForeground(java.awt.Color.WHITE);
+        title.setFont(util.Theme.font(java.awt.Font.BOLD, 12));
+        javax.swing.JButton exit = new javax.swing.JButton("×");
+        exit.setToolTipText("Exit application");
+        exit.setFocusable(false);
+        exit.setBorderPainted(false);
+        exit.setContentAreaFilled(false);
+        exit.setForeground(java.awt.Color.WHITE);
+        exit.setFont(util.Theme.font(java.awt.Font.PLAIN, 22));
+        exit.setPreferredSize(new java.awt.Dimension(36, 30));
+        exit.addActionListener(e -> {
+            int choice = javax.swing.JOptionPane.showConfirmDialog(this,
+                    "Are you sure you want to exit PharmaStock?",
+                    "Exit application", javax.swing.JOptionPane.YES_NO_OPTION,
+                    javax.swing.JOptionPane.QUESTION_MESSAGE);
+            if (choice == javax.swing.JOptionPane.YES_OPTION) {
+                dispose();
+                System.exit(0);
+            }
+        });
+        bar.add(title, BorderLayout.WEST);
+        bar.add(exit, BorderLayout.EAST);
+        bar.setPreferredSize(new java.awt.Dimension(10, 36));
+        return bar;
+    }
 
     // The main window remains borderless so native minimize and close controls are never shown.
 

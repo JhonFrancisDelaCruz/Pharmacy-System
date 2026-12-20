@@ -41,10 +41,10 @@ public class FastAddStockDialog extends JDialog {
     private final List<Product> products = new ArrayList<>();
     private final List<Supplier> suppliers = new ArrayList<>();
 
-    public FastAddStockDialog(java.awt.Frame parent) {
+    public FastAddStockDialog(java.awt.Frame parent, Product selectedProduct) {
         super(parent, "Add Stock", true);
         buildUi();
-        loadOptions();
+        loadOptions(selectedProduct);
     }
 
     private void buildUi() {
@@ -143,7 +143,7 @@ public class FastAddStockDialog extends JDialog {
         return group;
     }
 
-    private void loadOptions() {
+    private void loadOptions(Product selectedProduct) {
         try {
             products.clear();
             products.addAll(new ProductDAO().search(""));
@@ -158,6 +158,27 @@ public class FastAddStockDialog extends JDialog {
             for (Supplier item : suppliers) {
                 supplier.addItem(item);
             }
+            if (selectedProduct == null) {
+                UiHelper.warn(this, "Select a medicine in the table first.");
+                dispose();
+                return;
+            }
+            int selectedIndex = -1;
+            for (int i = 0; i < medicine.getItemCount(); i++) {
+                Product option = medicine.getItemAt(i);
+                if (option.getId() == selectedProduct.getId()) {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+            if (selectedIndex < 0) {
+                UiHelper.warn(this, "The selected medicine is no longer available. Refresh the table and try again.");
+                dispose();
+                return;
+            }
+            medicine.setSelectedIndex(selectedIndex);
+            medicine.setEnabled(false);
+
             if (products.isEmpty()) {
                 UiHelper.warn(this, "There are no active medicines. Add a medicine first.");
                 dispose();

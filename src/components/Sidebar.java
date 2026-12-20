@@ -117,20 +117,6 @@ public class Sidebar extends javax.swing.JPanel {
     private java.util.Set<String> visibleNames = java.util.Set.of();
     private String userName = "Administrator";
     private String userRole = "Pharmacy staff";
-    private javax.swing.JButton exitButton;
-
-    /** Adds the Exit action to the bottom of the sidebar. */
-    public void setWindowActions(Runnable exit) {
-        exitButton = new javax.swing.JButton("Exit");
-        exitButton.putClientProperty("icon", "Exit");
-        exitButton.addActionListener(e -> exit.run());
-        if (menuButtons != null) {
-            restyle();
-            revalidate();
-            repaint();
-        }
-    }
-
     /** Shows who is logged in at the bottom of the sidebar. Call before connect(). */
 
     public void setUser(String name, String role) {
@@ -295,9 +281,6 @@ public class Sidebar extends javax.swing.JPanel {
             actions.add(Theme.nav(themeToggle));
         }
         actions.add(Theme.nav(jButton7));
-        if (exitButton != null) {
-            actions.add(Theme.nav(exitButton));
-        }
         bottom.add(actions, java.awt.BorderLayout.SOUTH);
         box.add(bottom, java.awt.BorderLayout.CENTER);
         return box;

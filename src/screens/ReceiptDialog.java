@@ -17,10 +17,14 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.JTextPane;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
+import javax.swing.text.StyledDocument;
+import javax.swing.border.LineBorder;
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.JScrollBar;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import model.Receipt;
 import util.Theme;
@@ -48,34 +52,35 @@ public final class ReceiptDialog {
         dialog.setUndecorated(true);
         dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 
-        JTextArea preview = createReceiptText(format(receipt));
+        JTextPane preview = createStyledReceiptText(format(receipt), receipt.getSaleId());
         preview.setBackground(RECEIPT_BG);
         preview.setForeground(RECEIPT_TEXT);
-        preview.setSelectionColor(new Color(219, 234, 254));
-        preview.setSelectedTextColor(RECEIPT_TEXT);
-        preview.setMargin(new Insets(24, 26, 0, 26));
         preview.setCaretPosition(0);
 
         int lineHeight = preview.getFontMetrics(preview.getFont()).getHeight();
-        int contentHeight = Math.max(lineHeight * preview.getLineCount() + 24, 150);
+        int contentHeight = Math.max(lineHeight * preview.getDocument().getDefaultRootElement().getElementCount() + 36, 150);
         int visibleHeight = Math.min(contentHeight, 620);
 
-        JScrollPane receiptScroll = new JScrollPane(preview,
+        RoundedPaper paper = new RoundedPaper();
+        paper.setLayout(new BorderLayout());
+        paper.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        paper.add(preview, BorderLayout.CENTER);
+
+        JScrollPane receiptScroll = new JScrollPane(paper,
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         receiptScroll.setBorder(BorderFactory.createEmptyBorder());
         receiptScroll.setOpaque(false);
-        receiptScroll.getViewport().setOpaque(true);
-        receiptScroll.getViewport().setBackground(RECEIPT_BG);
+        receiptScroll.getViewport().setOpaque(false);
         receiptScroll.getViewport().setBorder(null);
         receiptScroll.getVerticalScrollBar().setUI(new MinimalScrollBarUI());
         receiptScroll.getVerticalScrollBar().setUnitIncrement(18);
         receiptScroll.getVerticalScrollBar().setPreferredSize(new Dimension(6, 0));
-        receiptScroll.setPreferredSize(new Dimension(380, visibleHeight));
+        receiptScroll.setPreferredSize(new Dimension(332, visibleHeight));
 
         JButton print = Theme.primary(new JButton("Print receipt"));
         styleActionButton(print, new Color(37, 99, 235), Color.WHITE,
-                new Color(29, 78, 216), 126);
+                new Color(29, 78, 216), 161);
         print.addActionListener(e -> {
             try {
                 preview.print(null, null, false, null, null, false);
@@ -90,28 +95,25 @@ public final class ReceiptDialog {
 
         JButton close = Theme.secondary(new JButton("Close"));
         styleActionButton(close, Color.WHITE, new Color(51, 65, 85),
-                new Color(203, 213, 225), 88);
+                new Color(203, 213, 225), 161);
         close.addActionListener(e -> dialog.dispose());
 
-        // Compact actions share the receipt content's right edge; Close precedes Print.
-        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        // Equal-width actions align exactly with the paper content width.
+        JPanel actions = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
+        actions.setOpaque(false);
         actions.add(close);
         actions.add(print);
+        actions.setPreferredSize(new Dimension(332, 36));
 
         JPanel card = new RoundedCard();
-        card.setLayout(new BorderLayout(0, 22));
+        card.setLayout(new BorderLayout(0, 2));
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         card.add(receiptScroll, BorderLayout.CENTER);
         card.add(actions, BorderLayout.SOUTH);
 
-        JPanel frame = new JPanel(new BorderLayout());
-        frame.setOpaque(false);
-        frame.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        frame.add(card, BorderLayout.CENTER);
-
-        dialog.setContentPane(frame);
+        dialog.setContentPane(card);
         dialog.pack();
-        dialog.setMinimumSize(new Dimension(440, Math.min(dialog.getHeight() + 24, 260)));
+        dialog.setMinimumSize(new Dimension(380, Math.min(dialog.getHeight(), 260)));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
     }
@@ -188,7 +190,7 @@ public final class ReceiptDialog {
 
     private static void styleActionButton(JButton button, Color background,
             Color foreground, Color borderColor, int width) {
-        button.setFont(new Font(Font.DIALOG, Font.PLAIN, 13));
+        button.setFont(new Font(Font.DIALOG, Font.BOLD, 13));
         button.setForeground(foreground);
         button.setBackground(background);
         button.setOpaque(true);
@@ -198,9 +200,61 @@ public final class ReceiptDialog {
                 new LineBorder(borderColor, 1, true),
                 BorderFactory.createEmptyBorder(0, 14, 0, 14)));
         button.setMargin(new Insets(0, 14, 0, 14));
-        button.setPreferredSize(new Dimension(width, 38));
-        button.setMinimumSize(new Dimension(width, 38));
-        button.setMaximumSize(new Dimension(width, 38));
+        button.setPreferredSize(new Dimension(width, 36));
+        button.setMinimumSize(new Dimension(width, 36));
+        button.setMaximumSize(new Dimension(width, 36));
+    }
+
+
+    private static final class RoundedPaper extends JPanel {
+        RoundedPaper() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(RECEIPT_BG);
+            g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+            g.setColor(CARD_BORDER);
+            g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+            g.dispose();
+            super.paintComponent(graphics);
+        }
+    }
+
+    private static JTextPane createStyledReceiptText(String text, int saleId) {
+        JTextPane pane = new JTextPane();
+        pane.setEditable(false);
+        pane.setFocusable(false);
+        pane.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        pane.setMargin(new Insets(0, 0, 0, 0));
+        pane.setBorder(BorderFactory.createEmptyBorder());
+        pane.setOpaque(false);
+
+        StyledDocument document = pane.getStyledDocument();
+        try {
+            document.insertString(0, text, null);
+            String heading = center("RECEIPT #" + saleId, RECEIPT_WIDTH);
+            int headingStart = text.indexOf(heading);
+            if (headingStart >= 0) {
+                SimpleAttributeSet bold = new SimpleAttributeSet();
+                StyleConstants.setBold(bold, true);
+                document.setCharacterAttributes(headingStart, heading.length(), bold, false);
+            }
+            int totalStart = text.indexOf("TOTAL");
+            if (totalStart >= 0) {
+                int totalEnd = text.indexOf("\\n", totalStart);
+                if (totalEnd < 0) totalEnd = text.length();
+                SimpleAttributeSet boldTotal = new SimpleAttributeSet();
+                StyleConstants.setBold(boldTotal, true);
+                document.setCharacterAttributes(totalStart, totalEnd - totalStart, boldTotal, false);
+            }
+        } catch (javax.swing.text.BadLocationException ex) {
+            throw new IllegalStateException("Unable to format receipt preview.", ex);
+        }
+        return pane;
     }
 
     private static JTextArea createReceiptText(String text) {

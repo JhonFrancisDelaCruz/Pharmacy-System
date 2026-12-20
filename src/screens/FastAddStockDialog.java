@@ -57,7 +57,7 @@ public class FastAddStockDialog extends JDialog {
         batchNumber.setFont(inputFont);
         quantity.setFont(inputFont);
         expiryEditor.getTextField().setFont(inputFont);
-        expiryEditor.getTextField().setColumns(12);
+        expiryEditor.getTextField().setColumns(14);
         batchNumber.setMargin(new java.awt.Insets(7, 10, 7, 10));
         quantity.setMargin(new java.awt.Insets(7, 10, 7, 10));
 
@@ -69,7 +69,8 @@ public class FastAddStockDialog extends JDialog {
 
         // Explicitly cap control dimensions. GridLayout cells are wider than the
         // controls, so fieldGroup keeps these preferred sizes instead of stretching them.
-        Dimension inputSize = new Dimension(270, 36);
+        Dimension inputSize = new Dimension(250, 34);
+        Dimension expirySize = new Dimension(300, 38);
         medicine.setPreferredSize(inputSize);
         medicine.setMinimumSize(inputSize);
         supplier.setPreferredSize(inputSize);
@@ -78,16 +79,16 @@ public class FastAddStockDialog extends JDialog {
         batchNumber.setMinimumSize(inputSize);
         quantity.setPreferredSize(inputSize);
         quantity.setMinimumSize(inputSize);
-        expiry.setPreferredSize(inputSize);
-        expiry.setMinimumSize(inputSize);
+        expiry.setPreferredSize(expirySize);
+        expiry.setMinimumSize(expirySize);
 
-        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 4));
-        expiryGroup.setPreferredSize(new Dimension(270, 56));
+        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 2));
+        expiryGroup.setPreferredSize(new Dimension(300, 54));
         expiryGroup.add(expiry, BorderLayout.CENTER);
         noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 12));
         expiryGroup.add(noExpiry, BorderLayout.SOUTH);
 
-        JPanel fields = new JPanel(new GridLayout(0, 2, 8, 7));
+        JPanel fields = new JPanel(new GridLayout(0, 2, 6, 5));
         fields.setBackground(Theme.SURFACE);
         fields.setBorder(BorderFactory.createEmptyBorder(1, 0, 1, 0));
         fields.add(fieldGroup("Medicine", medicine));
@@ -104,9 +105,9 @@ public class FastAddStockDialog extends JDialog {
         actions.add(cancel);
         actions.add(save);
 
-        JPanel content = new JPanel(new BorderLayout(0, 9));
+        JPanel content = new JPanel(new BorderLayout(0, 6));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        content.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
         JLabel heading = new JLabel("Receive stock for an existing medicine");
         heading.setFont(Theme.font(java.awt.Font.BOLD, 19));
@@ -121,8 +122,8 @@ public class FastAddStockDialog extends JDialog {
         save.addActionListener(e -> saveStock());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(780, 470);
-        setMinimumSize(new Dimension(720, 440));
+        setSize(760, 430);
+        setMinimumSize(new Dimension(700, 410));
         setResizable(true);
         setLocationRelativeTo(getOwner());
     }
@@ -158,26 +159,25 @@ public class FastAddStockDialog extends JDialog {
             for (Supplier item : suppliers) {
                 supplier.addItem(item);
             }
-            if (selectedProduct == null) {
-                UiHelper.warn(this, "Select a medicine in the table first.");
-                dispose();
-                return;
-            }
-            int selectedIndex = -1;
-            for (int i = 0; i < medicine.getItemCount(); i++) {
-                Product option = medicine.getItemAt(i);
-                if (option.getId() == selectedProduct.getId()) {
-                    selectedIndex = i;
-                    break;
+            // Keep the flexible Add Stock workflow: users may choose a medicine
+            // directly in the dialog. If a table row was selected, preselect it.
+            if (selectedProduct != null) {
+                int selectedIndex = -1;
+                for (int i = 0; i < medicine.getItemCount(); i++) {
+                    Product option = medicine.getItemAt(i);
+                    if (option.getId() == selectedProduct.getId()) {
+                        selectedIndex = i;
+                        break;
+                    }
                 }
+                if (selectedIndex < 0) {
+                    UiHelper.warn(this, "The selected medicine is no longer available. Refresh the table and try again.");
+                    dispose();
+                    return;
+                }
+                medicine.setSelectedIndex(selectedIndex);
             }
-            if (selectedIndex < 0) {
-                UiHelper.warn(this, "The selected medicine is no longer available. Refresh the table and try again.");
-                dispose();
-                return;
-            }
-            medicine.setSelectedIndex(selectedIndex);
-            medicine.setEnabled(false);
+            medicine.setEnabled(true);
 
             if (products.isEmpty()) {
                 UiHelper.warn(this, "There are no active medicines. Add a medicine first.");

@@ -11,6 +11,8 @@ public class MainFrame extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
     private boolean borderlessFullscreen;
+    private java.awt.Rectangle windowedBounds;
+    private boolean changingWindowMode;
 
 
     
@@ -27,10 +29,9 @@ public class MainFrame extends javax.swing.JFrame {
             // belt and braces: the login screen already forces the change before opening this window
             throw new IllegalStateException("This account must change its temporary password first.");
         }
-        // Must be set before the first pack()/show: a displayed frame cannot change its decoration.
-        // The app opens like a real desktop application: full screen, no title bar or window border.
-        setUndecorated(true);
-        borderlessFullscreen = true;
+        // Start as a normal decorated desktop window. F11 switches to immersive fullscreen.
+        setUndecorated(false);
+        borderlessFullscreen = false;
         initComponents();
         setIconImage(util.BrandAssets.windowIcon());
         setup(user);
@@ -99,7 +100,7 @@ public class MainFrame extends javax.swing.JFrame {
     // Creates the screens and navigation available to the signed-in user.
     private void setup(User user) {
         model.Role role = user.getRole();
-        setTitle("PharmaStock - " + user.getFullName());
+        setTitle("PharmaStock | Pharmacy Inventory & Expiry Management — " + user.getFullName());
         getContentPane().removeAll();
         getContentPane().setLayout(new BorderLayout());
 
@@ -202,14 +203,71 @@ public class MainFrame extends javax.swing.JFrame {
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         setMinimumSize(new java.awt.Dimension(900, 600));
-        setBounds(screenBounds());
+        setMinimumSize(new java.awt.Dimension(900, 600));
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
+        installWindowModeShortcuts();
         cards.show(content, home);
         ((Refreshable) screens.get(home)).refresh();
         // The timer is stopped on logout only. F11 re-creates the native window (dispose + show),
         // which fires windowClosed, so stopping it there froze the live dashboard after one F11.
         liveRefreshTimer.start();
     }
-    // The main window remains borderless; Exit is available in the sidebar.
+    /**
+     * F11 enters/exits immersive fullscreen. Escape always returns to the normal
+     * decorated window so the operating-system title bar and window controls reappear.
+     */
+    private void installWindowModeShortcuts() {
+        javax.swing.JRootPane root = getRootPane();
+        root.getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F11, 0), "toggle-fullscreen");
+        root.getActionMap().put("toggle-fullscreen", new javax.swing.AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                if (borderlessFullscreen) exitFullscreen(); else enterFullscreen();
+            }
+        });
+        root.getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0), "exit-fullscreen");
+        root.getActionMap().put("exit-fullscreen", new javax.swing.AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                if (borderlessFullscreen) exitFullscreen();
+            }
+        });
+    }
+
+    private void enterFullscreen() {
+        if (borderlessFullscreen || changingWindowMode) return;
+        changingWindowMode = true;
+        windowedBounds = getBounds();
+        java.awt.GraphicsConfiguration configuration = getGraphicsConfiguration();
+        java.awt.Rectangle bounds = configuration == null ? screenBounds() : configuration.getBounds();
+        setVisible(false);
+        dispose();
+        setUndecorated(true);
+        borderlessFullscreen = true;
+        setExtendedState(javax.swing.JFrame.NORMAL);
+        setBounds(bounds);
+        setVisible(true);
+        changingWindowMode = false;
+    }
+
+    private void exitFullscreen() {
+        if (!borderlessFullscreen || changingWindowMode) return;
+        changingWindowMode = true;
+        setVisible(false);
+        dispose();
+        setUndecorated(false);
+        borderlessFullscreen = false;
+        setExtendedState(javax.swing.JFrame.NORMAL);
+        if (windowedBounds != null) {
+            setBounds(windowedBounds);
+        } else {
+            setBounds(screenBounds());
+        }
+        setVisible(true);
+        changingWindowMode = false;
+    }
+
+    // The normal decorated window keeps the standard minimize, maximize and close controls.
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables

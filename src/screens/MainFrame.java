@@ -186,6 +186,13 @@ public class MainFrame extends javax.swing.JFrame {
             liveRefreshTimer.stop();
             dispose();
             new LoginFrame().setVisible(true);
+        }, () -> {
+            if (!util.UiHelper.confirm(this, "Are you sure you want to exit PharmaStock?")) {
+                return;
+            }
+            liveRefreshTimer.stop();
+            dispose();
+            System.exit(0);
         });
         // links from other screens (ignored when the role cannot open the target)
         if (screens.get("Dashboard") instanceof DashboardPanel dashboard) {
@@ -199,7 +206,6 @@ public class MainFrame extends javax.swing.JFrame {
             });
         }
 
-        add(createWindowBar(), BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         setMinimumSize(new java.awt.Dimension(900, 600));
@@ -210,42 +216,7 @@ public class MainFrame extends javax.swing.JFrame {
         // which fires windowClosed, so stopping it there froze the live dashboard after one F11.
         liveRefreshTimer.start();
     }
-
-
-
-    /** Custom title strip: provides Exit while keeping the native Minimize button hidden. */
-    private javax.swing.JComponent createWindowBar() {
-        javax.swing.JPanel bar = new javax.swing.JPanel(new BorderLayout());
-        bar.setBackground(util.Theme.SIDEBAR);
-        bar.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 8));
-        javax.swing.JLabel title = new javax.swing.JLabel("PharmaStock");
-        title.setForeground(java.awt.Color.WHITE);
-        title.setFont(util.Theme.font(java.awt.Font.BOLD, 12));
-        javax.swing.JButton exit = new javax.swing.JButton("×");
-        exit.setToolTipText("Exit application");
-        exit.setFocusable(false);
-        exit.setBorderPainted(false);
-        exit.setContentAreaFilled(false);
-        exit.setForeground(java.awt.Color.WHITE);
-        exit.setFont(util.Theme.font(java.awt.Font.PLAIN, 22));
-        exit.setPreferredSize(new java.awt.Dimension(36, 30));
-        exit.addActionListener(e -> {
-            int choice = javax.swing.JOptionPane.showConfirmDialog(this,
-                    "Are you sure you want to exit PharmaStock?",
-                    "Exit application", javax.swing.JOptionPane.YES_NO_OPTION,
-                    javax.swing.JOptionPane.QUESTION_MESSAGE);
-            if (choice == javax.swing.JOptionPane.YES_OPTION) {
-                dispose();
-                System.exit(0);
-            }
-        });
-        bar.add(title, BorderLayout.WEST);
-        bar.add(exit, BorderLayout.EAST);
-        bar.setPreferredSize(new java.awt.Dimension(10, 36));
-        return bar;
-    }
-
-    // The main window remains borderless so native minimize and close controls are never shown.
+    // The main window remains borderless; Exit is available in the sidebar.
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables

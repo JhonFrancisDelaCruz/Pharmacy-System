@@ -1,11 +1,15 @@
 package screens;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Insets;
 import java.awt.Window;
 import java.awt.print.PrinterException;
+import java.time.format.DateTimeFormatter;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JScrollPane;
@@ -13,12 +17,16 @@ import javax.swing.JTextArea;
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.border.LineBorder;
 import model.Receipt;
-import util.AppSettings;
 import util.Theme;
 
-/** Displays a saved receipt and allows it to be printed. */
+/** Displays a saved receipt in a compact thermal-paper preview and allows printing. */
 public final class ReceiptDialog {
+    private static final int RECEIPT_WIDTH = 32;
+    private static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
     private ReceiptDialog() { }
 
     public static void show(Component parent, Receipt receipt) {
@@ -27,22 +35,40 @@ public final class ReceiptDialog {
                     "Receipt unavailable", JOptionPane.WARNING_MESSAGE);
             return;
         }
+
         Window owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
-        JDialog dialog = new JDialog(owner, "Receipt #" + receipt.getSaleId(),
-                JDialog.ModalityType.APPLICATION_MODAL);
-        JTextArea preview = new JTextArea(format(receipt));
-        preview.setEditable(false);
-        preview.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
-        preview.setMargin(new Insets(12, 12, 12, 12));
-        preview.setBackground(Theme.SURFACE);
-        preview.setForeground(Theme.TEXT);
+        JDialog dialog = new JDialog(owner, JDialog.ModalityType.APPLICATION_MODAL);
+        dialog.setUndecorated(true);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+
+        JTextArea preview = createReceiptText(format(receipt));
+        preview.setBackground(new Color(248, 250, 252));
+        preview.setForeground(new Color(30, 41, 59));
+        preview.setSelectionColor(new Color(219, 234, 254));
+        preview.setSelectedTextColor(new Color(30, 41, 59));
         preview.setCaretPosition(0);
 
+        JPanel paper = new JPanel(new BorderLayout());
+        paper.setBackground(new Color(248, 250, 252));
+        paper.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(226, 232, 240), 1, true),
+                BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        paper.add(preview, BorderLayout.CENTER);
+
+        int lineHeight = preview.getFontMetrics(preview.getFont()).getHeight();
+        int contentHeight = Math.max(lineHeight * preview.getLineCount() + 28, 120);
+        int visibleHeight = Math.min(contentHeight, 620);
+        JScrollPane receiptScroll = new JScrollPane(paper,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        receiptScroll.setBorder(BorderFactory.createEmptyBorder());
+        receiptScroll.getViewport().setBackground(new Color(248, 250, 252));
+        receiptScroll.setPreferredSize(new Dimension(342, visibleHeight));
+
         JButton print = Theme.primary(new JButton("Print receipt"));
+        print.setPreferredSize(new Dimension(142, 40));
         print.addActionListener(e -> {
             try {
-                // Send directly to the Windows default printer. Do not show the
-                // print dialog, which may offer "Print to PDF" and ask for a file name.
                 preview.print(null, null, false, null, null, false);
                 JOptionPane.showMessageDialog(dialog, "Receipt sent to the default printer.",
                         "Print receipt", JOptionPane.INFORMATION_MESSAGE);
@@ -52,19 +78,41 @@ public final class ReceiptDialog {
                         "Print error", JOptionPane.ERROR_MESSAGE);
             }
         });
+
         JButton close = Theme.secondary(new JButton("Close"));
+        close.setPreferredSize(new Dimension(94, 40));
         close.addActionListener(e -> dialog.dispose());
-        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+
+        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
         actions.add(print);
         actions.add(close);
 
-        dialog.setLayout(new BorderLayout(10, 10));
-        dialog.add(new JScrollPane(preview), BorderLayout.CENTER);
-        dialog.add(actions, BorderLayout.SOUTH);
-        dialog.setSize(370, 570);
-        dialog.setMinimumSize(new java.awt.Dimension(340, 480));
+        JPanel content = new JPanel(new BorderLayout(0, 18));
+        content.setBackground(Theme.PAGE);
+        content.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(Theme.LINE, 1, true),
+                BorderFactory.createEmptyBorder(24, 24, 20, 24)));
+        content.add(receiptScroll, BorderLayout.CENTER);
+        content.add(actions, BorderLayout.SOUTH);
+
+        dialog.setContentPane(content);
+        dialog.pack();
+        dialog.setMinimumSize(new Dimension(390, Math.min(dialog.getHeight(), 240)));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
+    }
+
+    private static JTextArea createReceiptText(String text) {
+        JTextArea area = new JTextArea(text);
+        area.setEditable(false);
+        area.setFocusable(false);
+        area.setLineWrap(false);
+        area.setWrapStyleWord(false);
+        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        area.setMargin(new Insets(0, 0, 0, 0));
+        area.setBorder(BorderFactory.createEmptyBorder());
+        area.setOpaque(true);
+        return area;
     }
 
     /** Sends a newly completed receipt directly to the default printer. */
@@ -74,9 +122,7 @@ public final class ReceiptDialog {
                     "Receipt unavailable", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        JTextArea document = new JTextArea(format(receipt));
-        document.setEditable(false);
-        document.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+        JTextArea document = createReceiptText(format(receipt));
         document.setMargin(new Insets(12, 12, 12, 12));
         try {
             document.print(null, null, false, null, null, false);
@@ -90,33 +136,36 @@ public final class ReceiptDialog {
     }
 
     public static String format(Receipt receipt) {
-        final int width = 32; // compact layout suitable for common 58 mm receipt paper
         StringBuilder out = new StringBuilder();
 
-        out.append(center("RECEIPT #" + receipt.getSaleId(), width)).append("\n");
-        out.append(center(String.valueOf(receipt.getSaleDate()), width)).append("\n");
-        out.append(center("Cashier: " + receipt.getCashier(), width)).append("\n");
-        out.append(line(width, '-')).append("\n");
-        out.append(String.format("%-18s %4s %8s%n", "ITEM", "QTY", "AMOUNT"));
-        out.append(line(width, '-')).append("\n");
+        out.append(center("RECEIPT #" + receipt.getSaleId(), RECEIPT_WIDTH)).append("\n");
+        out.append(center(receipt.getSaleDate() == null ? ""
+                : receipt.getSaleDate().format(DATE_FORMAT), RECEIPT_WIDTH)).append("\n");
+        out.append(center("Cashier: " + receipt.getCashier(), RECEIPT_WIDTH)).append("\n");
+        out.append(line(RECEIPT_WIDTH, '-')).append("\n");
+        out.append(String.format("%-16s %4s %10s%n", "ITEM", "QTY", "AMOUNT"));
+        out.append(line(RECEIPT_WIDTH, '-')).append("\n");
 
         for (Receipt.Line item : receipt.getItems()) {
-            String name = item.getMedicine() == null ? "" : item.getMedicine();
-            appendWrapped(out, name, 18);
-            out.append(String.format("%-18s %4d %8s%n", "", item.getQuantity(),
-                    money(item.getAmount())));
+            String name = item.getMedicine() == null ? "" : item.getMedicine().trim();
+            String firstLine = name.length() > 16 ? name.substring(0, 16) : name;
+            out.append(String.format("%-16s %4d %10s%n",
+                    firstLine, item.getQuantity(), money(item.getAmount())));
+            if (name.length() > 16) {
+                appendWrapped(out, name.substring(16).trim(), 16, "                ");
+            }
             String batch = "Batch: " + (item.getBatch() == null ? "" : item.getBatch())
                     + " | Unit: " + money(item.getUnitPrice());
-            appendWrapped(out, batch, width);
+            appendWrapped(out, batch, RECEIPT_WIDTH - 2, "  ");
         }
 
-        out.append(line(width, '-')).append("\n");
-        out.append(String.format("%-20s %11s%n", "TOTAL", money(receipt.getTotal())));
-        out.append(String.format("%-20s %11s%n", "CASH", money(receipt.getCash())));
-        out.append(String.format("%-20s %11s%n", "CHANGE", money(receipt.getChange())));
-        out.append(line(width, '=')).append("\n");
-        out.append("\n").append(center("Thank you for your purchase!", width)).append("\n");
-        out.append(center("Please keep this receipt.", width)).append("\n");
+        out.append(line(RECEIPT_WIDTH, '-')).append("\n");
+        out.append(String.format("%-20s %12s%n", "TOTAL", money(receipt.getTotal())));
+        out.append(String.format("%-20s %12s%n", "CASH", money(receipt.getCash())));
+        out.append(String.format("%-20s %12s%n", "CHANGE", money(receipt.getChange())));
+        out.append(line(RECEIPT_WIDTH, '=')).append("\n");
+        out.append("\n").append(center("Thank you for your purchase!", RECEIPT_WIDTH)).append("\n");
+        out.append(center("Please keep this receipt.", RECEIPT_WIDTH)).append("\n");
         return out.toString();
     }
 
@@ -124,19 +173,17 @@ public final class ReceiptDialog {
         return String.valueOf(ch).repeat(width);
     }
 
-    private static void appendWrapped(StringBuilder out, String value, int width) {
-        if (value == null || value.isBlank()) {
-            out.append("\n");
-            return;
-        }
+    private static void appendWrapped(StringBuilder out, String value, int width, String indent) {
+        if (value == null || value.isBlank()) return;
         String remaining = value.trim();
-        while (remaining.length() > width) {
-            int split = remaining.lastIndexOf(' ', width);
-            if (split <= 0) split = width;
-            out.append(remaining, 0, split).append("\n");
+        while (!remaining.isEmpty()) {
+            int available = Math.max(1, width);
+            int split = remaining.length() > available
+                    ? remaining.lastIndexOf(' ', available) : remaining.length();
+            if (split <= 0) split = Math.min(available, remaining.length());
+            out.append(indent).append(remaining, 0, split).append("\n");
             remaining = remaining.substring(split).trim();
         }
-        out.append(remaining).append("\n");
     }
 
     private static String money(java.math.BigDecimal value) {

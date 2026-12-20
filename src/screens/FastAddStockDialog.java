@@ -57,7 +57,10 @@ public class FastAddStockDialog extends JDialog {
         batchNumber.setFont(inputFont);
         quantity.setFont(inputFont);
         expiryEditor.getTextField().setFont(inputFont);
-        expiryEditor.getTextField().setColumns(16);
+        expiryEditor.getTextField().setColumns(10);
+        expiryEditor.getTextField().setForeground(Theme.TEXT);
+        expiryEditor.getTextField().setCaretColor(Theme.TEXT);
+        expiryEditor.getTextField().setHorizontalAlignment(javax.swing.JTextField.CENTER);
         batchNumber.setMargin(new java.awt.Insets(7, 10, 7, 10));
         quantity.setMargin(new java.awt.Insets(7, 10, 7, 10));
 
@@ -69,8 +72,8 @@ public class FastAddStockDialog extends JDialog {
 
         // Explicitly cap control dimensions. GridLayout cells are wider than the
         // controls, so fieldGroup keeps these preferred sizes instead of stretching them.
-        Dimension inputSize = new Dimension(235, 32);
-        Dimension expirySize = new Dimension(320, 42);
+        Dimension inputSize = new Dimension(190, 30);
+        Dimension expirySize = new Dimension(230, 40);
         medicine.setPreferredSize(inputSize);
         medicine.setMinimumSize(inputSize);
         supplier.setPreferredSize(inputSize);
@@ -79,16 +82,18 @@ public class FastAddStockDialog extends JDialog {
         batchNumber.setMinimumSize(inputSize);
         quantity.setPreferredSize(inputSize);
         quantity.setMinimumSize(inputSize);
+        expiryEditor.getTextField().setPreferredSize(new Dimension(165, 34));
+        expiryEditor.getTextField().setMinimumSize(new Dimension(165, 34));
         expiry.setPreferredSize(expirySize);
         expiry.setMinimumSize(expirySize);
 
-        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 1));
-        expiryGroup.setPreferredSize(new Dimension(320, 52));
+        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 0));
+        expiryGroup.setPreferredSize(new Dimension(230, 48));
         expiryGroup.add(expiry, BorderLayout.CENTER);
         noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 12));
         expiryGroup.add(noExpiry, BorderLayout.SOUTH);
 
-        JPanel fields = new JPanel(new GridLayout(0, 2, 4, 3));
+        JPanel fields = new JPanel(new GridLayout(0, 2, 2, 1));
         fields.setBackground(Theme.SURFACE);
         fields.setBorder(BorderFactory.createEmptyBorder(1, 0, 1, 0));
         fields.add(fieldGroup("Medicine", medicine));
@@ -105,9 +110,9 @@ public class FastAddStockDialog extends JDialog {
         actions.add(cancel);
         actions.add(save);
 
-        JPanel content = new JPanel(new BorderLayout(0, 4));
+        JPanel content = new JPanel(new BorderLayout(0, 2));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(7, 10, 7, 10));
+        content.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
 
         JLabel heading = new JLabel("Receive stock for an existing medicine");
         heading.setFont(Theme.font(java.awt.Font.BOLD, 19));
@@ -122,15 +127,15 @@ public class FastAddStockDialog extends JDialog {
         save.addActionListener(e -> saveStock());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(740, 410);
-        setMinimumSize(new Dimension(680, 390));
+        setSize(610, 350);
+        setMinimumSize(new Dimension(590, 340));
         setResizable(true);
         setLocationRelativeTo(getOwner());
     }
 
     /** Creates a labelled input group with the label above the control. */
     private JPanel fieldGroup(String labelText, java.awt.Component input) {
-        JPanel group = Theme.clear(new BorderLayout(0, 2));
+        JPanel group = Theme.clear(new BorderLayout(0, 1));
         JLabel label = new JLabel(labelText);
         label.setFont(Theme.font(java.awt.Font.BOLD, 13));
         label.setForeground(Theme.TEXT);

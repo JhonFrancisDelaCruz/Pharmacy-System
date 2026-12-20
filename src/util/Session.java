@@ -4,6 +4,8 @@ import model.User;
 /** Shared authenticated user for the current desktop process. */
 public final class Session {
     private static volatile User current;
+    private static final java.util.prefs.Preferences PREFS = java.util.prefs.Preferences.userNodeForPackage(Session.class);
+    private static final String SAVED_USER_ID = "remembered_user_id";
     // Creates session with the supplied values and prepares its required state.
     private Session(){}
 
@@ -11,10 +13,19 @@ public final class Session {
     public static synchronized void start(User user){
         if(user==null||!user.isActive())throw new IllegalArgumentException("An active authenticated user is required.");
         current=user;
+        PREFS.putInt(SAVED_USER_ID, user.getId());
+        try { PREFS.flush(); } catch (java.util.prefs.BackingStoreException ignored) { }
     }
 
     // Creates a transparent panel with the requested layout.
-    public static synchronized void clear(){current=null;}
+    public static synchronized void clear(){
+        current=null;
+        PREFS.remove(SAVED_USER_ID);
+        try { PREFS.flush(); } catch (java.util.prefs.BackingStoreException ignored) { }
+    }
+
+    /** Returns the locally remembered account ID, or 0 when no session was saved. */
+    public static int getRememberedUserId(){ return PREFS.getInt(SAVED_USER_ID, 0); }
 
     // Returns whether is logged in is true.
     public static boolean isLoggedIn(){return current!=null;}

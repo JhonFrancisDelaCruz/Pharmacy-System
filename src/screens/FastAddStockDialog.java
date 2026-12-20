@@ -81,15 +81,15 @@ public class FastAddStockDialog extends JDialog {
         expiry.setPreferredSize(inputSize);
         expiry.setMinimumSize(inputSize);
 
-        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 6));
-        expiryGroup.setPreferredSize(new Dimension(270, 62));
+        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 4));
+        expiryGroup.setPreferredSize(new Dimension(270, 56));
         expiryGroup.add(expiry, BorderLayout.CENTER);
         noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 12));
         expiryGroup.add(noExpiry, BorderLayout.SOUTH);
 
-        JPanel fields = new JPanel(new GridLayout(0, 2, 18, 16));
+        JPanel fields = new JPanel(new GridLayout(0, 2, 12, 10));
         fields.setBackground(Theme.SURFACE);
-        fields.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        fields.setBorder(BorderFactory.createEmptyBorder(2, 0, 2, 0));
         fields.add(fieldGroup("Medicine", medicine));
         fields.add(fieldGroup("Supplier", supplier));
         fields.add(fieldGroup("Batch number", batchNumber));
@@ -104,9 +104,9 @@ public class FastAddStockDialog extends JDialog {
         actions.add(cancel);
         actions.add(save);
 
-        JPanel content = new JPanel(new BorderLayout(0, 18));
+        JPanel content = new JPanel(new BorderLayout(0, 12));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(24, 28, 22, 28));
+        content.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         JLabel heading = new JLabel("Receive stock for an existing medicine");
         heading.setFont(Theme.font(java.awt.Font.BOLD, 19));
@@ -121,8 +121,8 @@ public class FastAddStockDialog extends JDialog {
         save.addActionListener(e -> saveStock());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(840, 570);
-        setMinimumSize(new Dimension(780, 530));
+        setSize(780, 470);
+        setMinimumSize(new Dimension(720, 440));
         setResizable(true);
         setLocationRelativeTo(getOwner());
     }

@@ -117,22 +117,15 @@ public class Sidebar extends javax.swing.JPanel {
     private java.util.Set<String> visibleNames = java.util.Set.of();
     private String userName = "Administrator";
     private String userRole = "Pharmacy staff";
-    private javax.swing.JButton minimizeButton;
     private javax.swing.JButton exitButton;
 
-    /**
-     * Adds Minimize and Exit to the bottom of the sidebar. The main window is borderless full screen,
-     * so it has no title-bar buttons of its own.
-     */
-    public void setWindowActions(Runnable minimize, Runnable exit) {
-        minimizeButton = new javax.swing.JButton("Minimize");
-        minimizeButton.putClientProperty("icon", "Minimize");
-        minimizeButton.addActionListener(e -> minimize.run());
+    /** Adds the Exit action to the bottom of the sidebar. */
+    public void setWindowActions(Runnable exit) {
         exitButton = new javax.swing.JButton("Exit");
         exitButton.putClientProperty("icon", "Exit");
         exitButton.addActionListener(e -> exit.run());
         if (menuButtons != null) {
-            restyle();   // connect() already built the layout, so rebuild it with the new buttons
+            restyle();
             revalidate();
             repaint();
         }
@@ -302,8 +295,7 @@ public class Sidebar extends javax.swing.JPanel {
             actions.add(Theme.nav(themeToggle));
         }
         actions.add(Theme.nav(jButton7));
-        if (minimizeButton != null && exitButton != null) {
-            actions.add(Theme.nav(minimizeButton));
+        if (exitButton != null) {
             actions.add(Theme.nav(exitButton));
         }
         bottom.add(actions, java.awt.BorderLayout.SOUTH);

@@ -158,10 +158,8 @@ private void setup() {
     }
 
     private void fastAddStock() {
-        Product product = selected();
-        if (product == null) {
-            return;
-        }
+        // The dialog can open without a table selection; a selected row is preselected.
+        Product product = selectedOrNull();
         FastAddStockDialog dialog = new FastAddStockDialog(
                 (JFrame) SwingUtilities.getWindowAncestor(this), product);
         dialog.setVisible(true);
@@ -197,6 +195,19 @@ private void setup() {
         if (product != null && shelfOpener != null) {
             shelfOpener.accept(product);
         }
+    }
+
+    // Returns the selected medicine without showing a warning.
+    private Product selectedOrNull() {
+        int viewRow = jTable1.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        int modelRow = jTable1.convertRowIndexToModel(viewRow);
+        if (modelRow < 0 || modelRow >= products.size()) {
+            return null;
+        }
+        return products.get(modelRow);
     }
 
     // Handles the selected operation for this screen.

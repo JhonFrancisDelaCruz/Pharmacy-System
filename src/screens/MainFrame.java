@@ -211,14 +211,6 @@ public class MainFrame extends javax.swing.JFrame {
             });
         }
 
-        // No title bar means no minimize/close buttons, so the sidebar carries them instead.
-        sidebar.setWindowActions(() -> setExtendedState(getExtendedState() | java.awt.Frame.ICONIFIED), () -> {
-            if (util.UiHelper.confirm(this, "Exit PharmaStock?")) {
-                new dao.AuditDAO().log("LOGOUT", "Application closed");
-                System.exit(0);
-            }
-        });
-
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         setMinimumSize(new java.awt.Dimension(900, 600));

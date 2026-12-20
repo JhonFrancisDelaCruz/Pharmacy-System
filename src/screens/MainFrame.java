@@ -29,10 +29,33 @@ public class MainFrame extends javax.swing.JFrame {
             // belt and braces: the login screen already forces the change before opening this window
             throw new IllegalStateException("This account must change its temporary password first.");
         }
+        // Must be set before the first pack()/show: a displayed frame cannot change its decoration.
+        // The app opens like a real desktop application: full screen, no title bar or window border.
+        setUndecorated(true);
+        borderlessFullscreen = true;
+        windowedBounds = defaultWindowedBounds();
         initComponents();
         setIconImage(util.BrandAssets.windowIcon());
         setup(user);
         installFullscreenShortcut();
+    }
+
+    /** Bounds of the screen this window sits on. */
+    private java.awt.Rectangle screenBounds() {
+        java.awt.GraphicsConfiguration config = getGraphicsConfiguration();
+        if (config == null) {
+            config = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+                    .getDefaultScreenDevice().getDefaultConfiguration();
+        }
+        return config.getBounds();
+    }
+
+    /** A sensible normal-window size to return to when F11 leaves full screen. */
+    private java.awt.Rectangle defaultWindowedBounds() {
+        java.awt.Rectangle screen = screenBounds();
+        int w = Math.min(1280, screen.width - 80);
+        int h = Math.min(800, screen.height - 80);
+        return new java.awt.Rectangle(screen.x + (screen.width - w) / 2, screen.y + (screen.height - h) / 2, w, h);
     }
 
     
@@ -172,6 +195,7 @@ public class MainFrame extends javax.swing.JFrame {
             }
             new dao.AuditDAO().log("LOGOUT", "Signed out");
             util.Session.clear();
+            liveRefreshTimer.stop();
             dispose();
             new LoginFrame().setVisible(true);
         });
@@ -187,24 +211,27 @@ public class MainFrame extends javax.swing.JFrame {
             });
         }
 
-        add(sidebar, BorderLayout.WEST);
-        add(content, BorderLayout.CENTER);
-        pack();
-        setMinimumSize(new java.awt.Dimension(760, 600));
-        setLocationRelativeTo(null);
-        cards.show(content, home);
-        ((Refreshable) screens.get(home)).refresh();
-        liveRefreshTimer.start();
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowClosed(java.awt.event.WindowEvent event) {
-                liveRefreshTimer.stop();
+        // No title bar means no minimize/close buttons, so the sidebar carries them instead.
+        sidebar.setWindowActions(() -> setExtendedState(getExtendedState() | java.awt.Frame.ICONIFIED), () -> {
+            if (util.UiHelper.confirm(this, "Exit PharmaStock?")) {
+                new dao.AuditDAO().log("LOGOUT", "Application closed");
+                System.exit(0);
             }
         });
+
+        add(sidebar, BorderLayout.WEST);
+        add(content, BorderLayout.CENTER);
+        setMinimumSize(new java.awt.Dimension(900, 600));
+        setBounds(borderlessFullscreen ? screenBounds() : windowedBounds);
+        cards.show(content, home);
+        ((Refreshable) screens.get(home)).refresh();
+        // The timer is stopped on logout only. F11 re-creates the native window (dispose + show),
+        // which fires windowClosed, so stopping it there froze the live dashboard after one F11.
+        liveRefreshTimer.start();
     }
 
 
-    /** F11 toggles a borderless, screen-filling window without the Windows title bar. */
+    /** F11 switches between borderless full screen (default) and a normal window. */
     private void installFullscreenShortcut() {
         getRootPane().getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
                 .put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F11, 0), "toggle-fullscreen");
@@ -217,29 +244,26 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void toggleFullscreen() {
-        if (!borderlessFullscreen) {
+        boolean toFullscreen = !borderlessFullscreen;
+        java.awt.Rectangle screen = screenBounds();
+        if (toFullscreen) {
             windowedBounds = getBounds();
             windowedExtendedState = getExtendedState();
-            java.awt.Rectangle screenBounds = getGraphicsConfiguration().getBounds();
-            setVisible(false);
-            dispose();
-            setUndecorated(true);
-            setBounds(screenBounds);
-            setExtendedState(java.awt.Frame.NORMAL);
-            borderlessFullscreen = true;
-            setVisible(true);
-        } else {
-            setVisible(false);
-            dispose();
-            setUndecorated(false);
-            if (windowedBounds != null) {
-                setBounds(windowedBounds);
-            }
-            setExtendedState(windowedExtendedState);
-            borderlessFullscreen = false;
-            setVisible(true);
         }
-        requestFocusInWindow();
+        setVisible(false);
+        dispose();                       // decoration can only change while the window is not displayable
+        setUndecorated(toFullscreen);
+        borderlessFullscreen = toFullscreen;
+        if (toFullscreen) {
+            setExtendedState(java.awt.Frame.NORMAL);
+            setBounds(screen);
+        } else {
+            setBounds(windowedBounds != null ? windowedBounds : defaultWindowedBounds());
+            setExtendedState(windowedExtendedState);
+        }
+        setVisible(true);
+        toFront();
+        requestFocus();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

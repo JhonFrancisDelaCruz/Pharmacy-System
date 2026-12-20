@@ -23,7 +23,13 @@ public class AuditDAO {
 
     /** Create audit_log if the database does not have it yet. */
 
+    // Set once the table is known to exist, so later instances skip the extra database round trip.
+    private static volatile boolean tableReady;
+
     private void ensureTable() {
+        if (tableReady) {
+            return;
+        }
         String sql = """
                 CREATE TABLE IF NOT EXISTS audit_log (
                   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -39,6 +45,7 @@ public class AuditDAO {
         try (Connection c = DBconnection.getConnection();
              Statement st = c.createStatement()) {
             st.execute(sql);
+            tableReady = true;
         } catch (SQLException ignored) {
             // connection may not be ready at class-load; next call retries
         }

@@ -117,6 +117,26 @@ public class Sidebar extends javax.swing.JPanel {
     private java.util.Set<String> visibleNames = java.util.Set.of();
     private String userName = "Administrator";
     private String userRole = "Pharmacy staff";
+    private javax.swing.JButton minimizeButton;
+    private javax.swing.JButton exitButton;
+
+    /**
+     * Adds Minimize and Exit to the bottom of the sidebar. The main window is borderless full screen,
+     * so it has no title-bar buttons of its own.
+     */
+    public void setWindowActions(Runnable minimize, Runnable exit) {
+        minimizeButton = new javax.swing.JButton("Minimize");
+        minimizeButton.putClientProperty("icon", "Minimize");
+        minimizeButton.addActionListener(e -> minimize.run());
+        exitButton = new javax.swing.JButton("Exit");
+        exitButton.putClientProperty("icon", "Exit");
+        exitButton.addActionListener(e -> exit.run());
+        if (menuButtons != null) {
+            restyle();   // connect() already built the layout, so rebuild it with the new buttons
+            revalidate();
+            repaint();
+        }
+    }
 
     /** Shows who is logged in at the bottom of the sidebar. Call before connect(). */
 
@@ -133,9 +153,10 @@ public class Sidebar extends javax.swing.JPanel {
             java.util.function.Consumer<String> open, Runnable logout) {
         visibleNames = allowed;
         menuNames = new String[]{"Dashboard", "Alerts", "Medicines", "Shelf map", "Reorder", "Suppliers",
-            "Sales", "Bundles", "Reports", "Settings", "User Management", "Audit Logs", "Database Backup"};
+            "Sales", "Receipts", "Bundles", "Reports", "Settings", "User Management", "Audit Logs", "Database Backup"};
         javax.swing.JButton[] ready = {Dashboard, Alerts, Medicine, new javax.swing.JButton("Shelf map"),
-            new javax.swing.JButton("Reorder"), Suppliers, Sales, new javax.swing.JButton("Bundles"), Reports,
+            new javax.swing.JButton("Reorder"), Suppliers, Sales, new javax.swing.JButton("Receipts"),
+            new javax.swing.JButton("Bundles"), Reports,
             new javax.swing.JButton("Settings"), new javax.swing.JButton("User Management"),
             new javax.swing.JButton("Audit Logs"), new javax.swing.JButton("Database Backup")};
         menuButtons = ready;
@@ -281,6 +302,10 @@ public class Sidebar extends javax.swing.JPanel {
             actions.add(Theme.nav(themeToggle));
         }
         actions.add(Theme.nav(jButton7));
+        if (minimizeButton != null && exitButton != null) {
+            actions.add(Theme.nav(minimizeButton));
+            actions.add(Theme.nav(exitButton));
+        }
         bottom.add(actions, java.awt.BorderLayout.SOUTH);
         box.add(bottom, java.awt.BorderLayout.CENTER);
         return box;
@@ -331,7 +356,7 @@ public class Sidebar extends javax.swing.JPanel {
         // menu groups: heading + thin line, then the buttons (empty groups skipped)
         String[] groups = {"MAIN", "STOCK", "SALES", "SYSTEM", "ADMINISTRATION"};
         String[][] members = {{"Dashboard", "Alerts"}, {"Medicines", "Shelf map", "Reorder", "Suppliers"},
-            {"Sales", "Bundles", "Reports"}, {"Settings"},
+            {"Sales", "Receipts", "Bundles", "Reports"}, {"Settings"},
             {"User Management", "Audit Logs", "Database Backup"}};
         javax.swing.JPanel menu = Theme.clear(new java.awt.GridBagLayout());
         java.awt.GridBagConstraints c = new java.awt.GridBagConstraints();
@@ -361,10 +386,24 @@ public class Sidebar extends javax.swing.JPanel {
                 c.gridy++;
             }
         }
+        // The menu scrolls on its own, so the Admin's 14 entries never push Logout off a short screen.
+        // Filler row that absorbs spare height, so the menu stays pinned under the logo on tall screens.
+        c.gridx = 0;
+        c.insets = new java.awt.Insets(0, 0, 0, 0);
+        c.weighty = 1;
+        c.fill = java.awt.GridBagConstraints.VERTICAL;
+        menu.add(Theme.clear(new java.awt.BorderLayout()), c);
+        javax.swing.JScrollPane menuScroll = new javax.swing.JScrollPane(menu,
+                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        Theme.scroll(menuScroll);   // same slim, arrow-less scrollbar as the rest of the app
+        menuScroll.setOpaque(false);
+        menuScroll.getViewport().setOpaque(false);
+        menuScroll.getVerticalScrollBar().setPreferredSize(new java.awt.Dimension(6, 0));
         javax.swing.JPanel top = Theme.clear(new java.awt.BorderLayout(0, 4));
         top.add(brand(), java.awt.BorderLayout.NORTH);
-        top.add(menu, java.awt.BorderLayout.CENTER);
-        add(top, java.awt.BorderLayout.NORTH);
+        top.add(menuScroll, java.awt.BorderLayout.CENTER);
+        add(top, java.awt.BorderLayout.CENTER);
         add(account(), java.awt.BorderLayout.SOUTH);
     }
 

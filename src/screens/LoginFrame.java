@@ -37,6 +37,9 @@ public class LoginFrame extends JFrame {
     private final JButton login = new JButton("Login");
     private final JLabel hint = new JLabel(" ");
     private final JLabel serverStatus = new JLabel("Checking database connection...");
+    // Polls the database every 10 s while this window is open. It is stopped in dispose();
+    // before, it kept opening a database connection every 10 s for the whole session after login.
+    private javax.swing.Timer statusTimer;
     // Load the pharmacy image from src/components/imgs.
     private final java.awt.Image loginImage = loadLoginImage();
 
@@ -139,7 +142,8 @@ public class LoginFrame extends JFrame {
 
         login.addActionListener(e -> login());
         refreshServerStatus();
-        new javax.swing.Timer(10000, e -> refreshServerStatus()).start();
+        statusTimer = new javax.swing.Timer(10000, e -> refreshServerStatus());
+        statusTimer.start();
         getRootPane().setDefaultButton(login);
         SwingFocus.later(usernameField);
     }
@@ -182,6 +186,14 @@ public class LoginFrame extends JFrame {
                     + e.getMessage());
             refreshServerStatus();
         }
+    }
+
+    @Override
+    public void dispose() {
+        if (statusTimer != null) {
+            statusTimer.stop();
+        }
+        super.dispose();
     }
 
     // Reloads the latest data and refreshes the displayed controls.

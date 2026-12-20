@@ -135,7 +135,7 @@ public class SaleDAO {
             range(ps, month);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                return rs.getBigDecimal(1).setScale(2);
+                return rs.getBigDecimal(1).setScale(2, java.math.RoundingMode.HALF_UP);
             }
         }
     }

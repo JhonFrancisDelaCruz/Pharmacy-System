@@ -108,7 +108,39 @@ public class Icons {
                 g2.draw(new Line2D.Float(15.5f, 5.5f, 9, 9));
                 g2.draw(new Line2D.Float(9, 9, 9, 16));
             }
-            case "Users" -> { // a person
+            case "Receipts" -> { // a paper slip with lines
+                Path2D slip = new Path2D.Float();
+                slip.moveTo(4, 2.5);
+                slip.lineTo(14, 2.5);
+                slip.lineTo(14, 15.5);
+                slip.lineTo(11.5, 14);
+                slip.lineTo(9, 15.5);
+                slip.lineTo(6.5, 14);
+                slip.lineTo(4, 15.5);
+                slip.closePath();
+                g2.draw(slip);
+                g2.draw(new Line2D.Float(6.5f, 6, 11.5f, 6));
+                g2.draw(new Line2D.Float(6.5f, 9, 11.5f, 9));
+            }
+            case "Audit Logs" -> { // a list of entries
+                g2.draw(new RoundRectangle2D.Float(3, 2.5f, 12, 13, 3, 3));
+                g2.draw(new Line2D.Float(6, 6.5f, 12, 6.5f));
+                g2.draw(new Line2D.Float(6, 9, 12, 9));
+                g2.draw(new Line2D.Float(6, 11.5f, 10, 11.5f));
+            }
+            case "Database Backup" -> { // a database cylinder
+                g2.draw(new Ellipse2D.Float(3.5f, 2.5f, 11, 4));
+                g2.draw(new Line2D.Float(3.5f, 4.5f, 3.5f, 13.5f));
+                g2.draw(new Line2D.Float(14.5f, 4.5f, 14.5f, 13.5f));
+                g2.draw(new Arc2D.Float(3.5f, 11.5f, 11, 4, 180, 180, Arc2D.OPEN));
+                g2.draw(new Arc2D.Float(3.5f, 7.5f, 11, 4, 180, 180, Arc2D.OPEN));
+            }
+            case "Minimize" -> g2.draw(new Line2D.Float(4, 13, 14, 13));
+            case "Exit" -> { // a power symbol
+                g2.draw(new Arc2D.Float(3.5f, 4, 11, 11, 120, 300, Arc2D.OPEN));
+                g2.draw(new Line2D.Float(9, 2.5f, 9, 9));
+            }
+            case "Users", "User Management" -> { // a person
                 g2.draw(new Ellipse2D.Float(5.5f, 2.5f, 7, 7));
                 g2.draw(new Arc2D.Float(2.5f, 11.5f, 13, 10, 0, 180, Arc2D.OPEN));
             }

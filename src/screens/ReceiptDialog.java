@@ -99,8 +99,12 @@ public final class ReceiptDialog {
         close.addActionListener(e -> dialog.dispose());
 
         // Equal-width actions align exactly with the paper content width.
-        JPanel actions = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
+        JPanel actions = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 12, 0));
         actions.setOpaque(false);
+        styleActionButton(close, Color.WHITE, new Color(51, 65, 85),
+                new Color(203, 213, 225), 124);
+        styleActionButton(print, new Color(37, 99, 235), Color.WHITE,
+                new Color(29, 78, 216), 124);
         actions.add(close);
         actions.add(print);
         actions.setPreferredSize(new Dimension(332, 36));
@@ -190,7 +194,7 @@ public final class ReceiptDialog {
 
     private static void styleActionButton(JButton button, Color background,
             Color foreground, Color borderColor, int width) {
-        button.setFont(new Font(Font.DIALOG, Font.BOLD, 13));
+        button.setFont(new Font(Font.DIALOG, Font.PLAIN, 12));
         button.setForeground(foreground);
         button.setBackground(background);
         button.setOpaque(true);
@@ -228,27 +232,34 @@ public final class ReceiptDialog {
         JTextPane pane = new JTextPane();
         pane.setEditable(false);
         pane.setFocusable(false);
-        pane.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        pane.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
         pane.setMargin(new Insets(0, 0, 0, 0));
         pane.setBorder(BorderFactory.createEmptyBorder());
         pane.setOpaque(false);
 
         StyledDocument document = pane.getStyledDocument();
         try {
-            document.insertString(0, text, null);
+            SimpleAttributeSet base = new SimpleAttributeSet();
+            StyleConstants.setFontFamily(base, Font.MONOSPACED);
+            StyleConstants.setFontSize(base, 13);
+            StyleConstants.setForeground(base, RECEIPT_TEXT);
+            StyleConstants.setLineSpacing(base, 0.12f);
+            document.insertString(0, text, base);
             String heading = center("RECEIPT #" + saleId, RECEIPT_WIDTH);
             int headingStart = text.indexOf(heading);
             if (headingStart >= 0) {
                 SimpleAttributeSet bold = new SimpleAttributeSet();
                 StyleConstants.setBold(bold, true);
+                StyleConstants.setFontSize(bold, 15);
                 document.setCharacterAttributes(headingStart, heading.length(), bold, false);
             }
             int totalStart = text.indexOf("TOTAL");
             if (totalStart >= 0) {
-                int totalEnd = text.indexOf("\\n", totalStart);
+                int totalEnd = text.indexOf("\n", totalStart);
                 if (totalEnd < 0) totalEnd = text.length();
                 SimpleAttributeSet boldTotal = new SimpleAttributeSet();
                 StyleConstants.setBold(boldTotal, true);
+                StyleConstants.setFontSize(boldTotal, 13);
                 document.setCharacterAttributes(totalStart, totalEnd - totalStart, boldTotal, false);
             }
         } catch (javax.swing.text.BadLocationException ex) {

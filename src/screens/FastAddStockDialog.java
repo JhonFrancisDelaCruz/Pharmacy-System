@@ -42,7 +42,7 @@ public class FastAddStockDialog extends JDialog {
     private final List<Supplier> suppliers = new ArrayList<>();
 
     public FastAddStockDialog(java.awt.Frame parent) {
-        super(parent, "Fast Add Stock", true);
+        super(parent, "Add Stock", true);
         buildUi();
         loadOptions();
     }

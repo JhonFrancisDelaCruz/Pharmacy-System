@@ -28,6 +28,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import model.Receipt;
 import util.Theme;
+import util.AppSettings;
 
 /** Displays a saved receipt in a compact thermal-paper preview and allows printing. */
 public final class ReceiptDialog {
@@ -304,6 +305,20 @@ public final class ReceiptDialog {
     public static String format(Receipt receipt) {
         StringBuilder out = new StringBuilder();
 
+        AppSettings store = AppSettings.get();
+        String pharmacyName = store.getStoreName();
+        if (pharmacyName != null && !pharmacyName.isBlank()) {
+            appendCenteredWrapped(out, pharmacyName.trim(), RECEIPT_WIDTH);
+        }
+        String address = store.getStoreAddress();
+        if (address != null && !address.isBlank()) {
+            appendCenteredWrapped(out, address.trim(), RECEIPT_WIDTH);
+        }
+        String contact = store.getStoreContact();
+        if (contact != null && !contact.isBlank()) {
+            appendCenteredWrapped(out, contact.trim(), RECEIPT_WIDTH);
+        }
+        out.append(line(RECEIPT_WIDTH, '-')).append("\n");
         out.append(center("RECEIPT #" + receipt.getSaleId(), RECEIPT_WIDTH)).append("\n");
         out.append(center(receipt.getSaleDate() == null ? ""
                 : receipt.getSaleDate().format(DATE_FORMAT), RECEIPT_WIDTH)).append("\n");
@@ -337,6 +352,18 @@ public final class ReceiptDialog {
 
     private static String line(int width, char ch) {
         return String.valueOf(ch).repeat(width);
+    }
+
+    private static void appendCenteredWrapped(StringBuilder out, String value, int width) {
+        if (value == null || value.isBlank()) return;
+        String remaining = value.trim();
+        while (!remaining.isEmpty()) {
+            int split = remaining.length() > width
+                    ? remaining.lastIndexOf(' ', width) : remaining.length();
+            if (split <= 0) split = Math.min(width, remaining.length());
+            out.append(center(remaining.substring(0, split), width)).append("\n");
+            remaining = remaining.substring(split).trim();
+        }
     }
 
     private static void appendWrapped(StringBuilder out, String value, int width, String indent) {

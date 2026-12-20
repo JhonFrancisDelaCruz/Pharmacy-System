@@ -172,6 +172,22 @@ public class Icons {
                 g2.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.draw(new Ellipse2D.Float(6.5f, 6.5f, 5, 5));
             }
+            case "Dark Mode" -> { // crescent moon
+                g2.draw(new Arc2D.Float(3, 2.5f, 12, 13, 55, 250, Arc2D.OPEN));
+                g2.draw(new Arc2D.Float(6, 2.5f, 10, 13, 55, 250, Arc2D.OPEN));
+                g2.draw(new Ellipse2D.Float(11.8f, 3.2f, 2.2f, 2.2f));
+            }
+            case "Light Mode" -> { // sun with evenly spaced rays
+                g2.draw(new Ellipse2D.Float(5.5f, 5.5f, 7, 7));
+                for (int n = 0; n < 8; n++) {
+                    double a = Math.toRadians(n * 45);
+                    float x1 = 9f + (float) (Math.cos(a) * 6f);
+                    float y1 = 9f + (float) (Math.sin(a) * 6f);
+                    float x2 = 9f + (float) (Math.cos(a) * 8f);
+                    float y2 = 9f + (float) (Math.sin(a) * 8f);
+                    g2.draw(new Line2D.Float(x1, y1, x2, y2));
+                }
+            }
             default -> g2.draw(new Ellipse2D.Float(3, 3, 12, 12));
         }
         g2.dispose();

@@ -150,7 +150,8 @@ private void setup() {
         body.add(Theme.table(jTable1, jScrollPane1));
         jTable1.getColumnModel().getColumn(1).setPreferredWidth(220);
         Theme.page(this, jLabel1, "Add, update and remove medicines",
-                UiHelper.row(UiHelper.button("Show on shelf map", this::showOnMap),
+                UiHelper.row(UiHelper.button("Show Info", this::showInfo),
+                        UiHelper.button("Show on shelf map", this::showOnMap),
                         UiHelper.button("Add Stock", this::fastAddStock), jButton2, jButton3, jButton1), body, null);
 
         jButton2.addActionListener(e -> edit());
@@ -187,6 +188,91 @@ private void setup() {
 
     public void setShelfOpener(java.util.function.Consumer<Product> opener) {
         this.shelfOpener = opener;
+    }
+
+    /** Opens a read-only view of the selected medicine and its stock batches. */
+    private void showInfo() {
+        Product product = selected();
+        if (product == null) {
+            return;
+        }
+        try {
+            List<Batch> batches = new BatchDAO().findByProduct(product.getId());
+
+            JPanel details = Theme.clear(new BorderLayout(0, 12));
+            JPanel summary = Theme.card(new java.awt.GridLayout(0, 2, 12, 8));
+            summary.add(infoLabel("Medicine"));
+            summary.add(infoValue(product.getName()));
+            summary.add(infoLabel("Medicine code"));
+            summary.add(infoValue(product.getCode()));
+            summary.add(infoLabel("Category"));
+            summary.add(infoValue(product.getCategory()));
+            summary.add(infoLabel("Selling price"));
+            summary.add(infoValue("₱" + product.getPrice()));
+            summary.add(infoLabel("Available stock"));
+            summary.add(infoValue(String.valueOf(product.getStock())));
+            summary.add(infoLabel("Reorder level"));
+            summary.add(infoValue(String.valueOf(product.getReorderLevel())));
+            summary.add(infoLabel("Shelf location"));
+            summary.add(infoValue(product.getLocation().equals("-") ? "Not assigned" : product.getLocation()));
+            details.add(summary, BorderLayout.NORTH);
+
+            String[] columns = {"Batch number", "Supplier ID", "Quantity", "Expiry date", "Status"};
+            DefaultTableModel batchModel = new DefaultTableModel(columns, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return false;
+                }
+            };
+            for (Batch batch : batches) {
+                String expiry = batch.getExpiryDate() == null ? "Does not expire" : batch.getExpiryDate().toString();
+                String status;
+                if (batch.getQuantity() <= 0) {
+                    status = "Depleted";
+                } else if (batch.isExpired()) {
+                    status = "Expired";
+                } else if (batch.isNearExpiry()) {
+                    status = "Near expiry";
+                } else {
+                    status = "Available";
+                }
+                batchModel.addRow(new Object[]{batch.getBatchNumber(), batch.getSupplierId(),
+                    batch.getQuantity(), expiry, status});
+            }
+            if (batches.isEmpty()) {
+                batchModel.addRow(new Object[]{"No batch records", "-", "-", "-", "-"});
+            }
+
+            javax.swing.JTable batchTable = new javax.swing.JTable(batchModel);
+            javax.swing.JScrollPane batchScroll = new javax.swing.JScrollPane(batchTable);
+            JPanel batchCard = Theme.card(new BorderLayout(0, 8));
+            javax.swing.JLabel batchHeading = new javax.swing.JLabel("Stock batches");
+            batchHeading.setFont(Theme.font(java.awt.Font.BOLD, 13));
+            batchHeading.setForeground(Theme.TEXT);
+            batchCard.add(batchHeading, BorderLayout.NORTH);
+            batchCard.add(Theme.table(batchTable, batchScroll), BorderLayout.CENTER);
+            details.add(batchCard, BorderLayout.CENTER);
+            details.setPreferredSize(new java.awt.Dimension(650, 390));
+            Theme.restyleTree(details);
+            JOptionPane.showMessageDialog(this, details, "Medicine information",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (SQLException e) {
+            UiHelper.error(this, e);
+        }
+    }
+
+    private javax.swing.JLabel infoLabel(String text) {
+        javax.swing.JLabel label = new javax.swing.JLabel(text);
+        label.setForeground(Theme.MUTED);
+        label.setFont(Theme.font(java.awt.Font.PLAIN, 12));
+        return label;
+    }
+
+    private javax.swing.JLabel infoValue(String text) {
+        javax.swing.JLabel label = new javax.swing.JLabel(text == null || text.isBlank() ? "-" : text);
+        label.setForeground(Theme.TEXT);
+        label.setFont(Theme.font(java.awt.Font.BOLD, 12));
+        return label;
     }
 
     // Displays the requested information to the user.

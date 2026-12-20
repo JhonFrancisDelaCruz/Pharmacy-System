@@ -158,8 +158,12 @@ private void setup() {
     }
 
     private void fastAddStock() {
+        Product product = selected();
+        if (product == null) {
+            return;
+        }
         FastAddStockDialog dialog = new FastAddStockDialog(
-                (JFrame) SwingUtilities.getWindowAncestor(this));
+                (JFrame) SwingUtilities.getWindowAncestor(this), product);
         dialog.setVisible(true);
         refresh();
     }

@@ -87,9 +87,9 @@ public class FastAddStockDialog extends JDialog {
         noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 12));
         expiryGroup.add(noExpiry, BorderLayout.SOUTH);
 
-        JPanel fields = new JPanel(new GridLayout(0, 2, 12, 10));
+        JPanel fields = new JPanel(new GridLayout(0, 2, 8, 7));
         fields.setBackground(Theme.SURFACE);
-        fields.setBorder(BorderFactory.createEmptyBorder(2, 0, 2, 0));
+        fields.setBorder(BorderFactory.createEmptyBorder(1, 0, 1, 0));
         fields.add(fieldGroup("Medicine", medicine));
         fields.add(fieldGroup("Supplier", supplier));
         fields.add(fieldGroup("Batch number", batchNumber));
@@ -104,9 +104,9 @@ public class FastAddStockDialog extends JDialog {
         actions.add(cancel);
         actions.add(save);
 
-        JPanel content = new JPanel(new BorderLayout(0, 12));
+        JPanel content = new JPanel(new BorderLayout(0, 9));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        content.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         JLabel heading = new JLabel("Receive stock for an existing medicine");
         heading.setFont(Theme.font(java.awt.Font.BOLD, 19));
@@ -129,7 +129,7 @@ public class FastAddStockDialog extends JDialog {
 
     /** Creates a labelled input group with the label above the control. */
     private JPanel fieldGroup(String labelText, java.awt.Component input) {
-        JPanel group = Theme.clear(new BorderLayout(0, 6));
+        JPanel group = Theme.clear(new BorderLayout(0, 4));
         JLabel label = new JLabel(labelText);
         label.setFont(Theme.font(java.awt.Font.BOLD, 13));
         label.setForeground(Theme.TEXT);

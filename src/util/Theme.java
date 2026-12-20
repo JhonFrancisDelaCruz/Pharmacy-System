@@ -631,9 +631,8 @@ public class Theme {
                 Color iconColor = selected ? Color.WHITE : new Color(255, 255, 255, 185);
                 int iconX = 11;
                 if (themeToggle) {
-                    // The appearance control is icon-only, with no surrounding tile or button fill.
+                    // Keep the appearance icon to the left of its visible text, without a tile.
                     iconColor = new Color(110, 231, 183);
-                    iconX = (c.getWidth() - Icons.SIZE) / 2;
                 }
                 Icons.paint(g2, icon, iconX, iconY, iconColor);
                 g2.dispose();
@@ -645,8 +644,9 @@ public class Theme {
         b.setFont(font(Font.BOLD, 12));
         b.setHorizontalAlignment(SwingConstants.LEFT);
         boolean themeToggle = Boolean.TRUE.equals(b.getClientProperty("theme.toggle"));
-        b.setBorder(themeToggle ? new EmptyBorder(4, 4, 4, 4) : new EmptyBorder(6, 34, 6, 8));
-        b.setPreferredSize(themeToggle ? new Dimension(32, 32) : new Dimension(0, 32));
+        // Reserve the same left-side icon space for the theme toggle as other sidebar items.
+        b.setBorder(new EmptyBorder(6, 34, 6, 8));
+        b.setPreferredSize(new Dimension(0, 32));
         return b;
     }
 

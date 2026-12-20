@@ -112,6 +112,7 @@ public class Sidebar extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private javax.swing.JButton themeToggle;
+    private javax.swing.JButton exitButton;
     private javax.swing.JButton[] menuButtons;
     private String[] menuNames;
     private java.util.Set<String> visibleNames = java.util.Set.of();
@@ -129,7 +130,7 @@ public class Sidebar extends javax.swing.JPanel {
      * so a Cashier never even sees Medicines, Reports or Users.
      */
     public void connect(java.util.Set<String> allowed, String firstScreen,
-            java.util.function.Consumer<String> open, Runnable logout) {
+            java.util.function.Consumer<String> open, Runnable logout, Runnable exit) {
         visibleNames = allowed;
         menuNames = new String[]{"Dashboard", "Alerts", "Medicines", "Shelf map", "Reorder", "Suppliers",
             "Sales", "Receipts", "Bundles", "Reports", "Settings", "User Management", "Audit Logs", "Database Backup"};
@@ -148,6 +149,11 @@ public class Sidebar extends javax.swing.JPanel {
         Medicine.putClientProperty("icon", "Medicines");
         select(firstScreen);
         jButton7.addActionListener(e -> logout.run());
+        if (exitButton == null) {
+            exitButton = new javax.swing.JButton("Exit");
+            exitButton.setFocusPainted(false);
+        }
+        exitButton.addActionListener(e -> exit.run());
         restyle();
     }
 
@@ -260,6 +266,7 @@ public class Sidebar extends javax.swing.JPanel {
 
         jButton7.setText("Logout");
         jButton7.putClientProperty("icon", "Logout");
+        if (exitButton != null) exitButton.putClientProperty("icon", "Exit");
         if (themeToggle == null) {
             themeToggle = new javax.swing.JButton();
             themeToggle.setFocusPainted(false);
@@ -281,6 +288,10 @@ public class Sidebar extends javax.swing.JPanel {
             actions.add(Theme.nav(themeToggle));
         }
         actions.add(Theme.nav(jButton7));
+        exitButton.setText("Exit");
+        exitButton.setToolTipText("Close PharmaStock and keep the current sign-in saved");
+        exitButton.putClientProperty("icon", "Exit");
+        actions.add(Theme.nav(exitButton));
         bottom.add(actions, java.awt.BorderLayout.SOUTH);
         box.add(bottom, java.awt.BorderLayout.CENTER);
         return box;

@@ -617,27 +617,25 @@ public class Theme {
 
             // Draws the component using its current state and theme colors.
             public void paint(Graphics g, JComponent c) {
+                boolean themeToggle = Boolean.TRUE.equals(c.getClientProperty("theme.toggle"));
                 boolean selected = Boolean.TRUE.equals(c.getClientProperty("selected"));
                 boolean hover = ((AbstractButton) c).getModel().isRollover();
                 Graphics2D g2 = smooth(g);
-                if (selected || hover) {
+                if (!themeToggle && (selected || hover)) {
                     g2.setColor(selected ? GREEN : new Color(255, 255, 255, 22));
                     g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 8, 8);
                 }
                 String icon = c.getClientProperty("icon") instanceof String name ? name
                         : ((AbstractButton) c).getText();
-                boolean themeToggle = Boolean.TRUE.equals(c.getClientProperty("theme.toggle"));
                 int iconY = (c.getHeight() - Icons.SIZE) / 2;
                 Color iconColor = selected ? Color.WHITE : new Color(255, 255, 255, 185);
+                int iconX = 11;
                 if (themeToggle) {
-                    // Give the appearance control its own subtle icon tile.
-                    g2.setColor(new Color(255, 255, 255, 18));
-                    g2.fillRoundRect(7, (c.getHeight() - 26) / 2, 26, 26, 8, 8);
-                    g2.setColor(new Color(110, 231, 183));
-                    g2.drawRoundRect(7, (c.getHeight() - 26) / 2, 26, 26, 8, 8);
+                    // The appearance control is icon-only, with no surrounding tile or button fill.
                     iconColor = new Color(110, 231, 183);
+                    iconX = (c.getWidth() - Icons.SIZE) / 2;
                 }
-                Icons.paint(g2, icon, 11, iconY, iconColor);
+                Icons.paint(g2, icon, iconX, iconY, iconColor);
                 g2.dispose();
                 super.paint(g, c);
             }
@@ -646,8 +644,9 @@ public class Theme {
         b.setForeground(Color.WHITE);
         b.setFont(font(Font.BOLD, 12));
         b.setHorizontalAlignment(SwingConstants.LEFT);
-        b.setBorder(new EmptyBorder(6, 34, 6, 8));
-        b.setPreferredSize(new Dimension(0, 32));
+        boolean themeToggle = Boolean.TRUE.equals(b.getClientProperty("theme.toggle"));
+        b.setBorder(themeToggle ? new EmptyBorder(4, 4, 4, 4) : new EmptyBorder(6, 34, 6, 8));
+        b.setPreferredSize(themeToggle ? new Dimension(32, 32) : new Dimension(0, 32));
         return b;
     }
 

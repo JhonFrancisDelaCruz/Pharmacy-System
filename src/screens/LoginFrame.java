@@ -51,6 +51,7 @@ public class LoginFrame extends JFrame {
 
     // Creates login frame with the supplied values and prepares its required state.
     public LoginFrame() {
+        setUndecorated(true);
         setTitle("PharmaStock - Login");
         setIconImage(util.BrandAssets.windowIcon());
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

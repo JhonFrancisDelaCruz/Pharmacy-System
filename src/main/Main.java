@@ -19,8 +19,23 @@ public class Main {
         while(true)try{
             db.DatabaseMigrator.migrateRoles();
             UserDAO users=new UserDAO();
-            if(!users.adminExists())new AdminSetupFrame().setVisible(true);
-            else new LoginFrame().setVisible(true);
+            if(!users.adminExists()) {
+                new AdminSetupFrame().setVisible(true);
+            } else {
+                int rememberedId = util.Session.getRememberedUserId();
+                if (rememberedId > 0) {
+                    var rememberedUser = users.findById(rememberedId);
+                    if (rememberedUser != null && rememberedUser.isActive()
+                            && !rememberedUser.mustChangePassword()) {
+                        util.Session.start(rememberedUser);
+                        new dao.AuditDAO().log("SESSION_RESTORED", "Restored remembered sign-in");
+                        new screens.MainFrame(rememberedUser).setVisible(true);
+                        return;
+                    }
+                    util.Session.clear();
+                }
+                new LoginFrame().setVisible(true);
+            }
             return;
         }catch(SQLException e){
             Object[] options={"Retry","Exit"};

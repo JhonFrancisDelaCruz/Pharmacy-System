@@ -67,15 +67,22 @@ public class FastAddStockDialog extends JDialog {
         Theme.field(quantity, "Enter quantity");
         Theme.spinner(expiry);
 
-        // Keep all controls compact and consistent; the grid will align their widths.
-        Dimension inputSize = new Dimension(330, 42);
+        // Explicitly cap control dimensions. GridLayout cells are wider than the
+        // controls, so fieldGroup keeps these preferred sizes instead of stretching them.
+        Dimension inputSize = new Dimension(270, 36);
         medicine.setPreferredSize(inputSize);
+        medicine.setMinimumSize(inputSize);
         supplier.setPreferredSize(inputSize);
+        supplier.setMinimumSize(inputSize);
         batchNumber.setPreferredSize(inputSize);
+        batchNumber.setMinimumSize(inputSize);
         quantity.setPreferredSize(inputSize);
+        quantity.setMinimumSize(inputSize);
         expiry.setPreferredSize(inputSize);
+        expiry.setMinimumSize(inputSize);
 
         JPanel expiryGroup = Theme.clear(new BorderLayout(0, 6));
+        expiryGroup.setPreferredSize(new Dimension(270, 62));
         expiryGroup.add(expiry, BorderLayout.CENTER);
         noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 12));
         expiryGroup.add(noExpiry, BorderLayout.SOUTH);
@@ -127,7 +134,12 @@ public class FastAddStockDialog extends JDialog {
         label.setFont(Theme.font(java.awt.Font.BOLD, 13));
         label.setForeground(Theme.TEXT);
         group.add(label, BorderLayout.NORTH);
-        group.add(input, BorderLayout.CENTER);
+
+        // A left-aligned wrapper prevents the parent GridLayout from expanding
+        // combo boxes and text fields to the full width of each grid cell.
+        JPanel controlHolder = Theme.clear(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        controlHolder.add(input);
+        group.add(controlHolder, BorderLayout.CENTER);
         return group;
     }
 

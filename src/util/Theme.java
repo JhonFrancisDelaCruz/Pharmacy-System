@@ -626,8 +626,18 @@ public class Theme {
                 }
                 String icon = c.getClientProperty("icon") instanceof String name ? name
                         : ((AbstractButton) c).getText();
-                Icons.paint(g2, icon, 10, (c.getHeight() - Icons.SIZE) / 2,
-                        selected ? Color.WHITE : new Color(255, 255, 255, 185));
+                boolean themeToggle = Boolean.TRUE.equals(c.getClientProperty("theme.toggle"));
+                int iconY = (c.getHeight() - Icons.SIZE) / 2;
+                Color iconColor = selected ? Color.WHITE : new Color(255, 255, 255, 185);
+                if (themeToggle) {
+                    // Give the appearance control its own subtle icon tile.
+                    g2.setColor(new Color(255, 255, 255, 18));
+                    g2.fillRoundRect(7, (c.getHeight() - 26) / 2, 26, 26, 8, 8);
+                    g2.setColor(new Color(110, 231, 183));
+                    g2.drawRoundRect(7, (c.getHeight() - 26) / 2, 26, 26, 8, 8);
+                    iconColor = new Color(110, 231, 183);
+                }
+                Icons.paint(g2, icon, 11, iconY, iconColor);
                 g2.dispose();
                 super.paint(g, c);
             }

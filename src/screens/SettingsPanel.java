@@ -123,8 +123,8 @@ public class SettingsPanel extends JPanel implements Refreshable {
         JPanel card = Theme.card(new GridBagLayout());
         card.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 22, 20, 22));
         GridBagConstraints c = gbc();
-        card.add(section("Store details"), c);
-        card.add(label("Pharmacy / store name"), c);
+        card.add(section("Pharmacy details — printed on receipts"), c);
+        card.add(label("Pharmacy name"), c);
         card.add(storeName, c);
         card.add(label("Address"), c);
         card.add(storeAddress, c);

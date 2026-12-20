@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -172,19 +173,22 @@ public class Icons {
                 g2.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.draw(new Ellipse2D.Float(6.5f, 6.5f, 5, 5));
             }
-            case "Dark Mode" -> { // crescent moon
-                g2.draw(new Arc2D.Float(3, 2.5f, 12, 13, 55, 250, Arc2D.OPEN));
-                g2.draw(new Arc2D.Float(6, 2.5f, 10, 13, 55, 250, Arc2D.OPEN));
-                g2.draw(new Ellipse2D.Float(11.8f, 3.2f, 2.2f, 2.2f));
+            case "Dark Mode" -> { // solid crescent moon with two small stars
+                Area crescent = new Area(new Ellipse2D.Float(3, 2.5f, 12.5f, 13));
+                crescent.subtract(new Area(new Ellipse2D.Float(8.5f, 0.5f, 11, 11)));
+                g2.fill(crescent);
+                g2.fill(new Ellipse2D.Float(14.2f, 3, 1.7f, 1.7f));
+                g2.fill(new Ellipse2D.Float(14.5f, 11.8f, 1.2f, 1.2f));
             }
-            case "Light Mode" -> { // sun with evenly spaced rays
-                g2.draw(new Ellipse2D.Float(5.5f, 5.5f, 7, 7));
+            case "Light Mode" -> { // balanced sun with a crisp center and eight rays
+                g2.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.draw(new Ellipse2D.Float(5.2f, 5.2f, 7.6f, 7.6f));
                 for (int n = 0; n < 8; n++) {
                     double a = Math.toRadians(n * 45);
-                    float x1 = 9f + (float) (Math.cos(a) * 6f);
-                    float y1 = 9f + (float) (Math.sin(a) * 6f);
-                    float x2 = 9f + (float) (Math.cos(a) * 8f);
-                    float y2 = 9f + (float) (Math.sin(a) * 8f);
+                    float x1 = 9f + (float) (Math.cos(a) * 6.2f);
+                    float y1 = 9f + (float) (Math.sin(a) * 6.2f);
+                    float x2 = 9f + (float) (Math.cos(a) * 8.1f);
+                    float y2 = 9f + (float) (Math.sin(a) * 8.1f);
                     g2.draw(new Line2D.Float(x1, y1, x2, y2));
                 }
             }

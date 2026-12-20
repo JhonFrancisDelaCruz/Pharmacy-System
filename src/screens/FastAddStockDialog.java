@@ -6,7 +6,9 @@ import dao.SupplierDAO;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -23,6 +25,9 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
 import javax.swing.BorderFactory;
+import javax.swing.border.LineBorder;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import model.Batch;
 import model.Product;
 import model.Supplier;
@@ -61,61 +66,63 @@ public class FastAddStockDialog extends JDialog {
         expiryEditor.getTextField().setForeground(Theme.TEXT);
         expiryEditor.getTextField().setCaretColor(Theme.TEXT);
         expiryEditor.getTextField().setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        batchNumber.setMargin(new java.awt.Insets(7, 10, 7, 10));
-        quantity.setMargin(new java.awt.Insets(7, 10, 7, 10));
 
+        batchNumber.setMargin(new Insets(8, 11, 8, 11));
+        quantity.setMargin(new Insets(8, 11, 8, 11));
         Theme.combo(medicine);
         Theme.combo(supplier);
         Theme.field(batchNumber, "Enter batch number");
         Theme.field(quantity, "Enter quantity");
         Theme.spinner(expiry);
 
-        // Explicitly cap control dimensions. GridLayout cells are wider than the
-        // controls, so fieldGroup keeps these preferred sizes instead of stretching them.
-        Dimension inputSize = new Dimension(190, 30);
-        Dimension expirySize = new Dimension(230, 40);
-        medicine.setPreferredSize(inputSize);
-        medicine.setMinimumSize(inputSize);
-        supplier.setPreferredSize(inputSize);
-        supplier.setMinimumSize(inputSize);
-        batchNumber.setPreferredSize(inputSize);
-        batchNumber.setMinimumSize(inputSize);
-        quantity.setPreferredSize(inputSize);
-        quantity.setMinimumSize(inputSize);
-        expiryEditor.getTextField().setPreferredSize(new Dimension(165, 34));
-        expiryEditor.getTextField().setMinimumSize(new Dimension(165, 34));
-        expiry.setPreferredSize(expirySize);
-        expiry.setMinimumSize(expirySize);
+        Dimension standardInput = new Dimension(250, 42);
+        medicine.setPreferredSize(standardInput);
+        supplier.setPreferredSize(standardInput);
+        batchNumber.setPreferredSize(standardInput);
+        quantity.setPreferredSize(standardInput);
+        expiryEditor.getTextField().setPreferredSize(new Dimension(190, 38));
+        expiryEditor.getTextField().setMinimumSize(new Dimension(150, 38));
+        expiryEditor.getTextField().setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+        expiry.setPreferredSize(new Dimension(250, 44));
+        expiry.setMinimumSize(new Dimension(150, 44));
 
-        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 0));
-        expiryGroup.setPreferredSize(new Dimension(230, 48));
+        // Use the same rounded outline for both dropdowns and text inputs.
+        // Focus changes only the outer border; the selected item stays neutral.
+        installComboFocusStyle(medicine);
+        installComboFocusStyle(supplier);
+
+        JPanel expiryGroup = Theme.clear(new BorderLayout(0, 8));
         expiryGroup.add(expiry, BorderLayout.CENTER);
         noExpiry.setFont(Theme.font(java.awt.Font.PLAIN, 12));
-        expiryGroup.add(noExpiry, BorderLayout.SOUTH);
+        noExpiry.setForeground(Theme.TEXT);
+        JPanel checkboxRow = Theme.clear(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        checkboxRow.add(noExpiry);
+        expiryGroup.add(checkboxRow, BorderLayout.SOUTH);
 
-        JPanel fields = new JPanel(new GridLayout(0, 2, 2, 1));
-        fields.setBackground(Theme.SURFACE);
-        fields.setBorder(BorderFactory.createEmptyBorder(1, 0, 1, 0));
-        fields.add(fieldGroup("Medicine", medicine));
-        fields.add(fieldGroup("Supplier", supplier));
-        fields.add(fieldGroup("Batch number", batchNumber));
-        fields.add(fieldGroup("Quantity to add", quantity));
-        fields.add(fieldGroup("Expiry date", expiryGroup));
+        JPanel fields = new JPanel(new GridBagLayout());
+        fields.setOpaque(false);
+        fields.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        addField(fields, "Medicine", medicine, 0, 0);
+        addField(fields, "Supplier", supplier, 1, 0);
+        addField(fields, "Batch number", batchNumber, 0, 1);
+        addField(fields, "Quantity to add", quantity, 1, 1);
+        addField(fields, "Expiry date", expiryGroup, 0, 2);
 
         JButton cancel = Theme.secondary(new JButton("Cancel"));
         JButton save = Theme.primary(new JButton("Add Stock"));
-        cancel.setPreferredSize(new Dimension(110, 40));
-        save.setPreferredSize(new Dimension(130, 40));
+        cancel.setPreferredSize(new Dimension(112, 40));
+        save.setPreferredSize(new Dimension(132, 40));
         JPanel actions = Theme.clear(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         actions.add(cancel);
         actions.add(save);
 
-        JPanel content = new JPanel(new BorderLayout(0, 2));
+        JPanel content = new JPanel(new BorderLayout(0, 8));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
+        content.setBorder(BorderFactory.createEmptyBorder(14, 18, 12, 18));
 
         JLabel heading = new JLabel("Receive stock for an existing medicine");
         heading.setFont(Theme.font(java.awt.Font.BOLD, 19));
+        heading.setForeground(Theme.TEXT);
         content.add(heading, BorderLayout.NORTH);
         content.add(fields, BorderLayout.CENTER);
         content.add(actions, BorderLayout.SOUTH);
@@ -127,25 +134,48 @@ public class FastAddStockDialog extends JDialog {
         save.addActionListener(e -> saveStock());
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(610, 350);
-        setMinimumSize(new Dimension(590, 340));
+        setSize(760, 430);
+        setMinimumSize(new Dimension(700, 410));
         setResizable(true);
         setLocationRelativeTo(getOwner());
     }
 
-    /** Creates a labelled input group with the label above the control. */
+    /** Adds one field to a two-column grid with uniform gutters. */
+    private void addField(JPanel grid, String label, java.awt.Component input, int column, int row) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = column;
+        constraints.gridy = row;
+        constraints.weightx = 1.0;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.anchor = GridBagConstraints.NORTHWEST;
+        constraints.insets = new Insets(8, column == 0 ? 0 : 12, 8, column == 0 ? 12 : 0);
+        grid.add(fieldGroup(label, input), constraints);
+    }
+
+    /** Gives dropdowns a subtle outer focus ring without highlighting selected text. */
+    private void installComboFocusStyle(JComboBox<?> combo) {
+        Runnable updateBorder = () -> {
+            java.awt.Color color = combo.hasFocus() ? Theme.GREEN : Theme.LINE;
+            combo.setBorder(BorderFactory.createCompoundBorder(
+                    new LineBorder(color, 1, true),
+                    BorderFactory.createEmptyBorder(0, 8, 0, 6)));
+            combo.repaint();
+        };
+        combo.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent event) { updateBorder.run(); }
+            @Override public void focusLost(FocusEvent event) { updateBorder.run(); }
+        });
+        updateBorder.run();
+    }
+
+    /** Creates a labelled input group with a consistent label-to-control gap. */
     private JPanel fieldGroup(String labelText, java.awt.Component input) {
-        JPanel group = Theme.clear(new BorderLayout(0, 1));
+        JPanel group = Theme.clear(new BorderLayout(0, 7));
         JLabel label = new JLabel(labelText);
         label.setFont(Theme.font(java.awt.Font.BOLD, 13));
         label.setForeground(Theme.TEXT);
         group.add(label, BorderLayout.NORTH);
-
-        // A left-aligned wrapper prevents the parent GridLayout from expanding
-        // combo boxes and text fields to the full width of each grid cell.
-        JPanel controlHolder = Theme.clear(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        controlHolder.add(input);
-        group.add(controlHolder, BorderLayout.CENTER);
+        group.add(input, BorderLayout.CENTER);
         return group;
     }
 

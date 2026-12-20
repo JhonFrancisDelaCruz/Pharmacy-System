@@ -106,7 +106,7 @@ public final class ReceiptDialog {
         actions.setPreferredSize(new Dimension(332, 36));
 
         JPanel card = new RoundedCard();
-        card.setLayout(new BorderLayout(0, 20));
+        card.setLayout(new BorderLayout(0, 2));
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         card.add(receiptScroll, BorderLayout.CENTER);
         card.add(actions, BorderLayout.SOUTH);

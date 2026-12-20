@@ -53,11 +53,11 @@ public final class ReceiptDialog {
         preview.setForeground(RECEIPT_TEXT);
         preview.setSelectionColor(new Color(219, 234, 254));
         preview.setSelectedTextColor(RECEIPT_TEXT);
-        preview.setMargin(new Insets(24, 26, 24, 26));
+        preview.setMargin(new Insets(24, 26, 0, 26));
         preview.setCaretPosition(0);
 
         int lineHeight = preview.getFontMetrics(preview.getFont()).getHeight();
-        int contentHeight = Math.max(lineHeight * preview.getLineCount() + 48, 150);
+        int contentHeight = Math.max(lineHeight * preview.getLineCount() + 24, 150);
         int visibleHeight = Math.min(contentHeight, 620);
 
         JScrollPane receiptScroll = new JScrollPane(preview,
@@ -74,8 +74,8 @@ public final class ReceiptDialog {
         receiptScroll.setPreferredSize(new Dimension(380, visibleHeight));
 
         JButton print = Theme.primary(new JButton("Print receipt"));
-        print.setPreferredSize(new Dimension(150, 42));
-        print.setMinimumSize(new Dimension(150, 42));
+        styleActionButton(print, new Color(37, 99, 235), Color.WHITE,
+                new Color(29, 78, 216), 126);
         print.addActionListener(e -> {
             try {
                 preview.print(null, null, false, null, null, false);
@@ -89,17 +89,18 @@ public final class ReceiptDialog {
         });
 
         JButton close = Theme.secondary(new JButton("Close"));
-        close.setPreferredSize(new Dimension(110, 42));
-        close.setMinimumSize(new Dimension(110, 42));
+        styleActionButton(close, Color.WHITE, new Color(51, 65, 85),
+                new Color(203, 213, 225), 88);
         close.addActionListener(e -> dialog.dispose());
 
-        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 12, 0));
-        actions.add(print);
+        // Compact actions share the receipt content's right edge; Close precedes Print.
+        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
         actions.add(close);
+        actions.add(print);
 
         JPanel card = new RoundedCard();
-        card.setLayout(new BorderLayout(0, 18));
-        card.setBorder(BorderFactory.createEmptyBorder(24, 24, 22, 24));
+        card.setLayout(new BorderLayout(0, 22));
+        card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         card.add(receiptScroll, BorderLayout.CENTER);
         card.add(actions, BorderLayout.SOUTH);
 
@@ -182,6 +183,24 @@ public final class ReceiptDialog {
                     Math.max(2, bounds.width - 2), Math.max(8, bounds.height - 4), 6, 6);
             g2.dispose();
         }
+    }
+
+
+    private static void styleActionButton(JButton button, Color background,
+            Color foreground, Color borderColor, int width) {
+        button.setFont(new Font(Font.DIALOG, Font.PLAIN, 13));
+        button.setForeground(foreground);
+        button.setBackground(background);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(borderColor, 1, true),
+                BorderFactory.createEmptyBorder(0, 14, 0, 14)));
+        button.setMargin(new Insets(0, 14, 0, 14));
+        button.setPreferredSize(new Dimension(width, 38));
+        button.setMinimumSize(new Dimension(width, 38));
+        button.setMaximumSize(new Dimension(width, 38));
     }
 
     private static JTextArea createReceiptText(String text) {

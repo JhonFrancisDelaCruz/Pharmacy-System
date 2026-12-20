@@ -190,7 +190,7 @@ private void setup() {
         this.shelfOpener = opener;
     }
 
-    /** Opens a read-only view of the selected medicine and its stock batches. */
+    /** Opens a polished, read-only medicine information dialog. */
     private void showInfo() {
         Product product = selected();
         if (product == null) {
@@ -198,24 +198,54 @@ private void setup() {
         }
         try {
             List<Batch> batches = new BatchDAO().findByProduct(product.getId());
+            JFrame owner = (JFrame) SwingUtilities.getWindowAncestor(this);
+            javax.swing.JDialog dialog = new javax.swing.JDialog(owner, "Medicine information",
+                    java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+            dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-            JPanel details = Theme.clear(new BorderLayout(0, 12));
-            JPanel summary = Theme.card(new java.awt.GridLayout(0, 2, 12, 8));
-            summary.add(infoLabel("Medicine"));
-            summary.add(infoValue(product.getName()));
-            summary.add(infoLabel("Medicine code"));
-            summary.add(infoValue(product.getCode()));
-            summary.add(infoLabel("Category"));
-            summary.add(infoValue(product.getCategory()));
-            summary.add(infoLabel("Selling price"));
-            summary.add(infoValue("₱" + product.getPrice()));
-            summary.add(infoLabel("Available stock"));
-            summary.add(infoValue(String.valueOf(product.getStock())));
-            summary.add(infoLabel("Reorder level"));
-            summary.add(infoValue(String.valueOf(product.getReorderLevel())));
-            summary.add(infoLabel("Shelf location"));
-            summary.add(infoValue(product.getLocation().equals("-") ? "Not assigned" : product.getLocation()));
-            details.add(summary, BorderLayout.NORTH);
+            JPanel content = new JPanel(new BorderLayout(0, 16));
+            content.setBackground(Theme.PAGE);
+            content.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 24, 18, 24));
+
+            JPanel header = Theme.clear(new BorderLayout(0, 6));
+            JPanel titleRow = Theme.clear(new BorderLayout(12, 0));
+            JPanel titleBlock = Theme.clear(new BorderLayout(0, 5));
+            javax.swing.JLabel name = new javax.swing.JLabel(product.getName());
+            name.setFont(Theme.font(java.awt.Font.BOLD, 22));
+            name.setForeground(Theme.TEXT);
+            javax.swing.JLabel subtitle = new javax.swing.JLabel(
+                    safeInfo(product.getCode()) + "  •  " + safeInfo(product.getCategory()));
+            subtitle.setFont(Theme.font(java.awt.Font.PLAIN, 13));
+            subtitle.setForeground(Theme.MUTED);
+            titleBlock.add(name, BorderLayout.NORTH);
+            titleBlock.add(subtitle, BorderLayout.SOUTH);
+
+            javax.swing.JLabel stockBadge = new javax.swing.JLabel(product.getStock() + " in stock",
+                    javax.swing.SwingConstants.CENTER);
+            stockBadge.setOpaque(true);
+            stockBadge.setFont(Theme.font(java.awt.Font.BOLD, 12));
+            stockBadge.setForeground(product.getStock() <= product.getReorderLevel()
+                    ? (Theme.isDark() ? new java.awt.Color(255, 190, 100) : new java.awt.Color(150, 88, 0))
+                    : (Theme.isDark() ? new java.awt.Color(110, 220, 170) : new java.awt.Color(5, 120, 80)));
+            stockBadge.setBackground(product.getStock() <= product.getReorderLevel()
+                    ? (Theme.isDark() ? new java.awt.Color(74, 54, 30) : new java.awt.Color(255, 244, 220))
+                    : (Theme.isDark() ? new java.awt.Color(25, 65, 53) : new java.awt.Color(225, 247, 237)));
+            stockBadge.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+            titleRow.add(titleBlock, BorderLayout.CENTER);
+            titleRow.add(stockBadge, BorderLayout.EAST);
+            header.add(titleRow, BorderLayout.NORTH);
+            javax.swing.JSeparator separator = new javax.swing.JSeparator();
+            separator.setForeground(Theme.LINE);
+            header.add(separator, BorderLayout.SOUTH);
+            content.add(header, BorderLayout.NORTH);
+
+            JPanel center = Theme.clear(new BorderLayout(0, 14));
+            JPanel metrics = Theme.clear(new java.awt.GridLayout(1, 3, 10, 0));
+            metrics.add(infoMetric("SELLING PRICE", "₱" + product.getPrice()));
+            metrics.add(infoMetric("REORDER LEVEL", String.valueOf(product.getReorderLevel())));
+            metrics.add(infoMetric("SHELF LOCATION",
+                    "-".equals(product.getLocation()) ? "Not assigned" : safeInfo(product.getLocation())));
+            center.add(metrics, BorderLayout.NORTH);
 
             String[] columns = {"Batch number", "Supplier ID", "Quantity", "Expiry date", "Status"};
             DefaultTableModel batchModel = new DefaultTableModel(columns, 0) {
@@ -225,40 +255,129 @@ private void setup() {
                 }
             };
             for (Batch batch : batches) {
-                String expiry = batch.getExpiryDate() == null ? "Does not expire" : batch.getExpiryDate().toString();
+                String expiry = batch.getExpiryDate() == null
+                        ? "Does not expire" : batch.getExpiryDate().toString();
                 String status;
-                if (batch.getQuantity() <= 0) {
-                    status = "Depleted";
-                } else if (batch.isExpired()) {
-                    status = "Expired";
-                } else if (batch.isNearExpiry()) {
-                    status = "Near expiry";
-                } else {
-                    status = "Available";
-                }
+                if (batch.getQuantity() <= 0) status = "Depleted";
+                else if (batch.isExpired()) status = "Expired";
+                else if (batch.isNearExpiry()) status = "Near expiry";
+                else status = "Available";
                 batchModel.addRow(new Object[]{batch.getBatchNumber(), batch.getSupplierId(),
                     batch.getQuantity(), expiry, status});
             }
-            if (batches.isEmpty()) {
-                batchModel.addRow(new Object[]{"No batch records", "-", "-", "-", "-"});
-            }
 
             javax.swing.JTable batchTable = new javax.swing.JTable(batchModel);
+            batchTable.setRowHeight(38);
+            batchTable.setFont(Theme.font(java.awt.Font.PLAIN, 12));
+            batchTable.setShowVerticalLines(false);
+            batchTable.setIntercellSpacing(new java.awt.Dimension(0, 1));
+            batchTable.setFillsViewportHeight(true);
+            batchTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+            batchTable.getTableHeader().setFont(Theme.font(java.awt.Font.BOLD, 11));
+            batchTable.getTableHeader().setPreferredSize(new java.awt.Dimension(0, 36));
+            batchTable.getTableHeader().setReorderingAllowed(false);
+            batchTable.getColumnModel().getColumn(0).setPreferredWidth(145);
+            batchTable.getColumnModel().getColumn(1).setPreferredWidth(85);
+            batchTable.getColumnModel().getColumn(2).setPreferredWidth(75);
+            batchTable.getColumnModel().getColumn(3).setPreferredWidth(130);
+            batchTable.getColumnModel().getColumn(4).setPreferredWidth(100);
+            batchTable.getColumnModel().getColumn(4).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+                @Override
+                public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                        boolean isSelected, boolean hasFocus, int row, int column) {
+                    javax.swing.JLabel label = (javax.swing.JLabel) super.getTableCellRendererComponent(
+                            table, value, isSelected, hasFocus, row, column);
+                    label.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 8));
+                    label.setFont(Theme.font(java.awt.Font.BOLD, 11));
+                    String status = String.valueOf(value);
+                    if (!isSelected) {
+                        if ("Expired".equals(status) || "Depleted".equals(status)) {
+                            label.setForeground(Theme.RED);
+                        } else if ("Near expiry".equals(status)) {
+                            label.setForeground(Theme.AMBER);
+                        } else {
+                            label.setForeground(Theme.EMERALD);
+                        }
+                    }
+                    return label;
+                }
+            });
+
             javax.swing.JScrollPane batchScroll = new javax.swing.JScrollPane(batchTable);
-            JPanel batchCard = Theme.card(new BorderLayout(0, 8));
-            javax.swing.JLabel batchHeading = new javax.swing.JLabel("Stock batches");
-            batchHeading.setFont(Theme.font(java.awt.Font.BOLD, 13));
-            batchHeading.setForeground(Theme.TEXT);
-            batchCard.add(batchHeading, BorderLayout.NORTH);
-            batchCard.add(Theme.table(batchTable, batchScroll), BorderLayout.CENTER);
-            details.add(batchCard, BorderLayout.CENTER);
-            details.setPreferredSize(new java.awt.Dimension(650, 390));
-            Theme.restyleTree(details);
-            JOptionPane.showMessageDialog(this, details, "Medicine information",
-                    JOptionPane.INFORMATION_MESSAGE);
+            batchScroll.getViewport().setBackground(Theme.SURFACE);
+            batchScroll.setBorder(javax.swing.BorderFactory.createLineBorder(Theme.LINE));
+            JPanel batchPanel = Theme.card(new BorderLayout(0, 10));
+            JPanel batchHeader = Theme.clear(new BorderLayout());
+            javax.swing.JLabel batchTitle = new javax.swing.JLabel("Stock batches");
+            batchTitle.setFont(Theme.font(java.awt.Font.BOLD, 15));
+            batchTitle.setForeground(Theme.TEXT);
+            javax.swing.JLabel batchCount = new javax.swing.JLabel(batches.size() + " record"
+                    + (batches.size() == 1 ? "" : "s"));
+            batchCount.setFont(Theme.font(java.awt.Font.PLAIN, 12));
+            batchCount.setForeground(Theme.MUTED);
+            batchHeader.add(batchTitle, BorderLayout.WEST);
+            batchHeader.add(batchCount, BorderLayout.EAST);
+            batchPanel.add(batchHeader, BorderLayout.NORTH);
+            if (batches.isEmpty()) {
+                javax.swing.JLabel empty = new javax.swing.JLabel(
+                        "No stock batches have been recorded for this medicine.",
+                        javax.swing.SwingConstants.CENTER);
+                empty.setForeground(Theme.MUTED);
+                empty.setFont(Theme.font(java.awt.Font.PLAIN, 13));
+                JPanel emptyPanel = Theme.clear(new BorderLayout());
+                emptyPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(34, 12, 34, 12));
+                emptyPanel.add(empty, BorderLayout.CENTER);
+                batchPanel.add(emptyPanel, BorderLayout.CENTER);
+            } else {
+                batchPanel.add(batchScroll, BorderLayout.CENTER);
+            }
+            center.add(batchPanel, BorderLayout.CENTER);
+            content.add(center, BorderLayout.CENTER);
+
+            JPanel footer = Theme.clear(new BorderLayout());
+            javax.swing.JLabel note = new javax.swing.JLabel("Medicine details are view-only.");
+            note.setFont(Theme.font(java.awt.Font.PLAIN, 11));
+            note.setForeground(Theme.MUTED);
+            javax.swing.JButton close = new javax.swing.JButton("Close");
+            Theme.primary(close);
+            close.addActionListener(e -> dialog.dispose());
+            JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
+            actions.add(close);
+            footer.add(note, BorderLayout.WEST);
+            footer.add(actions, BorderLayout.EAST);
+            footer.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
+            content.add(footer, BorderLayout.SOUTH);
+
+            dialog.setContentPane(content);
+            dialog.setSize(780, 560);
+            dialog.setMinimumSize(new java.awt.Dimension(650, 470));
+            dialog.setResizable(true);
+            Theme.restyleTree(content);
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
         } catch (SQLException e) {
             UiHelper.error(this, e);
         }
+    }
+
+    private JPanel infoMetric(String caption, String value) {
+        JPanel card = Theme.card(new BorderLayout(0, 7));
+        javax.swing.JLabel label = new javax.swing.JLabel(caption);
+        label.setFont(Theme.font(java.awt.Font.BOLD, 10));
+        label.setForeground(Theme.MUTED);
+        javax.swing.JLabel amount = new javax.swing.JLabel(value == null || value.isBlank() ? "-" : value);
+        amount.setFont(Theme.font(java.awt.Font.BOLD, 16));
+        amount.setForeground(Theme.TEXT);
+        card.add(label, BorderLayout.NORTH);
+        card.add(amount, BorderLayout.CENTER);
+        card.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(Theme.LINE),
+                javax.swing.BorderFactory.createEmptyBorder(13, 14, 13, 14)));
+        return card;
+    }
+
+    private String safeInfo(String value) {
+        return value == null || value.isBlank() ? "-" : value;
     }
 
     private javax.swing.JLabel infoLabel(String text) {

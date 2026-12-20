@@ -263,6 +263,7 @@ public class Sidebar extends javax.swing.JPanel {
         if (themeToggle == null) {
             themeToggle = new javax.swing.JButton();
             themeToggle.setFocusPainted(false);
+            themeToggle.putClientProperty("theme.toggle", Boolean.TRUE);
             themeToggle.addActionListener(e -> {
                 boolean dark = !AppSettings.get().isDarkMode();
                 AppSettings.get().setDarkMode(dark);
@@ -304,6 +305,10 @@ public class Sidebar extends javax.swing.JPanel {
         themeToggle.putClientProperty("icon", dark ? "Light Mode" : "Dark Mode");
         themeToggle.setIconTextGap(10);
         themeToggle.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        themeToggle.getAccessibleContext().setAccessibleName("Switch theme");
+        themeToggle.getAccessibleContext().setAccessibleDescription(
+                dark ? "Dark theme is active. Activate to switch to light mode."
+                     : "Light theme is active. Activate to switch to dark mode.");
     }
 
     // Finds the sidebar button associated with the requested screen.

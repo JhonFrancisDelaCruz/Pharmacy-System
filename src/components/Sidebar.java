@@ -300,7 +300,10 @@ public class Sidebar extends javax.swing.JPanel {
         boolean dark = AppSettings.get().isDarkMode();
         themeToggle.setText(dark ? "Light Mode" : "Dark Mode");
         themeToggle.setToolTipText(dark ? "Switch to light appearance" : "Switch to dark appearance");
-        themeToggle.putClientProperty("icon", null);
+        // Use a clear sun icon when dark mode is active and a moon icon otherwise.
+        themeToggle.putClientProperty("icon", dark ? "Light Mode" : "Dark Mode");
+        themeToggle.setIconTextGap(10);
+        themeToggle.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
     }
 
     // Finds the sidebar button associated with the requested screen.

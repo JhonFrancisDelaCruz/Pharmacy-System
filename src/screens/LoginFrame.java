@@ -52,7 +52,7 @@ public class LoginFrame extends JFrame {
     // Creates login frame with the supplied values and prepares its required state.
     public LoginFrame() {
         setUndecorated(true);
-        setTitle("PharmaStock - Login");
+        setTitle("PharmaStock | Pharmacy Inventory & Expiry Management");
         setIconImage(util.BrandAssets.windowIcon());
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         build();
@@ -87,14 +87,14 @@ public class LoginFrame extends JFrame {
         JPanel words = Theme.clear(new java.awt.GridLayout(0, 1, 0, 7));
         // Keep the white branding text white when the global theme is refreshed.
         words.putClientProperty("theme.sidebar", Boolean.TRUE);
-        for (String line : new String[]{"Pharmacy Expiry", "and Stock Alert", "System"}) {
+        for (String line : new String[]{"Pharmacy Inventory", "& Expiry Management", "System"}) {
             JLabel label = new JLabel(line);
-            label.setFont(Theme.font(Font.BOLD, 34));
+            label.setFont(Theme.font(Font.BOLD, 31));
             label.setForeground(java.awt.Color.WHITE);
             words.add(label);
         }
-        JLabel tag = new JLabel("Know what is expiring and what to restock.");
-        tag.setFont(Theme.font(Font.PLAIN, 15));
+        JLabel tag = new JLabel("Reliable inventory control. Proactive expiry monitoring.");
+        tag.setFont(Theme.font(Font.PLAIN, 14));
         tag.setForeground(java.awt.Color.WHITE);
         words.add(tag);
         hero.add(words);

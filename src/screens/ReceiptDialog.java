@@ -5,7 +5,10 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.Window;
 import java.awt.print.PrinterException;
 import java.time.format.DateTimeFormatter;
@@ -17,7 +20,8 @@ import javax.swing.JTextArea;
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.border.LineBorder;
+import javax.swing.JScrollBar;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 import model.Receipt;
 import util.Theme;
 
@@ -26,6 +30,9 @@ public final class ReceiptDialog {
     private static final int RECEIPT_WIDTH = 32;
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final Color RECEIPT_BG = new Color(248, 250, 252);
+    private static final Color RECEIPT_TEXT = new Color(30, 41, 59);
+    private static final Color CARD_BORDER = new Color(226, 232, 240);
 
     private ReceiptDialog() { }
 
@@ -42,31 +49,33 @@ public final class ReceiptDialog {
         dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 
         JTextArea preview = createReceiptText(format(receipt));
-        preview.setBackground(new Color(248, 250, 252));
-        preview.setForeground(new Color(30, 41, 59));
+        preview.setBackground(RECEIPT_BG);
+        preview.setForeground(RECEIPT_TEXT);
         preview.setSelectionColor(new Color(219, 234, 254));
-        preview.setSelectedTextColor(new Color(30, 41, 59));
+        preview.setSelectedTextColor(RECEIPT_TEXT);
+        preview.setMargin(new Insets(24, 26, 24, 26));
         preview.setCaretPosition(0);
 
-        JPanel paper = new JPanel(new BorderLayout());
-        paper.setBackground(new Color(248, 250, 252));
-        paper.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(new Color(226, 232, 240), 1, true),
-                BorderFactory.createEmptyBorder(14, 14, 14, 14)));
-        paper.add(preview, BorderLayout.CENTER);
-
         int lineHeight = preview.getFontMetrics(preview.getFont()).getHeight();
-        int contentHeight = Math.max(lineHeight * preview.getLineCount() + 28, 120);
+        int contentHeight = Math.max(lineHeight * preview.getLineCount() + 48, 150);
         int visibleHeight = Math.min(contentHeight, 620);
-        JScrollPane receiptScroll = new JScrollPane(paper,
+
+        JScrollPane receiptScroll = new JScrollPane(preview,
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         receiptScroll.setBorder(BorderFactory.createEmptyBorder());
-        receiptScroll.getViewport().setBackground(new Color(248, 250, 252));
-        receiptScroll.setPreferredSize(new Dimension(342, visibleHeight));
+        receiptScroll.setOpaque(false);
+        receiptScroll.getViewport().setOpaque(true);
+        receiptScroll.getViewport().setBackground(RECEIPT_BG);
+        receiptScroll.getViewport().setBorder(null);
+        receiptScroll.getVerticalScrollBar().setUI(new MinimalScrollBarUI());
+        receiptScroll.getVerticalScrollBar().setUnitIncrement(18);
+        receiptScroll.getVerticalScrollBar().setPreferredSize(new Dimension(6, 0));
+        receiptScroll.setPreferredSize(new Dimension(380, visibleHeight));
 
         JButton print = Theme.primary(new JButton("Print receipt"));
-        print.setPreferredSize(new Dimension(142, 40));
+        print.setPreferredSize(new Dimension(150, 42));
+        print.setMinimumSize(new Dimension(150, 42));
         print.addActionListener(e -> {
             try {
                 preview.print(null, null, false, null, null, false);
@@ -80,26 +89,99 @@ public final class ReceiptDialog {
         });
 
         JButton close = Theme.secondary(new JButton("Close"));
-        close.setPreferredSize(new Dimension(94, 40));
+        close.setPreferredSize(new Dimension(110, 42));
+        close.setMinimumSize(new Dimension(110, 42));
         close.addActionListener(e -> dialog.dispose());
 
-        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        JPanel actions = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 12, 0));
         actions.add(print);
         actions.add(close);
 
-        JPanel content = new JPanel(new BorderLayout(0, 18));
-        content.setBackground(Theme.PAGE);
-        content.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(Theme.LINE, 1, true),
-                BorderFactory.createEmptyBorder(24, 24, 20, 24)));
-        content.add(receiptScroll, BorderLayout.CENTER);
-        content.add(actions, BorderLayout.SOUTH);
+        JPanel card = new RoundedCard();
+        card.setLayout(new BorderLayout(0, 18));
+        card.setBorder(BorderFactory.createEmptyBorder(24, 24, 22, 24));
+        card.add(receiptScroll, BorderLayout.CENTER);
+        card.add(actions, BorderLayout.SOUTH);
 
-        dialog.setContentPane(content);
+        JPanel frame = new JPanel(new BorderLayout());
+        frame.setOpaque(false);
+        frame.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        frame.add(card, BorderLayout.CENTER);
+
+        dialog.setContentPane(frame);
         dialog.pack();
-        dialog.setMinimumSize(new Dimension(390, Math.min(dialog.getHeight(), 240)));
+        dialog.setMinimumSize(new Dimension(440, Math.min(dialog.getHeight() + 24, 260)));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
+    }
+
+    private static final class RoundedCard extends JPanel {
+        RoundedCard() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            // A restrained, soft ambient shadow kept inside the card's padded frame.
+            for (int i = 5; i >= 1; i--) {
+                int alpha = 3 + (6 - i);
+                g.setColor(new Color(15, 23, 42, alpha));
+                g.fillRoundRect(1, i + 2, getWidth() - 3, getHeight() - i - 4, 18, 18);
+            }
+            g.setColor(Color.WHITE);
+            g.fillRoundRect(1, 1, getWidth() - 3, getHeight() - 4, 18, 18);
+            g.setColor(CARD_BORDER);
+            g.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 4, 18, 18);
+            g.dispose();
+            super.paintComponent(graphics);
+        }
+    }
+
+    private static final class MinimalScrollBarUI extends BasicScrollBarUI {
+        @Override
+        protected void configureScrollBarColors() {
+            thumbColor = new Color(148, 163, 184, 150);
+            trackColor = RECEIPT_BG;
+        }
+
+        @Override
+        protected JButton createDecreaseButton(int orientation) {
+            return zeroButton();
+        }
+
+        @Override
+        protected JButton createIncreaseButton(int orientation) {
+            return zeroButton();
+        }
+
+        private JButton zeroButton() {
+            JButton button = new JButton();
+            button.setPreferredSize(new Dimension(0, 0));
+            button.setMinimumSize(new Dimension(0, 0));
+            button.setMaximumSize(new Dimension(0, 0));
+            button.setFocusable(false);
+            button.setBorder(null);
+            return button;
+        }
+
+        @Override
+        protected void paintTrack(Graphics g, javax.swing.JComponent c, java.awt.Rectangle bounds) {
+            // Keep the scrollbar track invisible.
+        }
+
+        @Override
+        protected void paintThumb(Graphics g, javax.swing.JComponent c, java.awt.Rectangle bounds) {
+            if (bounds.isEmpty() || !scrollbar.isEnabled()) return;
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(thumbColor);
+            g2.fillRoundRect(bounds.x + 1, bounds.y + 2,
+                    Math.max(2, bounds.width - 2), Math.max(8, bounds.height - 4), 6, 6);
+            g2.dispose();
+        }
     }
 
     private static JTextArea createReceiptText(String text) {

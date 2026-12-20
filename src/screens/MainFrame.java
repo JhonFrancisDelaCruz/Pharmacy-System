@@ -186,13 +186,6 @@ public class MainFrame extends javax.swing.JFrame {
             liveRefreshTimer.stop();
             dispose();
             new LoginFrame().setVisible(true);
-        }, () -> {
-            if (!util.UiHelper.confirm(this, "Are you sure you want to exit PharmaStock?")) {
-                return;
-            }
-            liveRefreshTimer.stop();
-            dispose();
-            System.exit(0);
         });
         // links from other screens (ignored when the role cannot open the target)
         if (screens.get("Dashboard") instanceof DashboardPanel dashboard) {
